@@ -47,7 +47,7 @@ st.markdown(f"""
 [data-testid="stToolbar"] {{ display: none; }}
 .stApp, .stApp p, .stApp span, .stApp label, .stApp h1, .stApp h2, .stApp h3,
 .stApp div[data-testid="stCaptionContainer"] {{ color: {FG} !important; }}
-.eyebrow {{ font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: {MUTED}; margin: 0; line-height: 34px; white-space: nowrap; }}
+.eyebrow {{ font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: {MUTED}; margin: 0; line-height: 34px; white-space: nowrap; text-align: left !important; }}
 .hero {{ font-size: clamp(38px, 8vw, 68px); line-height: 1.04; font-weight: 600; letter-spacing: -0.03em; margin: 6px 0 10px; color: {FG}; }}
 .hero .accent {{ color: {ACCENT} !important; }}
 .hero-sub {{ font-size: 13.5px; color: {MUTED} !important; margin: 0 0 18px; line-height: 1.4; }}
@@ -97,7 +97,7 @@ st.markdown(f"""
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: nowrap !important;
-    justify-content: flex-end !important;
+    justify-content: space-between !important;
     align-items: center !important;
     gap: 6px !important;
     margin-bottom: 6px !important;
@@ -105,7 +105,15 @@ st.markdown(f"""
     z-index: 20 !important;
     pointer-events: auto !important;
 }}
-.stApp [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {{
+.stApp [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child {{
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    display: flex !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    pointer-events: auto !important;
+}}
+.stApp [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:not(:first-child) {{
     width: auto !important;
     min-width: 0 !important;
     flex: 0 0 auto !important;
