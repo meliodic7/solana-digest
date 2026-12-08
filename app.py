@@ -18,20 +18,14 @@ except Exception:
 
 st.set_page_config(page_title="Solana Daily Digest", layout="wide")
 
-c1, c2, _ = st.columns([1.3, 1.3, 7.4])
-lang = c1.popover("🌐 Language").radio("Language / Bhasha", ["English", "Hinglish"], horizontal=True)
-theme = c2.popover("🎨 Theme").radio("Theme", ["Dark", "Light"], horizontal=True)
+ctrl_col, _ = st.columns([2.0, 8.0])
+lang = ctrl_col.popover("Language").radio("Language / Bhasha", ["English", "Hinglish"], horizontal=True)
 
 header_box = st.container()
 
-if theme == "Dark":
-    BG = "linear-gradient(160deg, #2a2d31 0%, #17191c 40%, #101214 100%) #101214"
-    FG, DIM, CARD, LINE, MUTED = "#eceef0", "#a0a5ab", "#1d2023", "#33373c", "#8b9096"
-    BTN_BG, BTN_FG = "#f4f4f4", "#111111"
-else:
-    BG = "#ffffff"
-    FG, DIM, CARD, LINE, MUTED = "#111111", "#6b7280", "#f5f5f5", "#e2e2e2", "#6b7280"
-    BTN_BG, BTN_FG = "#111111", "#ffffff"
+BG = "#0b0c0e"
+FG, DIM, CARD, LINE, MUTED = "#eceef0", "#9ea4ac", "#15171a", "#26292e", "#7c828a"
+BTN_BG, BTN_FG = "#f4f4f4", "#111111"
 
 st.markdown(f"""
 <style>
@@ -54,7 +48,9 @@ st.markdown(f"""
 .logo {{ width: 36px; height: 36px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }}
 .ph {{ display: flex; align-items: center; justify-content: center; background: {LINE}; }}
 .nm {{ font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
+.tags {{ display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }}
 .badge {{ color: #fff !important; font-size: 11px; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }}
+.stamp {{ color: {FG} !important; border: 1px solid {FG}; background: transparent; font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; white-space: nowrap; }}
 .row {{ display: flex; justify-content: space-between; font-size: 13px; padding: 2px 0; }}
 .lb, .why {{ color: {MUTED}; font-size: 12px; }}
 .why {{ margin-bottom: 8px; }}
@@ -70,19 +66,21 @@ st.markdown(f"""
 .card .why {{ font-size: 11px; margin-bottom: 4px; }}
 .card summary {{ font-size: 12px; margin-top: 4px; cursor: pointer; }}
 .card a.chart {{ margin-top: 4px; font-size: 12px; }}
-.stApp [data-testid="stPopover"] button {{ background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; width: 100%; }}
+.stApp [data-testid="stPopover"] {{ margin-bottom: 6px; }}
+.stApp [data-testid="stPopover"] button {{ background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; padding: 6px 14px; }}
 [data-testid="stPopoverBody"] {{ background: {CARD} !important; border: 1px solid {LINE}; }}
 [data-testid="stPopoverBody"] p, [data-testid="stPopoverBody"] label {{ color: {FG} !important; }}
 .stApp pre, .stApp pre code {{ background: {CARD} !important; color: {FG} !important; }}
 .stApp pre code span {{ color: {FG} !important; }}
 .stApp [data-testid="stExpander"] details, .stApp [data-testid="stExpander"] summary {{ background: {CARD} !important; border-color: {LINE}; border-radius: 12px; }}
+.app-footer {{ text-align: center; color: {MUTED} !important; font-size: 13px; letter-spacing: 0.01em; margin: 36px 0 18px; padding-top: 16px; border-top: 1px solid {LINE}; }}
 @media (max-width: 640px) {{
 .grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }}
 .card {{ padding: 8px; }}
 .card .top {{ flex-wrap: wrap; gap: 6px; }}
 .card .logo {{ width: 20px; height: 20px; }}
 .card .nm {{ font-size: 12px; }}
-.card .badge {{ font-size: 10px; padding: 1px 6px; }}
+.card .badge, .card .stamp {{ font-size: 9px; padding: 1px 6px; }}
 .card .why {{ display: none; }}
 .card .row, .card .row .lb, .card summary, .card a.chart {{ font-size: 11px; }}
 }}
@@ -98,7 +96,7 @@ T = {
         "wl_add": "Add", "wl_remove": "Remove", "wl_empty": "No tokens in watchlist yet.",
         "wl_added": "Added to watchlist.", "wl_exists": "Already in watchlist.", "wl_invalid": "Enter a valid mint address.",
         "wl_share": "Shareable watchlist URL",
-        "health": "Health",
+        "health": "Health", "verified": "Verified",
         "results": "Search results", "sort": "Sort by",
         "sorts": ["Default", "Volume", "Liquidity", "24h change", "Newest"],
         "price": "Price", "change": "24h change", "liq": "Liquidity", "vol": "Volume 24h",
@@ -123,7 +121,7 @@ T = {
         "wl_add": "Add karo", "wl_remove": "Hatao", "wl_empty": "Watchlist abhi khali hai.",
         "wl_added": "Watchlist mein add ho gaya.", "wl_exists": "Ye pehle se watchlist mein hai.", "wl_invalid": "Sahi mint address daalo.",
         "wl_share": "Shareable watchlist params",
-        "health": "Health",
+        "health": "Health", "verified": "Verified",
         "results": "Search results", "sort": "Sort karo",
         "sorts": ["Default", "Volume", "Liquidity", "24h change", "Sabse naye"],
         "price": "Price", "change": "24h change", "liq": "Liquidity", "vol": "Volume 24h",
@@ -322,6 +320,12 @@ def health_score(r):
     return min(100, pts)
 
 
+def is_verified(r):
+    if r.get("token") in STOCKS:
+        return True
+    return health_score(r) >= 75 and r["liq"] >= 50000 and r["vol"] >= 25000
+
+
 def assess(r):
     score, why = 0, []
     ch = r["ch"] or 0
@@ -364,7 +368,11 @@ def card(r, game=False):
         lv, why = assess(r)
         color = {"low": "#16a34a", "medium": "#d97706", "high": "#dc2626"}[lv]
         text = ". ".join(L["r_" + k].format(v=v) for k, v in why) + "." if why else L["r_ok"]
-        out += f'<b class="badge" style="background:{color}">{L[lv]}</b></div>'
+        stamp_html = f'<span class="stamp">{L["verified"]}</span>' if is_verified(r) else ""
+        out += (
+            f'<div class="tags">{stamp_html}'
+            f'<b class="badge" style="background:{color}">{L[lv]}</b></div></div>'
+        )
         out += f'<div class="why">{safe(text)}</div>'
     else:
         out += "</div>"
@@ -439,7 +447,7 @@ with tab1:
         placeholder=L["search"],
         label_visibility="collapsed",
     ).strip()
-    with st.popover("☰ Options"):
+    with st.popover("Options"):
         order = st.selectbox(L["sort"], range(5), format_func=lambda i: L["sorts"][i])
         hide = st.checkbox(L["hide"], value=True)
         zones = {
@@ -561,7 +569,9 @@ with tab2:
     st.caption(L["help"])
     if ss["last"]:
         ok, name, ch = ss["last"]
-        word = "✅ " + L["right"] if ok else "❌ " + L["wrong"]
+        word = "Right!" if ok else "Wrong."
+        if lang == "Hinglish":
+            word = "Sahi!" if ok else "Galat."
         st.markdown(f"<p>{word} {safe(name)} {ch:+.1f}%</p>", unsafe_allow_html=True)
     st.write(f"{L['score']}: {ss['score']} / {ss['rounds']}")
     if len(pool) < 3:
@@ -570,11 +580,13 @@ with tab2:
         r = pool[ss["idx"] % len(pool)]
         st.markdown(card(r, game=True), unsafe_allow_html=True)
         b1, b2 = st.columns(2)
-        b1.button("Pump 📈", on_click=answer, args=(True, r["name"], r["ch"]))
-        b2.button("Dump 📉", on_click=answer, args=(False, r["name"], r["ch"]))
+        b1.button("Pump", on_click=answer, args=(True, r["name"], r["ch"]))
+        b2.button("Dump", on_click=answer, args=(False, r["name"], r["ch"]))
 
 with tab3:
     st.markdown(f'<div class="box">{safe(L["info"])}</div>', unsafe_allow_html=True)
     st.caption("Coingecko API: trending_pools, new_pools, search/pools, token pools, pool ohlcv")
     st.caption("Built for the Long Tail hackathon by Coingecko API and Superteam.")
     st.caption(L["disclaimer"])
+
+st.markdown('<div class="app-footer">Solana · CoinGecko API · Community</div>', unsafe_allow_html=True)
