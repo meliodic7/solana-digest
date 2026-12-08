@@ -10,6 +10,7 @@ import requests
 import streamlit as st
 
 API = "https://pro-api.coingecko.com/api/v3/onchain"
+COINS_API = "https://pro-api.coingecko.com/api/v3"
 
 try:
     KEY = st.secrets["COINGECKO_API_KEY"]
@@ -46,11 +47,12 @@ st.markdown(f"""
 [data-testid="stToolbar"] {{ display: none; }}
 .stApp, .stApp p, .stApp span, .stApp label, .stApp h1, .stApp h2, .stApp h3,
 .stApp div[data-testid="stCaptionContainer"] {{ color: {FG} !important; }}
-.eyebrow {{ font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: {MUTED}; margin: 0; line-height: 34px; white-space: nowrap; }}
-.hero {{ font-size: clamp(38px, 8vw, 68px); line-height: 1.04; font-weight: 600; letter-spacing: -0.03em; margin: 14px 0 10px; color: {FG}; }}
+.top-bar {{ display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }}
+.eyebrow {{ font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: {MUTED}; margin: 0; white-space: nowrap; }}
+.hero {{ font-size: clamp(38px, 8vw, 68px); line-height: 1.04; font-weight: 600; letter-spacing: -0.03em; margin: 6px 0 10px; color: {FG}; }}
 .hero .accent {{ color: {ACCENT} !important; }}
 .hero-sub {{ font-size: 13.5px; color: {MUTED} !important; margin: 0 0 18px; line-height: 1.4; }}
-.stApp .stButton button {{ background: {BTN_BG} !important; border: 1px solid {LINE} !important; border-radius: 9px !important; padding: 4px 12px !important; min-height: 34px !important; }}
+.stApp .stButton button {{ background: {BTN_BG} !important; border: 1px solid {LINE} !important; border-radius: 9px !important; padding: 4px 12px !important; min-height: 34px !important; width: auto !important; }}
 .stApp .stButton button p {{ color: {BTN_FG} !important; font-size: 12px !important; font-weight: 500 !important; margin: 0 !important; }}
 .stApp div[data-baseweb="input"], .stApp input, .stApp div[data-baseweb="select"] > div {{ background: {CARD} !important; color: {FG} !important; border-color: {LINE} !important; }}
 .stApp [data-testid="stRadio"] > div {{ background: {CARD}; border: 1px solid {LINE}; border-radius: 9px; padding: 4px 10px; display: inline-flex; gap: 10px; }}
@@ -73,20 +75,23 @@ st.markdown(f"""
 .chg-val {{ font-size: 12px; font-weight: 600; }}
 .row {{ display: flex; justify-content: space-between; font-size: 12px; padding: 1px 0; line-height: 1.5; }}
 .lb {{ color: {MUTED}; font-size: 11px; }}
-.card-foot {{ display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding-top: 6px; border-top: 1px solid {LINE}; font-size: 11px; }}
+.card-foot {{ display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding-top: 6px; border-top: 1px solid {LINE}; font-size: 11px; }}
+.links-row {{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }}
 .stApp code {{ background: {LINE}; color: {FG}; font-size: 11px; word-break: break-all; user-select: all; }}
 .stApp a.chart {{ font-size: 11px; color: {ACCENT} !important; text-decoration: none; font-weight: 500; }}
 .stApp a.chart:hover {{ text-decoration: underline; }}
+.stApp a.ext-link {{ font-size: 11px; color: {MUTED} !important; text-decoration: none; }}
+.stApp a.ext-link:hover {{ color: {FG} !important; text-decoration: underline; }}
 .stApp .block-container {{ padding-top: 1.3rem; }}
 .stApp [data-testid="stPopover"] > div,
 .stApp [data-testid="stPopover"] button {{
     width: auto !important;
-    min-width: 38px !important;
-    max-width: 56px !important;
+    min-width: 36px !important;
+    max-width: 52px !important;
     background: transparent !important;
     border: none !important;
     border-radius: 8px !important;
-    padding: 4px 8px !important;
+    padding: 4px 6px !important;
     min-height: 34px !important;
     display: inline-flex !important;
     align-items: center !important;
@@ -125,6 +130,9 @@ T = {
         "subtitle": "Simple Solana token tracker with 24h moves, liquidity, and risk tags.",
         "gainers": "Top gainers", "losers": "Top losers",
         "copy_x": "Copy for X", "trending": "Trending tokens", "new": "New tokens",
+        "top_mcap": "Top 10 by market cap",
+        "mcap_note": "Major crypto assets by market capitalization for quick market context.",
+        "mcap": "Market cap",
         "watchlist": "Watchlist", "wl_input": "Paste Solana token mint address",
         "wl_add": "Add", "wl_remove": "Remove", "wl_empty": "No tokens in watchlist yet.",
         "wl_added": "Added to watchlist.", "wl_exists": "Already in watchlist.", "wl_invalid": "Enter a valid mint address.",
@@ -132,7 +140,7 @@ T = {
         "results": "Search results", "sort": "Sort by",
         "sorts": ["Default", "Volume", "Liquidity", "24h change", "Newest"],
         "price": "Price", "liq": "Liquidity", "vol": "Volume 24h",
-        "age": "Pool age", "ca": "Contract address", "chart": "View chart",
+        "age": "Pool age", "ca": "Contract", "chart": "Chart",
         "low": "Low risk", "medium": "Medium risk", "high": "High risk",
         "hide": "Hide junk tokens", "search": "Search any Solana token, then press Enter",
         "refresh": "Refresh", "updated": "Updated {t}. Data refreshes every 5 minutes.",
@@ -148,6 +156,9 @@ T = {
         "subtitle": "Roz ke Solana token updates, 24h change aur pool health ek nazar mein.",
         "gainers": "Sabse zyada upar", "losers": "Sabse zyada neeche",
         "copy_x": "X ke liye copy karo", "trending": "Trending tokens", "new": "Naye tokens",
+        "top_mcap": "Top 10 market cap coins",
+        "mcap_note": "Bade crypto coins ka market cap aur 24h haal ek nazar mein.",
+        "mcap": "Market cap",
         "watchlist": "Watchlist", "wl_input": "Solana token ka mint address paste karo",
         "wl_add": "Add karo", "wl_remove": "Hatao", "wl_empty": "Watchlist abhi khali hai.",
         "wl_added": "Watchlist mein add ho gaya.", "wl_exists": "Ye pehle se watchlist mein hai.", "wl_invalid": "Sahi mint address daalo.",
@@ -155,7 +166,7 @@ T = {
         "results": "Search results", "sort": "Sort karo",
         "sorts": ["Default", "Volume", "Liquidity", "24h change", "Sabse naye"],
         "price": "Price", "liq": "Liquidity", "vol": "Volume 24h",
-        "age": "Pool age", "ca": "Contract address", "chart": "View chart",
+        "age": "Pool age", "ca": "Contract", "chart": "Chart",
         "low": "Kam risk", "medium": "Medium risk", "high": "Zyada risk",
         "hide": "Kachra tokens chhupao", "search": "Koi bhi Solana token likho, phir Enter",
         "refresh": "Refresh", "updated": "{t} pe update hua. Data har 5 minute mein refresh hota hai.",
@@ -194,38 +205,58 @@ if "watchlist" not in st.session_state:
         m.strip() for m in str(raw_wl).split(",") if len(m.strip()) >= 20
     ][:20]
 
-top_l, top_theme, top_menu = st.columns([6.8, 1.9, 1.3])
+st.markdown('<div class="top-bar"><div class="eyebrow">DATA BY COINGECKO API</div></div>', unsafe_allow_html=True)
 
-with top_l:
-    st.markdown('<div class="eyebrow">DATA BY COINGECKO API</div>', unsafe_allow_html=True)
+with st.popover("≡"):
+    picked_lang = st.radio(
+        "Language",
+        ["English", "Hinglish"],
+        index=0 if lang == "English" else 1,
+        horizontal=True,
+    )
+    if picked_lang != lang:
+        st.session_state["lang"] = picked_lang
+        st.rerun()
+    order = st.selectbox(L["sort"], range(5), format_func=lambda i: L["sorts"][i])
+    hide = st.checkbox(L["hide"], value=True)
+    zones = {
+        "India (IST)": "Asia/Kolkata",
+        "UTC": "UTC",
+        "London": "Europe/London",
+        "Paris / Amsterdam": "Europe/Paris",
+        "Dubai": "Asia/Dubai",
+        "New York": "America/New_York",
+        "Tokyo": "Asia/Tokyo",
+    }
+    zone = st.selectbox("Time zone", list(zones))
+    st.button(L["refresh"], on_click=lambda: (get_pools.clear(), from_peak.clear(), get_top_mcap.clear()))
 
-with top_theme:
-    st.button("Theme", key="theme_btn", on_click=toggle_theme)
+st.button("Theme", key="theme_btn", on_click=toggle_theme)
 
-with top_menu:
-    with st.popover("≡"):
-        picked_lang = st.radio(
-            "Language",
-            ["English", "Hinglish"],
-            index=0 if lang == "English" else 1,
-            horizontal=True,
-        )
-        if picked_lang != lang:
-            st.session_state["lang"] = picked_lang
-            st.rerun()
-        order = st.selectbox(L["sort"], range(5), format_func=lambda i: L["sorts"][i])
-        hide = st.checkbox(L["hide"], value=True)
-        zones = {
-            "India (IST)": "Asia/Kolkata",
-            "UTC": "UTC",
-            "London": "Europe/London",
-            "Paris / Amsterdam": "Europe/Paris",
-            "Dubai": "Asia/Dubai",
-            "New York": "America/New_York",
-            "Tokyo": "Asia/Tokyo",
-        }
-        zone = st.selectbox("Time zone", list(zones))
-        st.button(L["refresh"], on_click=lambda: (get_pools.clear(), from_peak.clear()))
+st.markdown("""
+<script>
+(function() {
+  const doc = window.parent.document;
+  const bar = doc.querySelector('.top-bar');
+  const themeBtn = doc.querySelector('.st-key-theme_btn');
+  const pop = doc.querySelector('[data-testid="stPopover"]');
+  if (bar && themeBtn && pop) {
+    let rightGroup = bar.querySelector('.right-actions');
+    if (!rightGroup) {
+      rightGroup = doc.createElement('div');
+      rightGroup.className = 'right-actions';
+      rightGroup.style.display = 'flex';
+      rightGroup.style.alignItems = 'center';
+      rightGroup.style.gap = '6px';
+      rightGroup.style.flexShrink = '0';
+      bar.appendChild(rightGroup);
+    }
+    rightGroup.appendChild(themeBtn);
+    rightGroup.appendChild(pop);
+  }
+})();
+</script>
+""", unsafe_allow_html=True)
 
 st.markdown(
     '<div class="hero">Solana<br><span class="accent">Daily digest</span></div>'
@@ -278,6 +309,36 @@ def get_pools(path, query=None):
             "born": a.get("pool_created_at") or "",
         })
     return rows, time.time()
+
+
+@st.cache_data(ttl=300)
+def get_top_mcap():
+    r = requests.get(
+        f"{COINS_API}/coins/markets",
+        headers={"x-cg-pro-api-key": KEY},
+        params={
+            "vs_currency": "usd",
+            "order": "market_cap_desc",
+            "per_page": 10,
+            "page": 1,
+            "sparkline": "false",
+        },
+        timeout=20,
+    )
+    r.raise_for_status()
+    out = []
+    for c in r.json():
+        out.append({
+            "rank": c.get("market_cap_rank"),
+            "name": c.get("name"),
+            "symbol": str(c.get("symbol") or "").upper(),
+            "price": float(c.get("current_price") or 0),
+            "ch": c.get("price_change_percentage_24h"),
+            "mcap": float(c.get("market_cap") or 0),
+            "vol": float(c.get("total_volume") or 0),
+            "img": c.get("image"),
+        })
+    return out
 
 
 @st.cache_data(ttl=900)
@@ -374,6 +435,16 @@ def fmt_price(p):
     return f"{p:.10f}"
 
 
+def fmt_compact(n):
+    if n >= 1e12:
+        return f"${n / 1e12:.2f}T"
+    if n >= 1e9:
+        return f"${n / 1e9:.2f}B"
+    if n >= 1e6:
+        return f"${n / 1e6:.1f}M"
+    return f"${n:,.0f}"
+
+
 def line(label, value, color=None):
     style = f' style="color:{color}"' if color else ""
     return f'<div class="row"><span class="lb">{label}</span><b{style}>{value}</b></div>'
@@ -410,14 +481,50 @@ def card(r, game=False):
     out += line(L["vol"], "&#36;" + f"{r['vol']:,.0f}")
     if not game:
         out += line(L["age"], age(r["born"]))
-        url = "https://www.geckoterminal.com/solana/pools/" + html.escape(r["pool"])
+        mint = html.escape(r["token"])
+        chart_url = "https://www.geckoterminal.com/solana/pools/" + html.escape(r["pool"])
+        rug_url = f"https://rugcheck.xyz/tokens/{mint}"
+        solscan_url = f"https://solscan.io/token/{mint}"
         out += (
             f'<div class="card-foot">'
             f'<details><summary>{L["ca"]}</summary><code>{safe(r["token"])}</code></details>'
-            f'<a class="chart" href="{url}" target="_blank">{L["chart"]}</a>'
+            f'<div class="links-row">'
+            f'<a class="chart" href="{chart_url}" target="_blank">{L["chart"]}</a>'
+            f'<a class="ext-link" href="{rug_url}" target="_blank">RugCheck</a>'
+            f'<a class="ext-link" href="{solscan_url}" target="_blank">Solscan</a>'
+            f'</div>'
             f'</div>'
         )
     return out + "</div>"
+
+
+def mcap_card(c):
+    if c["img"]:
+        logo = (
+            f'<img class="logo" src="{html.escape(c["img"])}" '
+            f'onerror="this.style.display=\'none\'">'
+        )
+    else:
+        logo = f'<div class="logo ph">{safe(str(c["symbol"] or "?")[:1])}</div>'
+
+    ch = c["ch"]
+    chg_html = ""
+    if ch is not None:
+        chg_color = ACCENT if (ch >= 0 and theme == "Mint") else ("#22c55e" if ch >= 0 else "#ef4444")
+        chg_html = f'<span class="chg-val" style="color:{chg_color}">{ch:+.1f}%</span>'
+
+    title = f"#{c['rank']} {c['symbol']}" if c.get("rank") else c["symbol"]
+    return (
+        f'<div class="card">'
+        f'<div class="top">{logo}<div class="nm">{safe(title)} · {safe(c["name"])}</div></div>'
+        f'<div class="price-row">'
+        f'<span class="price-val">&#36;{fmt_price(c["price"])}</span>'
+        f'{chg_html}'
+        f'</div>'
+        f'{line(L["mcap"], fmt_compact(c["mcap"]).replace("$", "&#36;"))}'
+        f'{line(L["vol"], fmt_compact(c["vol"]).replace("$", "&#36;"))}'
+        f'</div>'
+    )
 
 
 def show(rows, order=0):
@@ -525,6 +632,17 @@ with tab1:
             continue
     show(stocks)
 
+    st.subheader(L["top_mcap"])
+    st.caption(L["mcap_note"])
+    try:
+        mcap_coins = get_top_mcap()
+        if mcap_coins:
+            st.markdown('<div class="grid">' + "".join(mcap_card(c) for c in mcap_coins) + "</div>", unsafe_allow_html=True)
+        else:
+            st.caption(L["none"])
+    except Exception:
+        st.caption(L["err"])
+
 with tab4:
     st.subheader(L["watchlist"])
     ic1, ic2 = st.columns([4, 1])
@@ -594,8 +712,8 @@ with tab2:
 
 with tab3:
     st.markdown(f'<div class="box">{safe(L["info"])}</div>', unsafe_allow_html=True)
-    st.caption("Coingecko API: trending_pools, new_pools, search/pools, token pools, pool ohlcv")
-    st.caption("Built for the Long Tail hackathon by Coingecko API and Superteam.")
+    st.caption("CoinGecko API: trending_pools, new_pools, search/pools, token pools, pool ohlcv, coins/markets")
+    st.caption("Built for the Long Tail hackathon by CoinGecko API and Superteam.")
 
 st.markdown('<div class="app-footer">Solana · CoinGecko API · Community</div>', unsafe_allow_html=True)
 st.markdown(f'<div class="app-disc">{safe(L["disclaimer"])}</div>', unsafe_allow_html=True)
