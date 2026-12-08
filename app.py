@@ -15,6 +15,7 @@ except Exception:
 
 st.set_page_config(page_title="Solana Daily Digest", layout="wide")
 
+top = st.container()
 c1, c2 = st.columns(2)
 lang = c1.radio("Language / Bhasha", ["English", "Hinglish"], horizontal=True)
 theme = c2.radio("Theme", ["Dark", "Light"], horizontal=True)
@@ -55,6 +56,16 @@ st.markdown(f"""
 .why {{ margin-bottom: 8px; }}
 .stApp code {{ background: {LINE}; color: {FG}; font-size: 11px; word-break: break-all; user-select: all; }}
 .stApp a.chart {{ display: block; margin-top: 8px; font-size: 13px; color: {FG}; text-decoration: underline; }}
+.stApp span.dim {{ color: {DIM} !important; }}
+.stApp .block-container {{ padding-top: 2rem; }}
+.card {{ padding: 10px 12px; border-radius: 12px; }}
+.card .top {{ margin-bottom: 4px; }}
+.card .logo {{ width: 26px; height: 26px; }}
+.card .nm {{ font-size: 14px; }}
+.card .row {{ font-size: 12px; padding: 0; line-height: 1.5; }}
+.card .why {{ font-size: 11px; margin-bottom: 4px; }}
+.card summary {{ font-size: 12px; margin-top: 4px; cursor: pointer; }}
+.card a.chart {{ margin-top: 4px; font-size: 12px; }}
 </style>
 """, unsafe_allow_html=True)
 
@@ -66,7 +77,7 @@ T = {
         "results": "Search results", "sort": "Sort by",
         "sorts": ["Default", "Volume", "Liquidity", "24h change", "Newest"],
         "price": "Price", "change": "24h change", "liq": "Liquidity", "vol": "Volume 24h",
-        "age": "Pool age", "ca": "Contract (long press to copy)", "chart": "View chart",
+        "age": "Pool age", "ca": "Contract address", "chart": "View chart",
         "low": "Low risk", "medium": "Medium risk", "high": "High risk",
         "r_liq": "Liquidity is only {v}", "r_vol": "24h volume is only {v}",
         "r_move": "Price moved {v} in 24h", "r_ok": "Healthy liquidity and volume.",
@@ -86,7 +97,7 @@ T = {
         "results": "Search results", "sort": "Sort karo",
         "sorts": ["Default", "Volume", "Liquidity", "24h change", "Sabse naye"],
         "price": "Price", "change": "24h change", "liq": "Liquidity", "vol": "Volume 24h",
-        "age": "Pool kitna purana", "ca": "Contract (long press karke copy)", "chart": "Chart dekho",
+        "age": "Pool kitna purana", "ca": "Contract address", "chart": "Chart dekho",
         "low": "Kam risk", "medium": "Medium risk", "high": "Zyada risk",
         "r_liq": "Liquidity sirf {v} hai", "r_vol": "24h volume sirf {v} hai",
         "r_move": "Price 24h mein {v} hila", "r_ok": "Liquidity aur volume theek hai.",
@@ -101,13 +112,21 @@ T = {
     },
 }
 L = T[lang]
+L["stock_note"] = ("These tokens track stock prices. They are not real shares."
+                   if lang == "English"
+                   else "Ye tokens stock price follow karte hain. Ye asli shares nahi hain.")
+# TSLAx, NVDAx, SPYx mint addresses
+STOCKS = [
+    "XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB",
+    "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+    "XsoCS1TfEyfFhfvj8EtZ528L3CaKBDBRqRapnBbDF2W",
+]
 
-st.markdown(
-    '<div class="eyebrow">Live on Solana</div>'
+top.markdown(
+    '<div class="eyebrow">Data by CoinGecko API</div>'
     '<div class="hero">Solana<br><span class="dim">Daily digest.</span></div>',
     unsafe_allow_html=True,
 )
-st.caption("Data by Coingecko API")
 
 if not KEY:
     st.error(L["nokey"])
@@ -150,6 +169,48 @@ def get_pools(path, query=None):
             "born": a.get("pool_created_at") or "",
         })
     return rows, time.time()
+
+
+@st.cache_data(ttl=900)
+def from_peak(pool):
+    r = requests.get(f"{API}/networks/solana/pools/{pool}/ohlcv/hour",
+                     headers={"x-cg-pro-api-key": KEY},
+                     params={"limit": 72}, timeout=20)
+    r.raise_for_status()
+    candles = r.json()["data"]["attributes"]["ohlcv_list"]
+    candles = sorted(c for c in candles if c[0] >= time.time() - 72 * 3600)
+    closes = [float(c[4]) for c in candles]
+    if len(closes) < 2 or max(closes) <= 0:
+        return None
+    return (closes[-1] / max(closes) - 1) * 100
+
+
+def reality_check(rows):
+    en = lang == "English"
+    st.subheader("Reality check" if en else "Asli haal")
+    falls = []
+    for r in rows:
+        try:
+            drop = from_peak(r["pool"])
+        except Exception:
+            continue
+        if drop is not None:
+            falls.append((drop, r["name"]))
+    if not falls:
+        st.caption(L["none"])
+        return
+    falls.sort(key=lambda f: f[0])
+    bad = sum(1 for d, _ in falls if d <= -50)
+    head = (f"{bad} of {len(falls)} trending pools are 50% or more below their 3-day high."
+            if en else
+            f"{len(falls)} mein se {bad} trending pools apne 3 din ke high se 50% ya zyada neeche hain.")
+    st.markdown(f"<h3>{head}</h3>", unsafe_allow_html=True)
+    for d, name in falls[:5]:
+        st.markdown(f"<p><b>{safe(name)}</b> {d:.0f}%</p>", unsafe_allow_html=True)
+    st.caption("Based on hourly closing prices, up to the last 72 hours. Newer pools have less history."
+               if en else
+               "Hourly closing price se, pichhle 72 ghante tak. Naye pools ki history kam hoti hai.")
+    st.code(head + "\nData by CoinGecko API", language=None)
 
 
 def age(born):
@@ -219,7 +280,7 @@ def card(r, game=False):
     out += line(L["vol"], "&#36;" + f"{r['vol']:,.0f}")
     if not game:
         out += line(L["age"], age(r["born"]))
-        out += f'<div class="lb">{L["ca"]}</div><code>{safe(r["token"])}</code>'
+        out += f'<details><summary>{L["ca"]}</summary><code>{safe(r["token"])}</code></details>'
         url = "https://www.geckoterminal.com/solana/pools/" + html.escape(r["pool"])
         out += f'<a class="chart" href="{url}" target="_blank">{L["chart"]}</a>'
     return out + "</div>"
@@ -274,13 +335,19 @@ with tab1:
         st.subheader(L["results"])
         try:
             found, _ = get_pools("search/pools", q)
-            show([r for r in found if not hide or not_junk(r)], order)
+            best = {}
+            for r in sorted(found, key=lambda r: r["liq"], reverse=True):
+                if not hide or not_junk(r):
+                    best.setdefault(r["token"], r)
+            show(list(best.values()), order)
         except Exception:
             st.error(L["err"])
 
     tr = [r for r in trending if not hide or not_junk(r)]
     # New pools have little history, so use a lighter filter
     nw = [r for r in new if not hide or r["liq"] >= 500]
+
+    reality_check(tr)
 
     moved = sorted([r for r in tr if r["ch"] is not None], key=lambda r: r["ch"])
     gain = [r for r in reversed(moved) if r["ch"] > 0][:5]
@@ -300,6 +367,18 @@ with tab1:
     show(tr, order)
     st.subheader(L["new"])
     show(nw, order)
+    st.subheader("Tokenized stocks (xStocks)")
+    st.caption(L["stock_note"])
+    stocks = []
+    for mint in STOCKS:
+        try:
+            rows, _ = get_pools(f"networks/solana/tokens/{mint}/pools")
+        except Exception:
+            continue
+        mine = [r for r in rows if r["token"] == mint]
+        if mine:
+            stocks.append(max(mine, key=lambda r: r["liq"]))
+    show(stocks)
     st.caption(L["disclaimer"])
 
 with tab2:
@@ -313,7 +392,7 @@ with tab2:
     st.caption(L["help"])
     if ss["last"]:
         ok, name, ch = ss["last"]
-        word = L["right"] if ok else L["wrong"]
+        word = "✅ " + L["right"] if ok else "❌ " + L["wrong"]
         st.markdown(f"<p>{word} {safe(name)} {ch:+.1f}%</p>", unsafe_allow_html=True)
     st.write(f"{L['score']}: {ss['score']} / {ss['rounds']}")
     if len(pool) < 3:
@@ -327,7 +406,6 @@ with tab2:
 
 with tab3:
     st.markdown(f'<div class="box">{safe(L["info"])}</div>', unsafe_allow_html=True)
-    st.caption("Coingecko API: trending_pools, new_pools, search/pools")
+    st.caption("Coingecko API: trending_pools, new_pools, search/pools, token pools, pool ohlcv")
     st.caption("Built for the Long Tail hackathon by Coingecko API and Superteam.")
     st.caption(L["disclaimer"])
-                       
