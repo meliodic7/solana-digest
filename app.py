@@ -29,14 +29,14 @@ def toggle_theme():
     st.session_state["theme"] = "Black" if st.session_state["theme"] == "Mint" else "Mint"
 
 
-BG = "#090a0c" if theme == "Mint" else "#050506"
-FG = "#eceef0"
-CARD = "#121417"
-LINE = "#22262b"
+BG = "#08090a" if theme == "Mint" else "#050506"
+FG = "#f3f4f6"
+CARD = "#111316"
+LINE = "#22252a"
 MUTED = "#7c828a"
 ACCENT = "#34d399" if theme == "Mint" else "#f3f4f6"
-BTN_BG = "#15181c"
-BTN_FG = "#eceef0"
+BTN_BG = "#14171b"
+BTN_FG = "#f3f4f6"
 
 st.markdown(f"""
 <style>
@@ -46,16 +46,18 @@ st.markdown(f"""
 [data-testid="stToolbar"] {{ display: none; }}
 .stApp, .stApp p, .stApp span, .stApp label, .stApp h1, .stApp h2, .stApp h3,
 .stApp div[data-testid="stCaptionContainer"] {{ color: {FG} !important; }}
-.eyebrow {{ font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: {MUTED}; margin: 0 0 8px; }}
-.hero {{ font-size: clamp(38px, 8vw, 72px); line-height: 1.02; font-weight: 600; letter-spacing: -0.04em; margin: 0 0 10px; color: {FG}; }}
+.eyebrow {{ font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: {MUTED}; margin: 0; line-height: 34px; white-space: nowrap; }}
+.hero {{ font-size: clamp(38px, 8vw, 68px); line-height: 1.04; font-weight: 600; letter-spacing: -0.03em; margin: 14px 0 10px; color: {FG}; }}
 .hero .accent {{ color: {ACCENT} !important; }}
-.hero-sub {{ font-size: 14px; color: {MUTED} !important; margin: 0 0 14px; line-height: 1.45; }}
-.stApp .stButton button {{ background: {BTN_BG} !important; border: 1px solid {LINE} !important; border-radius: 10px !important; padding: 6px 14px !important; min-height: 36px !important; }}
-.stApp .stButton button p {{ color: {BTN_FG} !important; font-size: 12px !important; font-weight: 500 !important; }}
+.hero-sub {{ font-size: 13.5px; color: {MUTED} !important; margin: 0 0 18px; line-height: 1.4; }}
+.stApp .stButton button {{ background: {BTN_BG} !important; border: 1px solid {LINE} !important; border-radius: 9px !important; padding: 4px 12px !important; min-height: 34px !important; }}
+.stApp .stButton button p {{ color: {BTN_FG} !important; font-size: 12px !important; font-weight: 500 !important; margin: 0 !important; }}
 .stApp div[data-baseweb="input"], .stApp input, .stApp div[data-baseweb="select"] > div {{ background: {CARD} !important; color: {FG} !important; border-color: {LINE} !important; }}
-.stApp [data-testid="stRadio"] > div {{ background: {CARD}; border: 1px solid {LINE}; border-radius: 10px; padding: 4px 10px; display: inline-flex; gap: 10px; }}
+.stApp [data-testid="stRadio"] > div {{ background: {CARD}; border: 1px solid {LINE}; border-radius: 9px; padding: 4px 10px; display: inline-flex; gap: 10px; }}
+.stApp [data-testid="stTabs"] [data-baseweb="tab-list"] {{ gap: 18px; }}
+.stApp [data-testid="stTabs"] button {{ padding-left: 0 !important; padding-right: 0 !important; font-size: 13px !important; }}
 .stApp [data-testid="stTabs"] button[aria-selected="true"] {{ color: {ACCENT} !important; border-bottom-color: {ACCENT} !important; }}
-.reality-box {{ background: {CARD}; border: 1px solid {LINE}; border-top: 2px solid {ACCENT}; border-radius: 12px; padding: 12px 14px; margin: 10px 0; }}
+.reality-box {{ position: relative; overflow: hidden; background: {CARD}; border: 1px solid {LINE}; border-top: 3px solid {ACCENT} !important; border-radius: 12px; padding: 12px 14px; margin: 10px 0; }}
 .reality-title {{ font-size: 14px; font-weight: 600; color: {FG}; margin-bottom: 4px; }}
 .reality-stat {{ font-size: 15px; font-weight: 500; color: {FG}; margin: 0; }}
 .grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }}
@@ -75,25 +77,25 @@ st.markdown(f"""
 .stApp code {{ background: {LINE}; color: {FG}; font-size: 11px; word-break: break-all; user-select: all; }}
 .stApp a.chart {{ font-size: 11px; color: {ACCENT} !important; text-decoration: none; font-weight: 500; }}
 .stApp a.chart:hover {{ text-decoration: underline; }}
-.stApp .block-container {{ padding-top: 1.6rem; }}
+.stApp .block-container {{ padding-top: 1.3rem; }}
 .stApp [data-testid="stPopover"] > div,
 .stApp [data-testid="stPopover"] button {{
     width: auto !important;
-    min-width: 44px !important;
-    max-width: 64px !important;
-    background: {BTN_BG} !important;
-    border: 1px solid {LINE} !important;
-    border-radius: 10px !important;
-    padding: 6px 10px !important;
-    min-height: 36px !important;
+    min-width: 38px !important;
+    max-width: 56px !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 8px !important;
+    padding: 4px 8px !important;
+    min-height: 34px !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
 }}
 .stApp [data-testid="stPopover"] button p {{
     color: {BTN_FG} !important;
-    font-size: 16px !important;
-    font-weight: 600 !important;
+    font-size: 18px !important;
+    font-weight: 500 !important;
     line-height: 1 !important;
     margin: 0 !important;
 }}
@@ -106,6 +108,7 @@ st.markdown(f"""
 .app-footer {{ text-align: center; color: {MUTED} !important; font-size: 13px; letter-spacing: 0.01em; margin: 36px 0 6px; padding-top: 16px; border-top: 1px solid {LINE}; }}
 .app-disc {{ text-align: center; color: {MUTED} !important; font-size: 11px; margin-bottom: 18px; }}
 @media (max-width: 640px) {{
+.eyebrow {{ font-size: 10px; letter-spacing: 0.1em; }}
 .grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }}
 .card {{ padding: 9px !important; }}
 .card .logo {{ width: 20px; height: 20px; }}
@@ -191,10 +194,13 @@ if "watchlist" not in st.session_state:
         m.strip() for m in str(raw_wl).split(",") if len(m.strip()) >= 20
     ][:20]
 
-top_l, top_menu, top_theme = st.columns([6.4, 1.4, 2.2])
+top_l, top_theme, top_menu = st.columns([6.8, 1.9, 1.3])
 
 with top_l:
     st.markdown('<div class="eyebrow">DATA BY COINGECKO API</div>', unsafe_allow_html=True)
+
+with top_theme:
+    st.button("Theme", key="theme_btn", on_click=toggle_theme)
 
 with top_menu:
     with st.popover("≡"):
@@ -220,9 +226,6 @@ with top_menu:
         }
         zone = st.selectbox("Time zone", list(zones))
         st.button(L["refresh"], on_click=lambda: (get_pools.clear(), from_peak.clear()))
-
-with top_theme:
-    st.button("Theme", key="theme_btn", on_click=toggle_theme)
 
 st.markdown(
     '<div class="hero">Solana<br><span class="accent">Daily digest</span></div>'
