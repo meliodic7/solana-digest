@@ -51,8 +51,8 @@ st.markdown(f"""
 .hero {{ font-size: clamp(38px, 8vw, 68px); line-height: 1.04; font-weight: 600; letter-spacing: -0.03em; margin: 6px 0 10px; color: {FG}; }}
 .hero .accent {{ color: {ACCENT} !important; }}
 .hero-sub {{ font-size: 13.5px; color: {MUTED} !important; margin: 0 0 18px; line-height: 1.4; }}
-.stApp .stButton button {{ background: {BTN_BG} !important; border: 1px solid {LINE} !important; border-radius: 9px !important; padding: 4px 12px !important; min-height: 34px !important; width: auto !important; }}
-.stApp .stButton button p {{ color: {BTN_FG} !important; font-size: 12px !important; font-weight: 500 !important; margin: 0 !important; }}
+.stApp .stButton button {{ background: {BTN_BG} !important; border: 1px solid {LINE} !important; border-radius: 9px !important; padding: 4px 12px !important; min-height: 34px !important; height: 34px !important; width: auto !important; }}
+.stApp .stButton button p {{ color: {BTN_FG} !important; font-size: 12px !important; font-weight: 500 !important; margin: 0 !important; line-height: 1 !important; }}
 .stApp div[data-baseweb="input"], .stApp input, .stApp div[data-baseweb="select"] > div {{ background: {CARD} !important; color: {FG} !important; border-color: {LINE} !important; }}
 .stApp [data-testid="stRadio"] > div {{ background: {CARD}; border: 1px solid {LINE}; border-radius: 9px; padding: 4px 10px; display: inline-flex; gap: 10px; }}
 .stApp [data-testid="stTabs"] [data-baseweb="tab-list"] {{ gap: 18px; }}
@@ -108,17 +108,27 @@ st.markdown(f"""
 }}
 .stApp [data-testid="stPopover"] > div,
 .stApp [data-testid="stPopover"] button {{
-    width: auto !important;
+    width: 36px !important;
     min-width: 36px !important;
-    max-width: 46px !important;
+    max-width: 36px !important;
+    height: 34px !important;
+    min-height: 34px !important;
     background: {BTN_BG} !important;
     border: 1px solid {LINE} !important;
     border-radius: 9px !important;
-    padding: 4px 10px !important;
-    min-height: 34px !important;
+    padding: 0 !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+}}
+.stApp [data-testid="stPopover"] button > div {{
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    gap: 0 !important;
 }}
 .stApp [data-testid="stPopover"] button p {{
     color: {BTN_FG} !important;
@@ -127,7 +137,7 @@ st.markdown(f"""
     line-height: 1 !important;
     margin: 0 !important;
 }}
-.stApp [data-testid="stPopover"] button span[data-testid="stIconMaterial"],
+.stApp [data-testid="stPopover"] button span,
 .stApp [data-testid="stPopover"] button svg {{ display: none !important; }}
 [data-testid="stPopoverBody"] {{ background: {CARD} !important; border: 1px solid {LINE}; min-width: 220px !important; }}
 [data-testid="stPopoverBody"] p, [data-testid="stPopoverBody"] label {{ color: {FG} !important; }}
