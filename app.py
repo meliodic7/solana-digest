@@ -48,8 +48,6 @@ st.markdown(f"""
 .stApp, .stApp p, .stApp span, .stApp label, .stApp h1, .stApp h2, .stApp h3,
 .stApp div[data-testid="stCaptionContainer"] {{ color: {FG} !important; }}
 .eyebrow {{ font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: {MUTED}; margin: 0 0 8px; white-space: nowrap; }}
-.right-controls {{ display: flex; flex-direction: row; align-items: center; justify-content: flex-end; gap: 8px; margin: 0 0 10px; }}
-.right-controls > div {{ width: auto !important; flex: 0 0 auto !important; }}
 .hero {{ font-size: clamp(38px, 8vw, 68px); line-height: 1.04; font-weight: 600; letter-spacing: -0.03em; margin: 4px 0 10px; color: {FG}; }}
 .hero .accent {{ color: {ACCENT} !important; }}
 .hero-sub {{ font-size: 13.5px; color: {MUTED} !important; margin: 0 0 18px; line-height: 1.4; }}
@@ -605,4 +603,108 @@ with tab1:
                 )
 
     top_movers = sorted(moved, key=lambda r: abs(r["ch"]), reverse=True)[:3]
-    post = [L["head"]] + [f"{r['name']}
+    post = [L["head"]] + [f"{r['name']} {r['ch']:+.0f}% ({L[assess(r)]})" for r in top_movers]
+    with st.expander(L["copy_x"]):
+        st.code("\n".join(post + ["Data by CoinGecko API"]), language=None)
+
+    st.subheader(L["trending"])
+    show(tr, order)
+    st.subheader(L["new"])
+    show(nw, order)
+    st.subheader("Tokenized stocks (xStocks)")
+    st.caption(L["stock_note"])
+    stocks = []
+    for mint in STOCKS:
+        try:
+            p_row = fetch_token_best_pool(mint)
+            if p_row:
+                stocks.append(p_row)
+        except Exception:
+            continue
+    show(stocks)
+
+    st.subheader(L["top_mcap"])
+    st.caption(L["mcap_note"])
+    try:
+        mcap_coins = get_top_mcap()
+        if mcap_coins:
+            st.markdown('<div class="grid">' + "".join(mcap_card(c) for c in mcap_coins) + "</div>", unsafe_allow_html=True)
+        else:
+            st.caption(L["none"])
+    except Exception:
+        st.caption(L["err"])
+
+with tab4:
+    st.subheader(L["watchlist"])
+    ic1, ic2 = st.columns([4, 1])
+    mint_input = ic1.text_input(
+        L["wl_input"],
+        placeholder=L["wl_input"],
+        label_visibility="collapsed",
+    ).strip()
+    if ic2.button(L["wl_add"]):
+        if not mint_input or len(mint_input) < 20:
+            st.warning(L["wl_invalid"])
+        elif mint_input in st.session_state["watchlist"]:
+            st.info(L["wl_exists"])
+        else:
+            st.session_state["watchlist"].append(mint_input)
+            sync_watchlist_url(st.session_state["watchlist"])
+            st.success(L["wl_added"])
+
+    wl_mints = list(st.session_state["watchlist"])
+    if not wl_mints:
+        st.caption(L["wl_empty"])
+    else:
+        st.caption(L["wl_share"])
+        st.code("?wl=" + ",".join(wl_mints), language=None)
+        wl_rows = []
+        for m in wl_mints:
+            try:
+                p_row = fetch_token_best_pool(m)
+                if p_row:
+                    wl_rows.append(p_row)
+            except Exception:
+                continue
+        show(wl_rows)
+        st.markdown("---")
+        for m in wl_mints:
+            rc1, rc2 = st.columns([5, 1])
+            rc1.code(m)
+            if rc2.button(L["wl_remove"], key=f"rm_{m}"):
+                st.session_state["watchlist"].remove(m)
+                sync_watchlist_url(st.session_state["watchlist"])
+                st.rerun()
+
+with tab2:
+    ss = st.session_state
+    ss.setdefault("score", 0)
+    ss.setdefault("rounds", 0)
+    ss.setdefault("last", None)
+    pool = [r for r in trending + new if r["ch"] and not_junk(r)]
+    ss.setdefault("idx", random.randrange(len(pool)) if pool else 0)
+    st.subheader("Pump / Dump")
+    st.caption(L["help"])
+    if ss["last"]:
+        ok, name, ch = ss["last"]
+        word = "Right!" if ok else "Wrong."
+        if lang == "Hinglish":
+            word = "Sahi!" if ok else "Galat."
+        st.markdown(f"<p>{word} {safe(name)} {ch:+.1f}%</p>", unsafe_allow_html=True)
+    st.write(f"{L['score']}: {ss['score']} / {ss['rounds']}")
+    if len(pool) < 3:
+        st.info(L["none"])
+    else:
+        r = pool[ss["idx"] % len(pool)]
+        st.markdown(card(r, game=True), unsafe_allow_html=True)
+        b1, b2 = st.columns(2)
+        b1.button("Pump", on_click=answer, args=(True, r["name"], r["ch"]))
+        b2.button("Dump", on_click=answer, args=(False, r["name"], r["ch"]))
+
+with tab3:
+    st.markdown(f'<div class="box">{safe(L["info"])}</div>', unsafe_allow_html=True)
+    st.caption("CoinGecko API: trending_pools, new_pools, search/pools, token pools, pool ohlcv, coins/markets")
+    st.caption("Built for the Long Tail hackathon by CoinGecko API and Superteam.")
+
+st.markdown('<div class="app-footer">Solana · CoinGecko API · Community</div>', unsafe_allow_html=True)
+st.markdown(f'<div class="app-disc">{safe(L["disclaimer"])}</div>', unsafe_allow_html=True)
