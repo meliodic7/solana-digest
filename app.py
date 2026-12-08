@@ -18,14 +18,17 @@ except Exception:
 
 st.set_page_config(page_title="Solana Daily Digest", layout="wide")
 
-ctrl_col, _ = st.columns([2.0, 8.0])
-lang = ctrl_col.popover("Language").radio("Language / Bhasha", ["English", "Hinglish"], horizontal=True)
+st.session_state.setdefault("lang", "English")
+st.session_state.setdefault("theme", "Mint")
 
-header_box = st.container()
+lang = st.session_state["lang"]
+theme = st.session_state["theme"]
 
 BG = "#0b0c0e"
-FG, DIM, CARD, LINE, MUTED = "#eceef0", "#9ea4ac", "#15171a", "#26292e", "#7c828a"
-BTN_BG, BTN_FG = "#f4f4f4", "#111111"
+FG, DIM, CARD, LINE, MUTED = "#eceef0", "#9ea4ac", "#14171a", "#25292f", "#7c828a"
+ACCENT = "#34d399" if theme == "Mint" else "#eceef0"
+ACCENT_SOFT = "rgba(52, 211, 153, 0.12)" if theme == "Mint" else "rgba(236, 238, 240, 0.08)"
+BTN_BG, BTN_FG = ("#34d399", "#07130e") if theme == "Mint" else ("#f4f4f4", "#111111")
 
 st.markdown(f"""
 <style>
@@ -35,54 +38,53 @@ st.markdown(f"""
 [data-testid="stToolbar"] {{ display: none; }}
 .stApp, .stApp p, .stApp span, .stApp label, .stApp h1, .stApp h2, .stApp h3,
 .stApp div[data-testid="stCaptionContainer"] {{ color: {FG} !important; }}
-.eyebrow {{ font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: {MUTED}; margin: 20px 0 8px; }}
-.hero {{ font-size: clamp(40px, 9vw, 84px); line-height: 1.02; font-weight: 600; letter-spacing: -0.04em; margin: 0 0 12px; }}
-.dim, .sub {{ color: {DIM}; font-style: normal; }}
+.eyebrow {{ font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: {MUTED}; margin: 4px 0 8px; }}
+.hero {{ font-size: clamp(40px, 8.5vw, 76px); line-height: 1.02; font-weight: 600; letter-spacing: -0.04em; margin: 0 0 14px; color: {FG}; }}
+.hero .accent {{ color: {ACCENT} !important; }}
 .stApp .stButton button {{ background: {BTN_BG}; border: none; border-radius: 10px; }}
-.stApp .stButton button p {{ color: {BTN_FG} !important; }}
-.stApp div[data-baseweb="input"], .stApp input, .stApp div[data-baseweb="select"] > div {{ background: {CARD} !important; color: {FG} !important; }}
+.stApp .stButton button p {{ color: {BTN_FG} !important; font-weight: 500; }}
+.stApp div[data-baseweb="input"], .stApp input, .stApp div[data-baseweb="select"] > div {{ background: {CARD} !important; color: {FG} !important; border-color: {LINE} !important; }}
+.stApp [data-testid="stRadio"] > div {{ background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; padding: 4px 10px; display: inline-flex; gap: 10px; }}
+.stApp [data-testid="stTabs"] button[aria-selected="true"] {{ color: {ACCENT} !important; border-bottom-color: {ACCENT} !important; }}
+.reality-box {{ background: {CARD}; border: 1px solid {LINE}; border-top: 2px solid {ACCENT}; border-radius: 14px; padding: 14px 16px; margin: 10px 0 12px; }}
+.reality-title {{ font-size: 14px; font-weight: 600; color: {FG}; margin-bottom: 4px; }}
+.reality-stat {{ font-size: 16px; font-weight: 500; color: {FG}; margin: 0; }}
 .grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }}
-.card, .box {{ background: {CARD}; border: 1px solid {LINE}; border-radius: 16px; padding: 14px; }}
+.card, .box {{ background: {CARD}; border: 1px solid {LINE}; border-radius: 14px; padding: 12px; }}
 .box {{ margin-bottom: 10px; }}
-.top {{ display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }}
-.logo {{ width: 36px; height: 36px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }}
-.ph {{ display: flex; align-items: center; justify-content: center; background: {LINE}; }}
-.nm {{ font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
-.tags {{ display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }}
-.badge {{ color: #fff !important; font-size: 11px; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }}
-.stamp {{ color: {FG} !important; border: 1px solid {FG}; background: transparent; font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; white-space: nowrap; }}
-.row {{ display: flex; justify-content: space-between; font-size: 13px; padding: 2px 0; }}
-.lb, .why {{ color: {MUTED}; font-size: 12px; }}
-.why {{ margin-bottom: 8px; }}
+.top {{ display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }}
+.logo {{ width: 26px; height: 26px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }}
+.ph {{ display: flex; align-items: center; justify-content: center; background: {LINE}; font-size: 12px; font-weight: 600; }}
+.nm {{ font-weight: 600; font-size: 14px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
+.tags {{ display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 6px; }}
+.badge {{ color: #fff !important; font-size: 10px; font-weight: 500; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }}
+.stamp {{ color: {ACCENT} !important; border: 1px solid {ACCENT}; background: {ACCENT_SOFT}; font-size: 9px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; white-space: nowrap; }}
+.price-row {{ display: flex; justify-content: space-between; align-items: baseline; margin: 4px 0 6px; }}
+.price-val {{ font-size: 14px; font-weight: 600; color: {FG}; }}
+.chg-val {{ font-size: 12px; font-weight: 600; }}
+.row {{ display: flex; justify-content: space-between; font-size: 12px; padding: 1px 0; line-height: 1.5; }}
+.lb, .why {{ color: {MUTED}; font-size: 11px; }}
+.why {{ margin-bottom: 6px; }}
+.card-foot {{ display: flex; justify-content: space-between; align-items: center; margin-top: 6px; padding-top: 6px; border-top: 1px solid {LINE}; font-size: 11px; }}
 .stApp code {{ background: {LINE}; color: {FG}; font-size: 11px; word-break: break-all; user-select: all; }}
-.stApp a.chart {{ display: block; margin-top: 8px; font-size: 13px; color: {FG}; text-decoration: underline; }}
-.stApp span.dim {{ color: {DIM} !important; }}
-.stApp .block-container {{ padding-top: 1.5rem; }}
-.card {{ padding: 10px 12px; border-radius: 12px; }}
-.card .top {{ margin-bottom: 4px; }}
-.card .logo {{ width: 26px; height: 26px; }}
-.card .nm {{ font-size: 14px; }}
-.card .row {{ font-size: 12px; padding: 0; line-height: 1.5; }}
-.card .why {{ font-size: 11px; margin-bottom: 4px; }}
-.card summary {{ font-size: 12px; margin-top: 4px; cursor: pointer; }}
-.card a.chart {{ margin-top: 4px; font-size: 12px; }}
-.stApp [data-testid="stPopover"] {{ margin-bottom: 6px; }}
-.stApp [data-testid="stPopover"] button {{ background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; padding: 6px 14px; }}
+.stApp a.chart {{ font-size: 11px; color: {ACCENT} !important; text-decoration: none; font-weight: 500; }}
+.stApp a.chart:hover {{ text-decoration: underline; }}
+.stApp .block-container {{ padding-top: 2rem; }}
+.stApp [data-testid="stPopover"] button {{ background: {CARD}; border: 1px solid {LINE}; border-radius: 10px; padding: 5px 12px; }}
 [data-testid="stPopoverBody"] {{ background: {CARD} !important; border: 1px solid {LINE}; }}
 [data-testid="stPopoverBody"] p, [data-testid="stPopoverBody"] label {{ color: {FG} !important; }}
 .stApp pre, .stApp pre code {{ background: {CARD} !important; color: {FG} !important; }}
 .stApp pre code span {{ color: {FG} !important; }}
 .stApp [data-testid="stExpander"] details, .stApp [data-testid="stExpander"] summary {{ background: {CARD} !important; border-color: {LINE}; border-radius: 12px; }}
-.app-footer {{ text-align: center; color: {MUTED} !important; font-size: 13px; letter-spacing: 0.01em; margin: 36px 0 18px; padding-top: 16px; border-top: 1px solid {LINE}; }}
+.app-footer {{ text-align: center; color: {MUTED} !important; font-size: 13px; letter-spacing: 0.01em; margin: 36px 0 6px; padding-top: 16px; border-top: 1px solid {LINE}; }}
+.app-disc {{ text-align: center; color: {MUTED} !important; font-size: 11px; margin-bottom: 18px; }}
 @media (max-width: 640px) {{
 .grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }}
-.card {{ padding: 8px; }}
-.card .top {{ flex-wrap: wrap; gap: 6px; }}
-.card .logo {{ width: 20px; height: 20px; }}
+.card {{ padding: 9px; }}
+.card .logo {{ width: 22px; height: 22px; }}
 .card .nm {{ font-size: 12px; }}
-.card .badge, .card .stamp {{ font-size: 9px; padding: 1px 6px; }}
 .card .why {{ display: none; }}
-.card .row, .card .row .lb, .card summary, .card a.chart {{ font-size: 11px; }}
+.card .row, .card .row .lb {{ font-size: 11px; }}
 }}
 </style>
 """, unsafe_allow_html=True)
@@ -107,11 +109,11 @@ T = {
         "hide": "Hide junk tokens", "search": "Search any Solana token, then press Enter",
         "refresh": "Refresh", "updated": "Updated {t}. Data refreshes every 5 minutes.",
         "none": "No token found.", "head": "Solana movers today:",
-        "disclaimer": "This is not financial advice. The risk label is a simple rule, not a prediction. Do your own research.",
+        "disclaimer": "For market info only. Risk labels are basic pool checks, not trading calls.",
         "nokey": "API key is not set.", "err": "Could not load data. Try again in a minute.",
         "help": "Did this token go up or down in the last 24 hours?",
         "right": "Right!", "wrong": "Wrong.", "score": "Score",
-        "info": "Liquidity is the money in the trading pool. Volume is how much was traded in 24 hours. Low values mean higher risk.",
+        "info": "Liquidity is the money sitting in the pool. Volume is how much traded in 24 hours. Thin pools carry higher risk.",
     },
     "Hinglish": {
         "digest": "Digest", "game": "Game", "about": "About",
@@ -125,18 +127,18 @@ T = {
         "results": "Search results", "sort": "Sort karo",
         "sorts": ["Default", "Volume", "Liquidity", "24h change", "Sabse naye"],
         "price": "Price", "change": "24h change", "liq": "Liquidity", "vol": "Volume 24h",
-        "age": "Pool kitna purana", "ca": "Contract address", "chart": "Chart dekho",
+        "age": "Pool age", "ca": "Contract address", "chart": "View chart",
         "low": "Kam risk", "medium": "Medium risk", "high": "Zyada risk",
         "r_liq": "Liquidity sirf {v} hai", "r_vol": "24h volume sirf {v} hai",
         "r_move": "Price 24h mein {v} hila", "r_ok": "Liquidity aur volume theek hai.",
         "hide": "Kachra tokens chhupao", "search": "Koi bhi Solana token likho, phir Enter",
         "refresh": "Refresh", "updated": "{t} pe update hua. Data har 5 minute mein refresh hota hai.",
         "none": "Koi token nahi mila.", "head": "Solana ke aaj ke movers:",
-        "disclaimer": "Ye financial advice nahi hai. Risk label simple rule hai, prediction nahi. Khud research karo.",
+        "disclaimer": "Sirf market info ke liye hai. Risk tags basic pool checks hain, buy/sell call nahi.",
         "nokey": "API key set nahi hai.", "err": "Data load nahi hua. Ek minute baad try karo.",
         "help": "Pichhle 24 ghante mein ye token upar gaya ya neeche?",
         "right": "Sahi!", "wrong": "Galat.", "score": "Score",
-        "info": "Liquidity trading pool ka paisa hai. Volume 24 ghante ka trade hai. Dono kam ho to risk zyada.",
+        "info": "Liquidity pool mein rakha paisa hai. Volume 24 ghante ka trade hai. Kam liquidity matlab zyada risk.",
     },
 }
 L = T[lang]
@@ -166,11 +168,36 @@ if "watchlist" not in st.session_state:
         m.strip() for m in str(raw_wl).split(",") if len(m.strip()) >= 20
     ][:20]
 
-header_box.markdown(
-    '<div class="eyebrow">Data by CoinGecko API</div>'
-    '<div class="hero">Solana<br><span class="dim">Daily digest.</span></div>',
+st.markdown(
+    '<div class="eyebrow">DATA BY COINGECKO API</div>'
+    '<div class="hero">Solana<br><span class="accent">Daily digest.</span></div>',
     unsafe_allow_html=True,
 )
+
+ctrl_l, _, ctrl_r = st.columns([3.5, 3.5, 3.0])
+with ctrl_l:
+    picked_lang = st.radio(
+        "Language",
+        ["English", "Hinglish"],
+        index=0 if lang == "English" else 1,
+        horizontal=True,
+        label_visibility="collapsed",
+    )
+    if picked_lang != lang:
+        st.session_state["lang"] = picked_lang
+        st.rerun()
+
+with ctrl_r:
+    picked_theme = st.radio(
+        "Theme",
+        ["Black", "Mint"],
+        index=0 if theme == "Black" else 1,
+        horizontal=True,
+        label_visibility="collapsed",
+    )
+    if picked_theme != theme:
+        st.session_state["theme"] = picked_theme
+        st.rerun()
 
 if not KEY:
     st.error(L["nokey"])
@@ -245,7 +272,6 @@ def refresh_all():
 
 def reality_check(rows):
     en = lang == "English"
-    st.subheader("Reality check" if en else "Asli haal")
     sample = rows[:10]
     falls = []
     with ThreadPoolExecutor(max_workers=5) as ex:
@@ -263,12 +289,19 @@ def reality_check(rows):
         return
     falls.sort(key=lambda f: f[0])
     bad = sum(1 for d, _ in falls if d <= -50)
+    title_lbl = "Reality check" if en else "Asli haal"
     head = (
         f"{bad} of {len(falls)} trending pools are 50% or more below their 3-day high."
         if en
         else f"{len(falls)} mein se {bad} trending pools apne 3 din ke high se 50% ya zyada neeche hain."
     )
-    st.markdown(f"<h3>{head}</h3>", unsafe_allow_html=True)
+    st.markdown(
+        f'<div class="reality-box">'
+        f'<div class="reality-title">{title_lbl}</div>'
+        f'<p class="reality-stat">{head}</p>'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
     with st.expander("See which pools" if en else "Kaunse pools dekho"):
         for d, name in falls[:5]:
             st.markdown(f"<p><b>{safe(name)}</b> {d:.0f}%</p>", unsafe_allow_html=True)
@@ -363,7 +396,7 @@ def card(r, game=False):
         )
     else:
         logo = f'<div class="logo ph">{safe(str(r["name"] or "?")[:1])}</div>'
-    out = f'<div class="card"><div class="top">{logo}<div class="nm">{safe(r["name"])}</div>'
+    out = f'<div class="card"><div class="top">{logo}<div class="nm">{safe(r["name"])}</div></div>'
     if not game:
         lv, why = assess(r)
         color = {"low": "#16a34a", "medium": "#d97706", "high": "#dc2626"}[lv]
@@ -371,26 +404,34 @@ def card(r, game=False):
         stamp_html = f'<span class="stamp">{L["verified"]}</span>' if is_verified(r) else ""
         out += (
             f'<div class="tags">{stamp_html}'
-            f'<b class="badge" style="background:{color}">{L[lv]}</b></div></div>'
+            f'<b class="badge" style="background:{color}">{L[lv]}</b></div>'
         )
         out += f'<div class="why">{safe(text)}</div>'
+
+    ch = r["ch"]
+    if game or ch is None:
+        out += line(L["price"], "&#36;" + fmt_price(r["price"]))
     else:
-        out += "</div>"
-    out += line(L["price"], "&#36;" + fmt_price(r["price"]))
-    if not game:
-        ch = r["ch"]
-        if ch is None:
-            out += line(L["change"], "-")
-        else:
-            out += line(L["change"], f"{ch:+.1f}%", "#16a34a" if ch >= 0 else "#dc2626")
+        chg_color = ACCENT if (ch >= 0 and theme == "Mint") else ("#16a34a" if ch >= 0 else "#dc2626")
+        out += (
+            f'<div class="price-row">'
+            f'<span class="price-val">&#36;{fmt_price(r["price"])}</span>'
+            f'<span class="chg-val" style="color:{chg_color}">{ch:+.1f}%</span>'
+            f'</div>'
+        )
+
     out += line(L["liq"], "&#36;" + f"{r['liq']:,.0f}")
     out += line(L["vol"], "&#36;" + f"{r['vol']:,.0f}")
     if not game:
         out += line(L["health"], f"{health_score(r)}/100")
         out += line(L["age"], age(r["born"]))
-        out += f'<details><summary>{L["ca"]}</summary><code>{safe(r["token"])}</code></details>'
         url = "https://www.geckoterminal.com/solana/pools/" + html.escape(r["pool"])
-        out += f'<a class="chart" href="{url}" target="_blank">{L["chart"]}</a>'
+        out += (
+            f'<div class="card-foot">'
+            f'<details><summary>{L["ca"]}</summary><code>{safe(r["token"])}</code></details>'
+            f'<a class="chart" href="{url}" target="_blank">{L["chart"]}</a>'
+            f'</div>'
+        )
     return out + "</div>"
 
 
@@ -447,22 +488,25 @@ with tab1:
         placeholder=L["search"],
         label_visibility="collapsed",
     ).strip()
-    with st.popover("Options"):
-        order = st.selectbox(L["sort"], range(5), format_func=lambda i: L["sorts"][i])
-        hide = st.checkbox(L["hide"], value=True)
-        zones = {
-            "India (IST)": "Asia/Kolkata",
-            "UTC": "UTC",
-            "London": "Europe/London",
-            "Paris / Amsterdam": "Europe/Paris",
-            "Dubai": "Asia/Dubai",
-            "New York": "America/New_York",
-            "Tokyo": "Asia/Tokyo",
-        }
-        zone = st.selectbox("Time zone", list(zones))
-        st.button(L["refresh"], on_click=refresh_all)
+    opt_c1, opt_c2 = st.columns([1.8, 8.2])
+    with opt_c1:
+        with st.popover("Options"):
+            order = st.selectbox(L["sort"], range(5), format_func=lambda i: L["sorts"][i])
+            hide = st.checkbox(L["hide"], value=True)
+            zones = {
+                "India (IST)": "Asia/Kolkata",
+                "UTC": "UTC",
+                "London": "Europe/London",
+                "Paris / Amsterdam": "Europe/Paris",
+                "Dubai": "Asia/Dubai",
+                "New York": "America/New_York",
+                "Tokyo": "Asia/Tokyo",
+            }
+            zone = st.selectbox("Time zone", list(zones))
+            st.button(L["refresh"], on_click=refresh_all)
     when = datetime.fromtimestamp(min(t1, t2), ZoneInfo(zones[zone]))
-    st.caption(L["updated"].format(t=f"{when:%H:%M} {zone}"))
+    with opt_c2:
+        st.caption(L["updated"].format(t=f"{when:%H:%M} {zone}"))
 
     if q:
         st.subheader(L["results"])
@@ -477,7 +521,6 @@ with tab1:
             st.error(L["err"])
 
     tr = [r for r in trending if not hide or not_junk(r)]
-    # New pools have little history, so use a lighter filter
     nw = [r for r in new if not hide or r["liq"] >= 500]
 
     reality_check(tr)
@@ -514,7 +557,6 @@ with tab1:
         except Exception:
             continue
     show(stocks)
-    st.caption(L["disclaimer"])
 
 with tab4:
     st.subheader(L["watchlist"])
@@ -587,6 +629,6 @@ with tab3:
     st.markdown(f'<div class="box">{safe(L["info"])}</div>', unsafe_allow_html=True)
     st.caption("Coingecko API: trending_pools, new_pools, search/pools, token pools, pool ohlcv")
     st.caption("Built for the Long Tail hackathon by Coingecko API and Superteam.")
-    st.caption(L["disclaimer"])
 
 st.markdown('<div class="app-footer">Solana · CoinGecko API · Community</div>', unsafe_allow_html=True)
+st.markdown(f'<div class="app-disc">{safe(L["disclaimer"])}</div>', unsafe_allow_html=True)
