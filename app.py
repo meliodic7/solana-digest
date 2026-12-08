@@ -51,7 +51,7 @@ st.markdown(f"""
 .hero {{ font-size: clamp(38px, 8vw, 72px); line-height: 1.02; font-weight: 600; letter-spacing: -0.04em; margin: 0 0 10px; color: {FG}; }}
 .hero .accent {{ color: {ACCENT} !important; }}
 .hero-sub {{ font-size: 14px; color: {MUTED} !important; margin: 0 0 14px; line-height: 1.45; }}
-.stApp .stButton button {{ background: {BTN_BG} !important; border: 1px solid {LINE} !important; border-radius: 10px !important; padding: 4px 12px !important; min-height: 34px !important; }}
+.stApp .stButton button {{ background: {BTN_BG} !important; border: 1px solid {LINE} !important; border-radius: 10px !important; padding: 6px 14px !important; min-height: 36px !important; }}
 .stApp .stButton button p {{ color: {BTN_FG} !important; font-size: 12px !important; font-weight: 500 !important; }}
 .stApp div[data-baseweb="input"], .stApp input, .stApp div[data-baseweb="select"] > div {{ background: {CARD} !important; color: {FG} !important; border-color: {LINE} !important; }}
 .stApp [data-testid="stRadio"] > div {{ background: {CARD}; border: 1px solid {LINE}; border-radius: 10px; padding: 4px 10px; display: inline-flex; gap: 10px; }}
@@ -61,6 +61,7 @@ st.markdown(f"""
 .reality-stat {{ font-size: 16px; font-weight: 500; color: {FG}; margin: 0; }}
 .grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }}
 .card, .box {{ background: {CARD}; border: 1px solid {LINE}; border-radius: 14px; padding: 12px; }}
+.card.scam-border {{ border-color: rgba(239, 68, 68, 0.55); }}
 .box {{ margin-bottom: 10px; }}
 .top {{ display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }}
 .logo {{ width: 26px; height: 26px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }}
@@ -69,6 +70,8 @@ st.markdown(f"""
 .tags {{ display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 6px; }}
 .badge {{ color: #fff !important; font-size: 10px; font-weight: 500; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }}
 .stamp {{ color: {ACCENT} !important; border: 1px solid {ACCENT}; background: {ACCENT_SOFT}; font-size: 9px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; white-space: nowrap; }}
+.scam-tag {{ color: #fca5a5 !important; border: 1px solid #ef4444; background: rgba(239, 68, 68, 0.16); font-size: 9px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; white-space: nowrap; }}
+.scam-note {{ color: #fca5a5 !important; font-size: 11px; margin-bottom: 5px; line-height: 1.35; }}
 .price-row {{ display: flex; justify-content: space-between; align-items: baseline; margin: 4px 0 6px; }}
 .price-val {{ font-size: 14px; font-weight: 600; color: {FG}; }}
 .chg-val {{ font-size: 12px; font-weight: 600; }}
@@ -80,10 +83,29 @@ st.markdown(f"""
 .stApp a.chart {{ font-size: 11px; color: {ACCENT} !important; text-decoration: none; font-weight: 500; }}
 .stApp a.chart:hover {{ text-decoration: underline; }}
 .stApp .block-container {{ padding-top: 1.6rem; }}
-.stApp [data-testid="stPopover"] button {{ background: {BTN_BG} !important; border: 1px solid {LINE} !important; border-radius: 10px !important; padding: 4px 11px !important; min-height: 34px !important; }}
-.stApp [data-testid="stPopover"] button p {{ color: {BTN_FG} !important; font-size: 15px !important; font-weight: 600 !important; line-height: 1 !important; }}
+.stApp [data-testid="stPopover"] > div,
+.stApp [data-testid="stPopover"] button {{
+    width: auto !important;
+    min-width: 44px !important;
+    max-width: 64px !important;
+    background: {BTN_BG} !important;
+    border: 1px solid {LINE} !important;
+    border-radius: 10px !important;
+    padding: 6px 10px !important;
+    min-height: 36px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}}
+.stApp [data-testid="stPopover"] button p {{
+    color: {BTN_FG} !important;
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    line-height: 1 !important;
+    margin: 0 !important;
+}}
 .stApp [data-testid="stPopover"] button svg {{ display: none !important; }}
-[data-testid="stPopoverBody"] {{ background: {CARD} !important; border: 1px solid {LINE}; }}
+[data-testid="stPopoverBody"] {{ background: {CARD} !important; border: 1px solid {LINE}; min-width: 220px !important; }}
 [data-testid="stPopoverBody"] p, [data-testid="stPopoverBody"] label {{ color: {FG} !important; }}
 .stApp pre, .stApp pre code {{ background: {CARD} !important; color: {FG} !important; }}
 .stApp pre code span {{ color: {FG} !important; }}
@@ -91,12 +113,13 @@ st.markdown(f"""
 .app-footer {{ text-align: center; color: {MUTED} !important; font-size: 13px; letter-spacing: 0.01em; margin: 36px 0 6px; padding-top: 16px; border-top: 1px solid {LINE}; }}
 .app-disc {{ text-align: center; color: {MUTED} !important; font-size: 11px; margin-bottom: 18px; }}
 @media (max-width: 640px) {{
-.grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }}
-.card {{ padding: 9px; }}
+.grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }}
+.card {{ padding: 9px !important; }}
 .card .logo {{ width: 22px; height: 22px; }}
 .card .nm {{ font-size: 12px; }}
 .card .why {{ display: none; }}
 .card .row, .card .row .lb {{ font-size: 11px; }}
+.card-foot {{ flex-direction: column; align-items: flex-start; gap: 4px; }}
 }}
 </style>
 """, unsafe_allow_html=True)
@@ -106,6 +129,14 @@ T = {
         "digest": "Digest", "game": "Game", "about": "About",
         "subtitle": "Simple Solana token tracker with 24h moves, liquidity, and risk tags.",
         "gainers": "Top gainers", "losers": "Top losers",
+        "scam_box": "Scam / Rug alerts ({n})",
+        "scam_none": "No major scam/rug flags triggered in the current trending list.",
+        "scam_badge": "Scam alert",
+        "f_thin": "Ultra-thin liquidity (<$5k)",
+        "f_wash": "Abnormal volume vs liquidity",
+        "f_spike": "Extreme 24h spike (>500%)",
+        "f_dump": "Heavy 24h dump (<-70%)",
+        "f_fresh": "Brand-new pool (<2h old)",
         "copy_x": "Copy for X", "trending": "Trending tokens", "new": "New tokens",
         "watchlist": "Watchlist", "wl_input": "Paste Solana token mint address",
         "wl_add": "Add", "wl_remove": "Remove", "wl_empty": "No tokens in watchlist yet.",
@@ -122,16 +153,24 @@ T = {
         "hide": "Hide junk tokens", "search": "Search any Solana token, then press Enter",
         "refresh": "Refresh", "updated": "Updated {t}. Data refreshes every 5 minutes.",
         "none": "No token found.", "head": "Solana movers today:",
-        "disclaimer": "For market info only. Risk labels are basic pool checks, not trading calls.",
+        "disclaimer": "For market info only. Risk and scam alerts are automated pool checks, not financial advice.",
         "nokey": "API key is not set.", "err": "Could not load data. Try again in a minute.",
         "help": "Did this token go up or down in the last 24 hours?",
         "right": "Right!", "wrong": "Wrong.", "score": "Score",
-        "info": "Liquidity is the money sitting in the pool. Volume is how much traded in 24 hours. Thin pools carry higher risk.",
+        "info": "Liquidity is the money sitting in the pool. Volume is how much traded in 24 hours. Thin pools and sudden volume spikes carry high rug risk.",
     },
     "Hinglish": {
         "digest": "Digest", "game": "Game", "about": "About",
         "subtitle": "Roz ke Solana token updates, 24h change aur pool health ek nazar mein.",
         "gainers": "Sabse zyada upar", "losers": "Sabse zyada neeche",
+        "scam_box": "Scam / Rug alerts ({n})",
+        "scam_none": "Abhi trending list mein koi bada scam/rug flag nahi mila.",
+        "scam_badge": "Scam alert",
+        "f_thin": "Bahut kam liquidity (<$5k)",
+        "f_wash": "Liquidity ke mukable ajeeb volume",
+        "f_spike": "24h mein achanak >500% jump",
+        "f_dump": "24h mein >70% crash",
+        "f_fresh": "Bilkul naya pool (<2h purana)",
         "copy_x": "X ke liye copy karo", "trending": "Trending tokens", "new": "Naye tokens",
         "watchlist": "Watchlist", "wl_input": "Solana token ka mint address paste karo",
         "wl_add": "Add karo", "wl_remove": "Hatao", "wl_empty": "Watchlist abhi khali hai.",
@@ -148,11 +187,11 @@ T = {
         "hide": "Kachra tokens chhupao", "search": "Koi bhi Solana token likho, phir Enter",
         "refresh": "Refresh", "updated": "{t} pe update hua. Data har 5 minute mein refresh hota hai.",
         "none": "Koi token nahi mila.", "head": "Solana ke aaj ke movers:",
-        "disclaimer": "Sirf market info ke liye hai. Risk tags basic pool checks hain, buy/sell call nahi.",
+        "disclaimer": "Sirf market info ke liye hai. Risk aur scam alerts basic pool checks hain, buy/sell call nahi.",
         "nokey": "API key set nahi hai.", "err": "Data load nahi hua. Ek minute baad try karo.",
         "help": "Pichhle 24 ghante mein ye token upar gaya ya neeche?",
         "right": "Sahi!", "wrong": "Galat.", "score": "Score",
-        "info": "Liquidity pool mein rakha paisa hai. Volume 24 ghante ka trade hai. Kam liquidity matlab zyada risk.",
+        "info": "Liquidity pool mein rakha paisa hai. Volume 24 ghante ka trade hai. Kam liquidity aur fake spikes mein rug risk zyada hota hai.",
     },
 }
 L = T[lang]
@@ -182,7 +221,7 @@ if "watchlist" not in st.session_state:
         m.strip() for m in str(raw_wl).split(",") if len(m.strip()) >= 20
     ][:20]
 
-top_l, top_menu, top_theme = st.columns([6.6, 1.4, 2.0])
+top_l, top_menu, top_theme = st.columns([6.4, 1.4, 2.2])
 
 with top_l:
     st.markdown('<div class="eyebrow">DATA BY COINGECKO API</div>', unsafe_allow_html=True)
@@ -330,17 +369,45 @@ def reality_check(rows):
     st.code(head + "\nData by CoinGecko API", language=None)
 
 
-def age(born):
+def age_minutes(born):
     try:
         start = datetime.fromisoformat(born.replace("Z", "+00:00"))
     except ValueError:
+        return None
+    return max(0, int((datetime.now(timezone.utc) - start).total_seconds() // 60))
+
+
+def age(born):
+    mins = age_minutes(born)
+    if mins is None:
         return "-"
-    mins = max(0, int((datetime.now(timezone.utc) - start).total_seconds() // 60))
     if mins < 60:
         return f"{mins} min"
     if mins < 1440:
         return f"{mins // 60} h"
     return f"{mins // 1440} d"
+
+
+def scam_flags(r):
+    if r.get("token") in STOCKS:
+        return []
+    flags = []
+    liq = r["liq"]
+    vol = r["vol"]
+    ch = r["ch"] or 0
+    mins = age_minutes(r["born"])
+
+    if liq < 5000:
+        flags.append(L["f_thin"])
+    if liq > 0 and (vol / liq) > 15 and liq < 50000:
+        flags.append(L["f_wash"])
+    if ch > 500:
+        flags.append(L["f_spike"])
+    if ch <= -70:
+        flags.append(L["f_dump"])
+    if mins is not None and mins < 120:
+        flags.append(L["f_fresh"])
+    return flags
 
 
 def health_score(r):
@@ -367,12 +434,15 @@ def health_score(r):
     else:
         pts += 4
 
-    return min(100, pts)
+    pts -= len(scam_flags(r)) * 12
+    return max(0, min(100, pts))
 
 
 def is_verified(r):
     if r.get("token") in STOCKS:
         return True
+    if scam_flags(r):
+        return False
     return health_score(r) >= 75 and r["liq"] >= 50000 and r["vol"] >= 25000
 
 
@@ -413,17 +483,26 @@ def card(r, game=False):
         )
     else:
         logo = f'<div class="logo ph">{safe(str(r["name"] or "?")[:1])}</div>'
-    out = f'<div class="card"><div class="top">{logo}<div class="nm">{safe(r["name"])}</div></div>'
+
+    flags = [] if game else scam_flags(r)
+    has_scam_alert = len(flags) >= 2
+    card_cls = "card scam-border" if has_scam_alert else "card"
+
+    out = f'<div class="{card_cls}"><div class="top">{logo}<div class="nm">{safe(r["name"])}</div></div>'
     if not game:
         lv, why = assess(r)
         color = {"low": "#16a34a", "medium": "#d97706", "high": "#dc2626"}[lv]
         text = ". ".join(L["r_" + k].format(v=v) for k, v in why) + "." if why else L["r_ok"]
         stamp_html = f'<span class="stamp">{L["verified"]}</span>' if is_verified(r) else ""
+        scam_html = f'<span class="scam-tag">{L["scam_badge"]}</span>' if has_scam_alert else ""
         out += (
-            f'<div class="tags">{stamp_html}'
+            f'<div class="tags">{scam_html}{stamp_html}'
             f'<b class="badge" style="background:{color}">{L[lv]}</b></div>'
         )
-        out += f'<div class="why">{safe(text)}</div>'
+        if has_scam_alert:
+            out += f'<div class="scam-note">{safe(" · ".join(flags[:2]))}</div>'
+        else:
+            out += f'<div class="why">{safe(text)}</div>'
 
     ch = r["ch"]
     if game or ch is None:
@@ -494,7 +573,7 @@ except Exception:
 
 
 def not_junk(r):
-    return r["liq"] >= 1000 and r["vol"] >= 100
+    return r["liq"] >= 5000 and r["vol"] >= 1000
 
 
 tab1, tab4, tab2, tab3 = st.tabs([L["digest"], L["watchlist"], L["game"], L["about"]])
@@ -521,9 +600,20 @@ with tab1:
             st.error(L["err"])
 
     tr = [r for r in trending if not hide or not_junk(r)]
-    nw = [r for r in new if not hide or r["liq"] >= 500]
+    nw = [r for r in new if not hide or not_junk(r)]
 
     reality_check(tr)
+
+    scam_hits = [(r, scam_flags(r)) for r in tr if len(scam_flags(r)) >= 2]
+    with st.expander(L["scam_box"].format(n=len(scam_hits))):
+        if not scam_hits:
+            st.caption(L["scam_none"])
+        else:
+            for r, fl in scam_hits[:6]:
+                st.markdown(
+                    f"<p><b>{safe(r['name'])}</b> — {safe(' · '.join(fl))}</p>",
+                    unsafe_allow_html=True,
+                )
 
     moved = sorted([r for r in tr if r["ch"] is not None], key=lambda r: r["ch"])
     gain = [r for r in reversed(moved) if r["ch"] > 0][:5]
