@@ -5,6 +5,7 @@ import random
 import requests
 import streamlit as st
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
 API = "https://pro-api.coingecko.com/api/v3/onchain"
 
@@ -17,8 +18,8 @@ st.set_page_config(page_title="Solana Daily Digest", layout="wide")
 
 top = st.container()
 c1, c2 = st.columns(2)
-lang = c1.radio("Language / Bhasha", ["English", "Hinglish"], horizontal=True)
-theme = c2.radio("Theme", ["Dark", "Light"], horizontal=True)
+lang = c1.popover("Language").radio("Language / Bhasha", ["English", "Hinglish"], horizontal=True)
+theme = c2.popover("Theme").radio("Theme", ["Dark", "Light"], horizontal=True)
 
 if theme == "Dark":
     BG = "radial-gradient(900px 420px at 0% 0%, #2a2a2a 0%, #0b0b0b 65%) #0b0b0b"
@@ -66,6 +67,11 @@ st.markdown(f"""
 .card .why {{ font-size: 11px; margin-bottom: 4px; }}
 .card summary {{ font-size: 12px; margin-top: 4px; cursor: pointer; }}
 .card a.chart {{ margin-top: 4px; font-size: 12px; }}
+.stApp [data-testid="stPopover"] button {{ background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; }}
+[data-testid="stPopoverBody"] {{ background: {CARD} !important; border: 1px solid {LINE}; }}
+[data-testid="stPopoverBody"] p, [data-testid="stPopoverBody"] label {{ color: {FG} !important; }}
+.stApp pre, .stApp pre code {{ background: {CARD} !important; color: {FG} !important; }}
+.stApp pre code span {{ color: {FG} !important; }}
 </style>
 """, unsafe_allow_html=True)
 
@@ -324,12 +330,19 @@ def not_junk(r):
 tab1, tab2, tab3 = st.tabs([L["digest"], L["game"], L["about"]])
 
 with tab1:
-    q = st.text_input(L["search"], placeholder=L["search"]).strip()
-    order = st.selectbox(L["sort"], range(5), format_func=lambda i: L["sorts"][i])
-    st.button(L["refresh"], on_click=get_pools.clear)
-    stamp = datetime.fromtimestamp(min(t1, t2), timezone.utc).strftime("%H:%M UTC")
-    st.caption(L["updated"].format(t=stamp))
-    hide = st.checkbox(L["hide"], value=True)
+    q = st.text_input(L["search"], placeholder=L["search"],
+                      label_visibility="collapsed").strip()
+    with st.popover("☰ Options"):
+        order = st.selectbox(L["sort"], range(5), format_func=lambda i: L["sorts"][i])
+        hide = st.checkbox(L["hide"], value=True)
+        zones = {"India (IST)": "Asia/Kolkata", "UTC": "UTC",
+                 "London": "Europe/London", "Paris / Amsterdam": "Europe/Paris",
+                 "Dubai": "Asia/Dubai", "New York": "America/New_York",
+                 "Tokyo": "Asia/Tokyo"}
+        zone = st.selectbox("Time zone", list(zones))
+        st.button(L["refresh"], on_click=get_pools.clear)
+    when = datetime.fromtimestamp(min(t1, t2), ZoneInfo(zones[zone]))
+    st.caption(L["updated"].format(t=f"{when:%H:%M} {zone}"))
 
     if q:
         st.subheader(L["results"])
