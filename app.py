@@ -47,9 +47,10 @@ st.markdown(f"""
 [data-testid="stToolbar"] {{ display: none; }}
 .stApp, .stApp p, .stApp span, .stApp label, .stApp h1, .stApp h2, .stApp h3,
 .stApp div[data-testid="stCaptionContainer"] {{ color: {FG} !important; }}
-.top-bar {{ display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }}
-.eyebrow {{ font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: {MUTED}; margin: 0; white-space: nowrap; }}
-.hero {{ font-size: clamp(38px, 8vw, 68px); line-height: 1.04; font-weight: 600; letter-spacing: -0.03em; margin: 6px 0 10px; color: {FG}; }}
+.eyebrow {{ font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: {MUTED}; margin: 0 0 8px; white-space: nowrap; }}
+.left-controls {{ display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; margin: 0 0 10px; }}
+.left-controls > div {{ width: auto !important; flex: 0 0 auto !important; }}
+.hero {{ font-size: clamp(38px, 8vw, 68px); line-height: 1.04; font-weight: 600; letter-spacing: -0.03em; margin: 4px 0 10px; color: {FG}; }}
 .hero .accent {{ color: {ACCENT} !important; }}
 .hero-sub {{ font-size: 13.5px; color: {MUTED} !important; margin: 0 0 18px; line-height: 1.4; }}
 .stApp .stButton button {{ background: {BTN_BG} !important; border: 1px solid {LINE} !important; border-radius: 9px !important; padding: 4px 12px !important; min-height: 34px !important; width: auto !important; }}
@@ -86,12 +87,12 @@ st.markdown(f"""
 .stApp [data-testid="stPopover"] > div,
 .stApp [data-testid="stPopover"] button {{
     width: auto !important;
-    min-width: 36px !important;
+    min-width: 38px !important;
     max-width: 52px !important;
-    background: transparent !important;
-    border: none !important;
-    border-radius: 8px !important;
-    padding: 4px 6px !important;
+    background: {BTN_BG} !important;
+    border: 1px solid {LINE} !important;
+    border-radius: 9px !important;
+    padding: 4px 10px !important;
     min-height: 34px !important;
     display: inline-flex !important;
     align-items: center !important;
@@ -99,8 +100,8 @@ st.markdown(f"""
 }}
 .stApp [data-testid="stPopover"] button p {{
     color: {BTN_FG} !important;
-    font-size: 18px !important;
-    font-weight: 500 !important;
+    font-size: 16px !important;
+    font-weight: 600 !important;
     line-height: 1 !important;
     margin: 0 !important;
 }}
@@ -205,7 +206,9 @@ if "watchlist" not in st.session_state:
         m.strip() for m in str(raw_wl).split(",") if len(m.strip()) >= 20
     ][:20]
 
-st.markdown('<div class="top-bar"><div class="eyebrow">DATA BY COINGECKO API</div></div>', unsafe_allow_html=True)
+st.markdown('<div class="eyebrow">DATA BY COINGECKO API</div><div class="left-controls"></div>', unsafe_allow_html=True)
+
+st.button("Theme", key="theme_btn", on_click=toggle_theme)
 
 with st.popover("≡"):
     picked_lang = st.radio(
@@ -231,28 +234,16 @@ with st.popover("≡"):
     zone = st.selectbox("Time zone", list(zones))
     st.button(L["refresh"], on_click=lambda: (get_pools.clear(), from_peak.clear(), get_top_mcap.clear()))
 
-st.button("Theme", key="theme_btn", on_click=toggle_theme)
-
 st.markdown("""
 <script>
 (function() {
   const doc = window.parent.document;
-  const bar = doc.querySelector('.top-bar');
+  const row = doc.querySelector('.left-controls');
   const themeBtn = doc.querySelector('.st-key-theme_btn');
   const pop = doc.querySelector('[data-testid="stPopover"]');
-  if (bar && themeBtn && pop) {
-    let rightGroup = bar.querySelector('.right-actions');
-    if (!rightGroup) {
-      rightGroup = doc.createElement('div');
-      rightGroup.className = 'right-actions';
-      rightGroup.style.display = 'flex';
-      rightGroup.style.alignItems = 'center';
-      rightGroup.style.gap = '6px';
-      rightGroup.style.flexShrink = '0';
-      bar.appendChild(rightGroup);
-    }
-    rightGroup.appendChild(themeBtn);
-    rightGroup.appendChild(pop);
+  if (row && themeBtn && pop) {
+    row.appendChild(themeBtn);
+    row.appendChild(pop);
   }
 })();
 </script>
