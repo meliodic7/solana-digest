@@ -1,9 +1,10 @@
-
-import os
+ import os
 import html
+import time
 import random
 import requests
 import streamlit as st
+from datetime import datetime, timezone
 
 BASE = "https://pro-api.coingecko.com/api/v3/onchain/networks/solana"
 
@@ -24,7 +25,7 @@ if theme == "Dark":
     BTN_BG, BTN_FG = "#f4f4f4", "#111111"
 else:
     BG = "#ffffff"
-    FG, DIM, CARD, LINE, MUTED = "#111111", "#8a8a8a", "#f5f5f5", "#e2e2e2", "#6b7280"
+    FG, DIM, CARD, LINE, MUTED = "#111111", "#6b7280", "#f5f5f5", "#e2e2e2", "#6b7280"
     BTN_BG, BTN_FG = "#111111", "#ffffff"
 
 st.markdown(f"""
@@ -32,6 +33,7 @@ st.markdown(f"""
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
 .stApp {{ background: {BG}; font-family: 'Inter', sans-serif; }}
 [data-testid="stHeader"] {{ background: transparent; }}
+[data-testid="stToolbar"] {{ display: none; }}
 .stApp, .stApp p, .stApp span, .stApp label, .stApp h1, .stApp h2, .stApp h3,
 .stApp div[data-testid="stCaptionContainer"] {{ color: {FG} !important; }}
 .stApp h2, .stApp h3 {{ font-weight: 500; letter-spacing: -0.01em; }}
@@ -41,6 +43,7 @@ st.markdown(f"""
 .sub {{ font-size: 16px; color: {DIM}; margin-bottom: 8px; }}
 .stApp .stButton button {{ background: {BTN_BG}; border: none; border-radius: 10px; }}
 .stApp .stButton button p {{ color: {BTN_FG} !important; font-weight: 500; }}
+.stApp div[data-baseweb="input"], .stApp div[data-baseweb="input"] input {{ background: {CARD} !important; color: {FG} !important; }}
 .stApp button[data-baseweb="tab"] {{ background: transparent; }}
 .stApp div[data-baseweb="tab-highlight"] {{ background: {FG}; }}
 .grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }}
@@ -52,6 +55,10 @@ st.markdown(f"""
 .badge {{ color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }}
 .row {{ display: flex; justify-content: space-between; font-size: 13px; padding: 2px 0; }}
 .lb {{ color: {MUTED}; }}
+.why {{ font-size: 12px; line-height: 1.45; color: {MUTED}; margin: 0 0 8px; }}
+.box {{ background: {CARD}; border: 1px solid {LINE}; border-radius: 16px; padding: 14px; margin-bottom: 10px; }}
+.box .bd {{ font-size: 14px; line-height: 1.6; color: {DIM}; margin-top: 4px; }}
+.box code {{ background: {LINE}; color: {FG}; padding: 1px 6px; border-radius: 6px; font-size: 12px; word-break: break-all; }}
 </style>
 """, unsafe_allow_html=True)
 
@@ -59,7 +66,9 @@ T = {
     "English": {
         "tab_digest": "Digest",
         "tab_game": "Game",
+        "tab_about": "About",
         "summary": "Today's summary",
+        "copy_x": "Copy for X",
         "trending": "Trending tokens",
         "new": "New tokens",
         "up": "up",
@@ -74,9 +83,17 @@ T = {
         "low": "Low risk",
         "medium": "Medium risk",
         "high": "High risk",
-        "hide": "Hide junk tokens (liquidity under $1,000)",
-        "risk_note": "Risk label is a simple rule based on liquidity, volume and price move.",
-        "disclaimer": "This is not financial advice.",
+        "r_liq": "Liquidity is only {v}",
+        "r_vol": "24h volume is only {v}",
+        "r_move": "Price moved {v} in 24h",
+        "r_ok": "Healthy liquidity and volume.",
+        "hide": "Hide junk tokens (very low liquidity or volume)",
+        "search": "Search a token, for example SOL",
+        "refresh": "Refresh",
+        "updated": "Updated {t}. Data refreshes every 5 minutes.",
+        "none": "No token found.",
+        "tw_head": "Solana movers today:",
+        "disclaimer": "This is not financial advice. Crypto is risky and prices can fall fast. The risk label is a simple rule, not a prediction. Always do your own research.",
         "nokey": "API key is not set.",
         "err": "Could not load data. Please try again in a minute.",
         "game_title": "Pump or Dump?",
@@ -87,11 +104,23 @@ T = {
         "wrong": "Wrong. {name} moved {ch:+.1f}%.",
         "score": "Score: {s} / {n}",
         "few": "Not enough tokens right now. Try again later.",
+        "about_title": "What is this?",
+        "about": [
+            ("Liquidity", "Money sitting in the trading pool. Low liquidity means a token is hard to sell, and the price can jump on small trades."),
+            ("Volume 24h", "How much was traded in the last 24 hours. Very low volume means few people trade it."),
+            ("Pump", "A very fast rise. It can fall just as fast."),
+            ("Risk label", "A simple rule using liquidity, volume and price move. It is a signal to be careful, not a prediction."),
+        ],
+        "src_title": "Where the data comes from",
+        "src_logo": "token logos",
+        "made": "Built for the Long Tail hackathon by Coingecko API and Superteam.",
     },
     "Hinglish": {
         "tab_digest": "Digest",
         "tab_game": "Game",
+        "tab_about": "About",
         "summary": "Aaj ka summary",
+        "copy_x": "X ke liye copy karo",
         "trending": "Trending tokens",
         "new": "Naye tokens",
         "up": "upar",
@@ -106,9 +135,17 @@ T = {
         "low": "Kam risk",
         "medium": "Medium risk",
         "high": "Zyada risk",
-        "hide": "Kachra tokens chhupao (liquidity $1,000 se kam)",
-        "risk_note": "Risk label ek simple rule hai: liquidity, volume aur price move se.",
-        "disclaimer": "Ye financial advice nahi hai.",
+        "r_liq": "Liquidity sirf {v} hai",
+        "r_vol": "24h volume sirf {v} hai",
+        "r_move": "Price 24h mein {v} hila",
+        "r_ok": "Liquidity aur volume theek hai.",
+        "hide": "Kachra tokens chhupao (liquidity ya volume bahut kam)",
+        "search": "Token dhundho, jaise SOL",
+        "refresh": "Refresh",
+        "updated": "{t} pe update hua. Data har 5 minute mein refresh hota hai.",
+        "none": "Koi token nahi mila.",
+        "tw_head": "Solana ke aaj ke movers:",
+        "disclaimer": "Ye financial advice nahi hai. Crypto mein risk hota hai aur price tezi se gir sakta hai. Risk label ek simple rule hai, prediction nahi. Khud research zaroor karo.",
         "nokey": "API key set nahi hai.",
         "err": "Data load nahi hua. Ek minute baad dobara try karo.",
         "game_title": "Pump ya Dump?",
@@ -119,6 +156,16 @@ T = {
         "wrong": "Galat. {name} {ch:+.1f}% hua.",
         "score": "Score: {s} / {n}",
         "few": "Abhi kaafi tokens nahi hain. Thodi der baad try karo.",
+        "about_title": "Ye kya hai?",
+        "about": [
+            ("Liquidity", "Trading pool mein jo paisa pada hai. Liquidity kam ho to token bechna mushkil hota hai, aur chhote trade se bhi price kood sakta hai."),
+            ("Volume 24h", "Pichhle 24 ghante mein kitna trade hua. Volume bahut kam ho to bahut kam log is token ko kharidte-bechte hain."),
+            ("Pump", "Bahut tez badhat. Utni hi tezi se gir bhi sakta hai."),
+            ("Risk label", "Liquidity, volume aur price move se bana ek simple rule. Ye savdhan rehne ka ishara hai, prediction nahi."),
+        ],
+        "src_title": "Data kahan se aata hai",
+        "src_logo": "token ke logo",
+        "made": "Long Tail hackathon (Coingecko API aur Superteam) ke liye banaya gaya.",
     },
 }
 L = T[lang]
@@ -170,30 +217,51 @@ def get_pools(kind):
             "vol": float((a.get("volume_usd") or {}).get("h24") or 0),
             "img": imgs.get(tok),
         })
-    return rows
+    return rows, time.time()
 
 
 RISK_COLORS = {"low": "#16a34a", "medium": "#d97706", "high": "#dc2626"}
 
 
-def risk(r):
+def assess(r):
     score = 0
+    why = []
     if r["liq"] < 5000:
         score += 2
+        why.append(("liq", r["liq"]))
     elif r["liq"] < 25000:
         score += 1
+        why.append(("liq", r["liq"]))
     if r["ch"] is not None:
         if abs(r["ch"]) > 500:
             score += 2
+            why.append(("move", r["ch"]))
         elif abs(r["ch"]) > 100:
             score += 1
+            why.append(("move", r["ch"]))
     if r["vol"] < 1000:
         score += 1
+        why.append(("vol", r["vol"]))
     if score >= 3:
-        return "high"
-    if score >= 1:
-        return "medium"
-    return "low"
+        level = "high"
+    elif score >= 1:
+        level = "medium"
+    else:
+        level = "low"
+    return level, why
+
+
+def why_text(why):
+    if not why:
+        return L["r_ok"]
+    parts = []
+    for key, val in why:
+        if key == "move":
+            v = f"{val:+.0f}%"
+        else:
+            v = "$" + f"{val:,.0f}"
+        parts.append(L["r_" + key].format(v=v))
+    return ". ".join(parts) + "."
 
 
 def note(r):
@@ -226,7 +294,7 @@ def line(label, value, color=None):
 
 
 def card(r):
-    lv = risk(r)
+    lv, why = assess(r)
     if r["ch"] is None:
         chtxt, chcol = "-", MUTED
     else:
@@ -237,6 +305,7 @@ def card(r):
         + logo(r)
         + f'<div class="nm">{safe(r["name"])}</div>'
         + f'<b class="badge" style="background:{RISK_COLORS[lv]}">{L[lv]}</b></div>'
+        + f'<div class="why">{safe(why_text(why))}</div>'
         + line(L["price"], "&#36;" + fmt_price(r["price"]))
         + line(L["change"], chtxt, chcol)
         + line(L["liq"], "&#36;" + f"{r['liq']:,.0f}")
@@ -258,8 +327,27 @@ def game_card(r):
 
 
 def cards(rows):
+    if not rows:
+        st.caption(L["none"])
+        return
     html_str = '<div class="grid">' + "".join(card(r) for r in rows) + "</div>"
     st.markdown(html_str, unsafe_allow_html=True)
+
+
+def box(title, body):
+    return (f'<div class="box"><b>{safe(title)}</b>'
+            f'<div class="bd">{body}</div></div>')
+
+
+def tweet_text(rows):
+    top = sorted([t for t in rows if t["ch"] is not None],
+                 key=lambda t: abs(t["ch"]), reverse=True)[:3]
+    lines = [L["tw_head"]]
+    for t in top:
+        lv, _ = assess(t)
+        lines.append(f"{t['name']} {t['ch']:+.0f}% ({L[lv]})")
+    lines.append("Data by Coingecko API")
+    return "\n".join(lines)
 
 
 def answer(guess_up, name, ch):
@@ -283,9 +371,9 @@ def game(pool):
         st.info(L["few"])
         return
     if ss["last"]:
-        ok, nm, chg = ss["last"]
-        msg = (L["right"] if ok else L["wrong"]).format(name=nm, ch=chg)
-        mark = "✅" if ok else "❌"
+        was_ok, nm, chg = ss["last"]
+        msg = (L["right"] if was_ok else L["wrong"]).format(name=nm, ch=chg)
+        mark = "✅" if was_ok else "❌"
         st.markdown(f"<p>{mark} {safe(msg)}</p>", unsafe_allow_html=True)
     sc = L["score"].format(s=ss["score"], n=ss["rounds"])
     st.markdown(f"<p><b>{safe(sc)}</b></p>", unsafe_allow_html=True)
@@ -299,21 +387,38 @@ def game(pool):
 
 
 try:
-    trending = get_pools("trending_pools")
-    new = get_pools("new_pools")
+    trending, t1 = get_pools("trending_pools")
+    new, t2 = get_pools("new_pools")
 except Exception:
     st.error(L["err"])
     st.stop()
 
-tab1, tab2 = st.tabs([L["tab_digest"], L["tab_game"]])
+stamp = datetime.fromtimestamp(min(t1, t2), timezone.utc).strftime("%H:%M UTC")
+
+
+def not_junk(r):
+    return r["liq"] >= 1000 and r["vol"] >= 100
+
+
+tab1, tab2, tab3 = st.tabs([L["tab_digest"], L["tab_game"], L["tab_about"]])
 
 with tab1:
+    s1, s2 = st.columns([3, 1])
+    q = s1.text_input(L["search"], placeholder=L["search"],
+                      label_visibility="collapsed")
+    s2.button(L["refresh"], key="refresh", on_click=get_pools.clear,
+              use_container_width=True)
+    st.caption(L["updated"].format(t=stamp))
     hide = st.checkbox(L["hide"], value=True)
-    tr = [r for r in trending if r["liq"] >= 1000] if hide else trending
-    nw = [r for r in new if r["liq"] >= 1000] if hide else new
+
+    tr0 = [r for r in trending if not_junk(r)] if hide else trending
+    nw0 = [r for r in new if not_junk(r)] if hide else new
+    needle = (q or "").strip().lower()
+    tr = [r for r in tr0 if needle in str(r["name"] or "").lower()]
+    nw = [r for r in nw0 if needle in str(r["name"] or "").lower()]
 
     st.subheader(L["summary"])
-    movers = sorted([t for t in tr if t["ch"] is not None],
+    movers = sorted([t for t in tr0 if t["ch"] is not None],
                     key=lambda t: abs(t["ch"]), reverse=True)[:5]
     for t in movers:
         d = L["up"] if t["ch"] > 0 else L["down"]
@@ -321,14 +426,30 @@ with tab1:
         st.markdown(f"<p><b>{safe(t['name'])}</b> {safe(txt)}{safe(note(t))}</p>",
                     unsafe_allow_html=True)
 
+    st.subheader(L["copy_x"])
+    st.code(tweet_text(tr0), language=None)
+
     st.subheader(L["trending"])
     cards(tr)
     st.subheader(L["new"])
     cards(nw)
-    st.caption(L["risk_note"])
     st.caption(L["disclaimer"])
 
 with tab2:
     pool = [r for r in trending + new
-            if r["ch"] is not None and r["ch"] != 0 and r["liq"] >= 1000]
+            if r["ch"] is not None and r["ch"] != 0 and not_junk(r)]
     game(pool)
+
+with tab3:
+    st.subheader(L["about_title"])
+    for title, body in L["about"]:
+        st.markdown(box(title, safe(body)), unsafe_allow_html=True)
+    st.subheader(L["src_title"])
+    src = (
+        f'<code>/onchain/networks/solana/trending_pools</code> &rarr; {safe(L["trending"])}<br>'
+        f'<code>/onchain/networks/solana/new_pools</code> &rarr; {safe(L["new"])}<br>'
+        f'<code>include=base_token</code> &rarr; {safe(L["src_logo"])}'
+    )
+    st.markdown(box("Coingecko API", src), unsafe_allow_html=True)
+    st.caption(L["made"])
+    st.caption(L["disclaimer"])
