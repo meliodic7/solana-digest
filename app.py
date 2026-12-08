@@ -47,7 +47,7 @@ st.markdown(f"""
 [data-testid="stToolbar"] {{ display: none; }}
 .stApp, .stApp p, .stApp span, .stApp label, .stApp h1, .stApp h2, .stApp h3,
 .stApp div[data-testid="stCaptionContainer"] {{ color: {FG} !important; }}
-.eyebrow {{ font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: {MUTED}; margin: 0 0 8px; white-space: nowrap; }}
+.eyebrow {{ font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: {MUTED}; margin: 0; white-space: nowrap; }}
 .hero {{ font-size: clamp(38px, 8vw, 68px); line-height: 1.04; font-weight: 600; letter-spacing: -0.03em; margin: 6px 0 10px; color: {FG}; }}
 .hero .accent {{ color: {ACCENT} !important; }}
 .hero-sub {{ font-size: 13.5px; color: {MUTED} !important; margin: 0 0 18px; line-height: 1.4; }}
@@ -80,8 +80,10 @@ st.markdown(f"""
 .mkt-table {{ width: 100%; border-collapse: collapse; font-size: 13px; }}
 .mkt-table th {{ text-align: left; font-size: 11px; font-weight: 500; color: {MUTED}; padding: 10px 12px; border-bottom: 1px solid {LINE}; }}
 .mkt-table th.num, .mkt-table td.num {{ text-align: right; }}
-.mkt-table td {{ padding: 10px 12px; border-bottom: 1px solid {LINE}; vertical-align: middle; }}
+.mkt-table td {{ padding: 0; border-bottom: 1px solid {LINE}; vertical-align: middle; }}
 .mkt-table tr:last-child td {{ border-bottom: none; }}
+.mkt-table tr:hover td {{ background: rgba(255, 255, 255, 0.02); }}
+.mkt-link {{ display: block; padding: 10px 12px; color: inherit !important; text-decoration: none !important; }}
 .mkt-coin {{ display: flex; align-items: center; gap: 8px; min-width: 0; }}
 .mkt-coin .sym {{ color: {MUTED}; font-size: 11px; margin-left: 4px; }}
 .chg-pill {{ display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; }}
@@ -95,7 +97,7 @@ st.markdown(f"""
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: nowrap !important;
-    justify-content: flex-start !important;
+    justify-content: flex-end !important;
     align-items: center !important;
     gap: 8px !important;
 }}
@@ -107,8 +109,8 @@ st.markdown(f"""
 .stApp [data-testid="stPopover"] > div,
 .stApp [data-testid="stPopover"] button {{
     width: auto !important;
-    min-width: 38px !important;
-    max-width: 52px !important;
+    min-width: 36px !important;
+    max-width: 46px !important;
     background: {BTN_BG} !important;
     border: 1px solid {LINE} !important;
     border-radius: 9px !important;
@@ -125,6 +127,7 @@ st.markdown(f"""
     line-height: 1 !important;
     margin: 0 !important;
 }}
+.stApp [data-testid="stPopover"] button span[data-testid="stIconMaterial"],
 .stApp [data-testid="stPopover"] button svg {{ display: none !important; }}
 [data-testid="stPopoverBody"] {{ background: {CARD} !important; border: 1px solid {LINE}; min-width: 220px !important; }}
 [data-testid="stPopoverBody"] p, [data-testid="stPopoverBody"] label {{ color: {FG} !important; }}
@@ -142,7 +145,8 @@ st.markdown(f"""
 .card .row, .card .row .lb {{ font-size: 11px; }}
 .card-foot {{ flex-direction: column; align-items: flex-start; gap: 4px; }}
 .hide-sm {{ display: none; }}
-.mkt-table th, .mkt-table td {{ padding: 8px 8px; font-size: 12px; }}
+.mkt-table th {{ padding: 8px 8px; font-size: 12px; }}
+.mkt-link {{ padding: 8px 8px; font-size: 12px; }}
 }}
 </style>
 """, unsafe_allow_html=True)
@@ -154,7 +158,7 @@ T = {
         "gainers": "Top gainers", "losers": "Top losers",
         "copy_x": "Copy for X", "trending": "Trending tokens", "new": "New tokens",
         "top_mcap": "Top 10 by market cap",
-        "mcap_note": "Major crypto assets by market capitalization for quick market context.",
+        "mcap_note": "Click any coin to open price & trade details on CoinGecko.",
         "coin": "Coin", "mcap": "Market cap", "last7": "Last 7d",
         "watchlist": "Watchlist", "wl_input": "Paste Solana token mint address",
         "wl_add": "Add", "wl_remove": "Remove", "wl_empty": "No tokens in watchlist yet.",
@@ -182,7 +186,7 @@ T = {
         "gainers": "Sabse zyada upar", "losers": "Sabse zyada neeche",
         "copy_x": "X ke liye copy karo", "trending": "Trending tokens", "new": "Naye tokens",
         "top_mcap": "Top 10 market cap coins",
-        "mcap_note": "Bade crypto coins ka market cap aur 24h haal ek nazar mein.",
+        "mcap_note": "Price aur trade page dekhne ke liye kisi bhi coin par click karo.",
         "coin": "Coin", "mcap": "Market cap", "last7": "7d chart",
         "watchlist": "Watchlist", "wl_input": "Solana token ka mint address paste karo",
         "wl_add": "Add karo", "wl_remove": "Hatao", "wl_empty": "Watchlist abhi khali hai.",
@@ -234,12 +238,12 @@ if "watchlist" not in st.session_state:
 
 st.markdown('<div class="eyebrow">DATA BY COINGECKO API</div>', unsafe_allow_html=True)
 
-left_c1, left_c2 = st.columns([1, 1])
+right_c1, right_c2 = st.columns([1, 1])
 
-with left_c1:
+with right_c1:
     st.button("Theme", key="theme_btn", on_click=toggle_theme)
 
-with left_c2:
+with right_c2:
     with st.popover("≡"):
         picked_lang = st.radio(
             "Language",
@@ -363,6 +367,7 @@ def get_top_mcap():
     for c in data:
         prices = ((c.get("sparkline_in_7d") or {}).get("price")) or []
         out.append({
+            "id": c.get("id") or "",
             "rank": c.get("market_cap_rank"),
             "name": c.get("name"),
             "symbol": str(c.get("symbol") or "").upper(),
@@ -574,15 +579,22 @@ def render_mcap_table(coins):
 
         spark = sparkline_svg(c.get("spark") or [], pos)
         rank = safe(c.get("rank") or "-")
+        coin_url = (
+            f"https://www.coingecko.com/en/coins/{html.escape(c['id'])}"
+            if c.get("id")
+            else "https://www.coingecko.com"
+        )
+        link_open = f'<a class="mkt-link" href="{coin_url}" target="_blank">'
+        link_close = "</a>"
         rows_html.append(
             f"<tr>"
-            f"<td>{rank}</td>"
-            f"<td><div class='mkt-coin'>{logo}<div><b>{safe(c['name'])}</b><span class='sym'>{safe(c['symbol'])}</span></div></div></td>"
-            f"<td class='num'><b>&#36;{fmt_price(c['price'])}</b></td>"
-            f"<td class='num'>{chg_cell}</td>"
-            f"<td class='num hide-sm'>{fmt_compact(c['vol'])}</td>"
-            f"<td class='num'>{fmt_compact(c['mcap'])}</td>"
-            f"<td class='num hide-sm'>{spark}</td>"
+            f"<td>{link_open}{rank}{link_close}</td>"
+            f"<td>{link_open}<div class='mkt-coin'>{logo}<div><b>{safe(c['name'])}</b><span class='sym'>{safe(c['symbol'])}</span></div></div>{link_close}</td>"
+            f"<td class='num'>{link_open}<b>&#36;{fmt_price(c['price'])}</b>{link_close}</td>"
+            f"<td class='num'>{link_open}{chg_cell}{link_close}</td>"
+            f"<td class='num hide-sm'>{link_open}{fmt_compact(c['vol'])}{link_close}</td>"
+            f"<td class='num'>{link_open}{fmt_compact(c['mcap'])}{link_close}</td>"
+            f"<td class='num hide-sm'>{link_open}{spark}{link_close}</td>"
             f"</tr>"
         )
 
