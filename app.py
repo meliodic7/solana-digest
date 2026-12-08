@@ -22,8 +22,8 @@ lang = c1.popover("Language").radio("Language / Bhasha", ["English", "Hinglish"]
 theme = c2.popover("Theme").radio("Theme", ["Dark", "Light"], horizontal=True)
 
 if theme == "Dark":
-    BG = "radial-gradient(900px 420px at 0% 0%, #2a2a2a 0%, #0b0b0b 65%) #0b0b0b"
-    FG, DIM, CARD, LINE, MUTED = "#f5f5f5", "#9a9a9a", "#141414", "#2a2a2a", "#8a8a8a"
+    BG = "linear-gradient(160deg, #2a2d31 0%, #17191c 40%, #101214 100%) #101214"
+    FG, DIM, CARD, LINE, MUTED = "#eceef0", "#a0a5ab", "#1d2023", "#33373c", "#8b9096"
     BTN_BG, BTN_FG = "#f4f4f4", "#111111"
 else:
     BG = "#ffffff"
@@ -72,6 +72,17 @@ st.markdown(f"""
 [data-testid="stPopoverBody"] p, [data-testid="stPopoverBody"] label {{ color: {FG} !important; }}
 .stApp pre, .stApp pre code {{ background: {CARD} !important; color: {FG} !important; }}
 .stApp pre code span {{ color: {FG} !important; }}
+.stApp [data-testid="stExpander"] details, .stApp [data-testid="stExpander"] summary {{ background: {CARD} !important; border-color: {LINE}; border-radius: 12px; }}
+@media (max-width: 640px) {{
+.grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }}
+.card {{ padding: 8px; }}
+.card .top {{ flex-wrap: wrap; gap: 6px; }}
+.card .logo {{ width: 20px; height: 20px; }}
+.card .nm {{ font-size: 12px; }}
+.card .badge {{ font-size: 10px; padding: 1px 6px; }}
+.card .why {{ display: none; }}
+.card .row, .card .row .lb, .card summary, .card a.chart {{ font-size: 11px; }}
+}}
 </style>
 """, unsafe_allow_html=True)
 
@@ -211,8 +222,9 @@ def reality_check(rows):
             if en else
             f"{len(falls)} mein se {bad} trending pools apne 3 din ke high se 50% ya zyada neeche hain.")
     st.markdown(f"<h3>{head}</h3>", unsafe_allow_html=True)
-    for d, name in falls[:5]:
-        st.markdown(f"<p><b>{safe(name)}</b> {d:.0f}%</p>", unsafe_allow_html=True)
+    with st.expander("See which pools" if en else "Kaunse pools dekho"):
+        for d, name in falls[:5]:
+            st.markdown(f"<p><b>{safe(name)}</b> {d:.0f}%</p>", unsafe_allow_html=True)
     st.caption("Based on hourly closing prices, up to the last 72 hours. Newer pools have less history."
                if en else
                "Hourly closing price se, pichhle 72 ghante tak. Naye pools ki history kam hoti hai.")
@@ -238,7 +250,7 @@ def assess(r):
     if r["liq"] < 25000:
         score += 2 if r["liq"] < 5000 else 1
         why.append(("liq", "$" + f"{r['liq']:,.0f}"))
-    if abs(ch) > 100 or ch < -50:
+    if abs(ch) > 100 or ch <= -50:
         score += 2 if (ch > 500 or ch < -80) else 1
         why.append(("move", f"{ch:+.0f}%"))
     if r["vol"] < 1000:
@@ -366,15 +378,15 @@ with tab1:
     gain = [r for r in reversed(moved) if r["ch"] > 0][:5]
     lose = [r for r in moved if r["ch"] < 0][:5]
     for title, rows in ((L["gainers"], gain), (L["losers"], lose)):
-        st.subheader(title)
-        for r in rows:
-            st.markdown(f"<p><b>{safe(r['name'])}</b> {r['ch']:+.1f}% "
-                        f"({L[assess(r)[0]]})</p>", unsafe_allow_html=True)
+        with st.expander(title):
+            for r in rows:
+                st.markdown(f"<p><b>{safe(r['name'])}</b> {r['ch']:+.1f}% "
+                            f"({L[assess(r)[0]]})</p>", unsafe_allow_html=True)
 
-    st.subheader(L["copy_x"])
     top = sorted(moved, key=lambda r: abs(r["ch"]), reverse=True)[:3]
     post = [L["head"]] + [f"{r['name']} {r['ch']:+.0f}% ({L[assess(r)[0]]})" for r in top]
-    st.code("\n".join(post + ["Data by Coingecko API"]), language=None)
+    with st.expander(L["copy_x"]):
+        st.code("\n".join(post + ["Data by CoinGecko API"]), language=None)
 
     st.subheader(L["trending"])
     show(tr, order)
