@@ -54,7 +54,7 @@ st.markdown(f"""
 .stApp .stButton button {{ background: {BTN_BG} !important; border: 1px solid {LINE} !important; border-radius: 9px !important; padding: 4px 12px !important; min-height: 34px !important; height: 34px !important; width: auto !important; }}
 .stApp .stButton button p {{ color: {BTN_FG} !important; font-size: 12px !important; font-weight: 500 !important; margin: 0 !important; line-height: 1 !important; }}
 .stApp div[data-baseweb="input"], .stApp input, .stApp div[data-baseweb="select"] > div {{ background: {CARD} !important; color: {FG} !important; border-color: {LINE} !important; }}
-.stApp [data-testid="stRadio"] > div {{ background: {CARD}; border: 1px solid {LINE}; border-radius: 9px; padding: 4px 10px; display: inline-flex; gap: 10px; }}
+.stApp [data-testid="stRadio"] > div {{ background: {CARD}; border: 1px solid {LINE}; border-radius: 9px; padding: 3px 8px; display: inline-flex; gap: 8px; }}
 .stApp [data-testid="stTabs"] [data-baseweb="tab-list"] {{ gap: 18px; }}
 .stApp [data-testid="stTabs"] button {{ padding-left: 0 !important; padding-right: 0 !important; font-size: 13px !important; }}
 .stApp [data-testid="stTabs"] button[aria-selected="true"] {{ color: {ACCENT} !important; border-bottom-color: {ACCENT} !important; }}
@@ -139,8 +139,28 @@ st.markdown(f"""
 }}
 .stApp [data-testid="stPopover"] button span,
 .stApp [data-testid="stPopover"] button svg {{ display: none !important; }}
-[data-testid="stPopoverBody"] {{ background: {CARD} !important; border: 1px solid {LINE}; min-width: 220px !important; }}
-[data-testid="stPopoverBody"] p, [data-testid="stPopoverBody"] label {{ color: {FG} !important; }}
+[data-testid="stPopoverBody"] {{
+    background: {BG} !important;
+    border: 1px solid {LINE} !important;
+    border-radius: 10px !important;
+    min-width: 185px !important;
+    max-width: 230px !important;
+    padding: 8px 10px !important;
+}}
+[data-testid="stPopoverBody"] p, [data-testid="stPopoverBody"] label {{ color: {FG} !important; font-size: 11px !important; }}
+[data-testid="stPopoverBody"] [data-testid="stRadio"] > div {{ background: {BG} !important; padding: 2px 6px !important; gap: 6px !important; }}
+[data-testid="stPopoverBody"] [data-testid="stRadio"] input[type="radio"]:checked + div,
+[data-testid="stPopoverBody"] [data-testid="stRadio"] div[aria-checked="true"] > div:first-child {{
+    background-color: {FG} !important;
+    border-color: {FG} !important;
+}}
+[data-testid="stPopoverBody"] [data-testid="stCheckbox"] input[type="checkbox"]:checked + div,
+[data-testid="stPopoverBody"] [data-testid="stCheckbox"] div[aria-checked="true"] > div:first-child {{
+    background-color: {FG} !important;
+    border-color: {FG} !important;
+}}
+[data-testid="stPopoverBody"] .stButton button {{ min-height: 28px !important; height: 28px !important; padding: 2px 10px !important; }}
+[data-testid="stPopoverBody"] .stButton button p {{ font-size: 11px !important; }}
 .stApp pre, .stApp pre code {{ background: {CARD} !important; color: {FG} !important; }}
 .stApp pre code span {{ color: {FG} !important; }}
 .stApp [data-testid="stExpander"] details, .stApp [data-testid="stExpander"] summary {{ background: {CARD} !important; border-color: {LINE}; border-radius: 12px; }}
