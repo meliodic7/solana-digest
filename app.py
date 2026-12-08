@@ -43,7 +43,7 @@ st.markdown(f"""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
 .stApp {{ background: {BG}; font-family: 'Inter', sans-serif; }}
-[data-testid="stHeader"] {{ background: transparent; }}
+[data-testid="stHeader"] {{ background: transparent; pointer-events: none; }}
 [data-testid="stToolbar"] {{ display: none; }}
 .stApp, .stApp p, .stApp span, .stApp label, .stApp h1, .stApp h2, .stApp h3,
 .stApp div[data-testid="stCaptionContainer"] {{ color: {FG} !important; }}
@@ -51,10 +51,10 @@ st.markdown(f"""
 .hero {{ font-size: clamp(38px, 8vw, 68px); line-height: 1.04; font-weight: 600; letter-spacing: -0.03em; margin: 6px 0 10px; color: {FG}; }}
 .hero .accent {{ color: {ACCENT} !important; }}
 .hero-sub {{ font-size: 13.5px; color: {MUTED} !important; margin: 0 0 18px; line-height: 1.4; }}
-.stApp .stButton > button {{ background: {BTN_BG} !important; border: 1px solid {LINE} !important; border-radius: 9px !important; padding: 0 12px !important; min-height: 34px !important; height: 34px !important; width: auto !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }}
-.stApp .stButton > button p {{ color: {BTN_FG} !important; font-size: 12px !important; font-weight: 500 !important; margin: 0 !important; line-height: 1 !important; }}
+.stApp .stButton > button {{ background: {BTN_BG} !important; border: 1px solid {LINE} !important; border-radius: 9px !important; padding: 0 12px !important; min-height: 34px !important; height: 34px !important; width: auto !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; cursor: pointer !important; position: relative !important; z-index: 25 !important; }}
+.stApp .stButton > button p {{ color: {BTN_FG} !important; font-size: 12px !important; font-weight: 500 !important; margin: 0 !important; line-height: 1 !important; pointer-events: none !important; }}
 .stApp div[data-baseweb="input"], .stApp input, .stApp div[data-baseweb="select"] > div {{ background: {CARD} !important; color: {FG} !important; border-color: {LINE} !important; }}
-.stApp [data-testid="stRadio"] > div {{ background: {CARD}; border: 1px solid {LINE}; border-radius: 9px; padding: 3px 8px; display: inline-flex; gap: 8px; }}
+.stApp [data-testid="stRadio"] > div {{ background: {BG}; border: 1px solid {LINE}; border-radius: 9px; padding: 3px 8px; display: inline-flex; gap: 8px; }}
 .stApp [data-testid="stTabs"] [data-baseweb="tab-list"] {{ gap: 18px; }}
 .stApp [data-testid="stTabs"] button {{ padding-left: 0 !important; padding-right: 0 !important; font-size: 13px !important; }}
 .stApp [data-testid="stTabs"] button[aria-selected="true"] {{ color: {ACCENT} !important; border-bottom-color: {ACCENT} !important; }}
@@ -92,8 +92,7 @@ st.markdown(f"""
 .stApp a.chart:hover {{ text-decoration: underline; }}
 .stApp a.ext-link {{ font-size: 11px; color: {MUTED} !important; text-decoration: none; }}
 .stApp a.ext-link:hover {{ color: {FG} !important; text-decoration: underline; }}
-.stApp .block-container {{ padding-top: 0.7rem !important; }}
-.stApp [data-testid="stVerticalBlock"] {{ gap: 0.45rem; }}
+.stApp .block-container {{ padding-top: 1rem !important; }}
 .stApp [data-testid="stHorizontalBlock"] {{
     display: flex !important;
     flex-direction: row !important;
@@ -101,13 +100,21 @@ st.markdown(f"""
     justify-content: flex-end !important;
     align-items: center !important;
     gap: 6px !important;
-    margin-top: -28px !important;
-    margin-bottom: 4px !important;
+    margin-bottom: 6px !important;
+    position: relative !important;
+    z-index: 20 !important;
+    pointer-events: auto !important;
 }}
 .stApp [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {{
     width: auto !important;
     min-width: 0 !important;
     flex: 0 0 auto !important;
+    pointer-events: auto !important;
+}}
+.stApp [data-testid="stPopover"] {{
+    position: relative !important;
+    z-index: 25 !important;
+    pointer-events: auto !important;
 }}
 .stApp [data-testid="stPopover"] > div,
 .stApp [data-testid="stPopover"] > div > button {{
@@ -125,6 +132,8 @@ st.markdown(f"""
     align-items: center !important;
     justify-content: center !important;
     white-space: nowrap !important;
+    cursor: pointer !important;
+    pointer-events: auto !important;
 }}
 .stApp [data-testid="stPopover"] > div > button > div {{
     display: inline-flex !important;
@@ -132,6 +141,7 @@ st.markdown(f"""
     justify-content: center !important;
     width: auto !important;
     gap: 0 !important;
+    pointer-events: none !important;
 }}
 .stApp [data-testid="stPopover"] > div > button p {{
     display: inline-block !important;
@@ -140,6 +150,7 @@ st.markdown(f"""
     font-weight: 600 !important;
     line-height: 1 !important;
     margin: 0 !important;
+    pointer-events: none !important;
 }}
 .stApp [data-testid="stPopover"] > div > button [data-testid="stIconMaterial"],
 .stApp [data-testid="stPopover"] > div > button svg {{ display: none !important; }}
@@ -270,14 +281,15 @@ if "watchlist" not in st.session_state:
         m.strip() for m in str(raw_wl).split(",") if len(m.strip()) >= 20
     ][:20]
 
-st.markdown('<div class="eyebrow">DATA BY COINGECKO API</div>', unsafe_allow_html=True)
+hdr_l, hdr_theme, hdr_menu = st.columns([6, 1, 1])
 
-right_c1, right_c2 = st.columns([1, 1])
+with hdr_l:
+    st.markdown('<div class="eyebrow">DATA BY COINGECKO API</div>', unsafe_allow_html=True)
 
-with right_c1:
+with hdr_theme:
     st.button("Theme", key="theme_btn", on_click=toggle_theme)
 
-with right_c2:
+with hdr_menu:
     with st.popover("≡"):
         picked_lang = st.radio(
             "Language",
