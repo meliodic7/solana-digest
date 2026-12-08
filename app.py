@@ -24,27 +24,37 @@ st.session_state.setdefault("theme", "Mint")
 lang = st.session_state["lang"]
 theme = st.session_state["theme"]
 
-BG = "#0b0c0e"
-FG, DIM, CARD, LINE, MUTED = "#eceef0", "#9ea4ac", "#14171a", "#25292f", "#7c828a"
-ACCENT = "#34d399" if theme == "Mint" else "#eceef0"
-ACCENT_SOFT = "rgba(52, 211, 153, 0.12)" if theme == "Mint" else "rgba(236, 238, 240, 0.08)"
-BTN_BG, BTN_FG = ("#34d399", "#07130e") if theme == "Mint" else ("#f4f4f4", "#111111")
+
+def toggle_theme():
+    st.session_state["theme"] = "Black" if st.session_state["theme"] == "Mint" else "Mint"
+
+
+BG = "#090a0c" if theme == "Mint" else "#050506"
+FG = "#eceef0"
+CARD = "#131619" if theme == "Mint" else "#101113"
+LINE = "#24292e" if theme == "Mint" else "#202226"
+MUTED = "#7c828a"
+ACCENT = "#34d399" if theme == "Mint" else "#f3f4f6"
+ACCENT_SOFT = "rgba(52, 211, 153, 0.12)" if theme == "Mint" else "rgba(243, 244, 246, 0.08)"
+BTN_BG = "#16191d" if theme == "Mint" else "#141518"
+BTN_FG = "#eceef0"
 
 st.markdown(f"""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
-.stApp {{ background: {BG}; font-family: 'Inter', sans-serif; }}
+.stApp {{ background: {BG}; font-family: 'Inter', sans-serif; transition: background 0.2s ease; }}
 [data-testid="stHeader"] {{ background: transparent; }}
 [data-testid="stToolbar"] {{ display: none; }}
 .stApp, .stApp p, .stApp span, .stApp label, .stApp h1, .stApp h2, .stApp h3,
 .stApp div[data-testid="stCaptionContainer"] {{ color: {FG} !important; }}
-.eyebrow {{ font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: {MUTED}; margin: 4px 0 8px; }}
-.hero {{ font-size: clamp(40px, 8.5vw, 76px); line-height: 1.02; font-weight: 600; letter-spacing: -0.04em; margin: 0 0 14px; color: {FG}; }}
+.eyebrow {{ font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: {MUTED}; margin: 0 0 8px; }}
+.hero {{ font-size: clamp(38px, 8vw, 72px); line-height: 1.02; font-weight: 600; letter-spacing: -0.04em; margin: 0 0 10px; color: {FG}; }}
 .hero .accent {{ color: {ACCENT} !important; }}
-.stApp .stButton button {{ background: {BTN_BG}; border: none; border-radius: 10px; }}
-.stApp .stButton button p {{ color: {BTN_FG} !important; font-weight: 500; }}
+.hero-sub {{ font-size: 14px; color: {MUTED} !important; margin: 0 0 14px; line-height: 1.45; }}
+.stApp .stButton button {{ background: {BTN_BG} !important; border: 1px solid {LINE} !important; border-radius: 10px !important; padding: 4px 12px !important; min-height: 34px !important; }}
+.stApp .stButton button p {{ color: {BTN_FG} !important; font-size: 12px !important; font-weight: 500 !important; }}
 .stApp div[data-baseweb="input"], .stApp input, .stApp div[data-baseweb="select"] > div {{ background: {CARD} !important; color: {FG} !important; border-color: {LINE} !important; }}
-.stApp [data-testid="stRadio"] > div {{ background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; padding: 4px 10px; display: inline-flex; gap: 10px; }}
+.stApp [data-testid="stRadio"] > div {{ background: {CARD}; border: 1px solid {LINE}; border-radius: 10px; padding: 4px 10px; display: inline-flex; gap: 10px; }}
 .stApp [data-testid="stTabs"] button[aria-selected="true"] {{ color: {ACCENT} !important; border-bottom-color: {ACCENT} !important; }}
 .reality-box {{ background: {CARD}; border: 1px solid {LINE}; border-top: 2px solid {ACCENT}; border-radius: 14px; padding: 14px 16px; margin: 10px 0 12px; }}
 .reality-title {{ font-size: 14px; font-weight: 600; color: {FG}; margin-bottom: 4px; }}
@@ -69,8 +79,10 @@ st.markdown(f"""
 .stApp code {{ background: {LINE}; color: {FG}; font-size: 11px; word-break: break-all; user-select: all; }}
 .stApp a.chart {{ font-size: 11px; color: {ACCENT} !important; text-decoration: none; font-weight: 500; }}
 .stApp a.chart:hover {{ text-decoration: underline; }}
-.stApp .block-container {{ padding-top: 2rem; }}
-.stApp [data-testid="stPopover"] button {{ background: {CARD}; border: 1px solid {LINE}; border-radius: 10px; padding: 5px 12px; }}
+.stApp .block-container {{ padding-top: 1.6rem; }}
+.stApp [data-testid="stPopover"] button {{ background: {BTN_BG} !important; border: 1px solid {LINE} !important; border-radius: 10px !important; padding: 4px 11px !important; min-height: 34px !important; }}
+.stApp [data-testid="stPopover"] button p {{ color: {BTN_FG} !important; font-size: 15px !important; font-weight: 600 !important; line-height: 1 !important; }}
+.stApp [data-testid="stPopover"] button svg {{ display: none !important; }}
 [data-testid="stPopoverBody"] {{ background: {CARD} !important; border: 1px solid {LINE}; }}
 [data-testid="stPopoverBody"] p, [data-testid="stPopoverBody"] label {{ color: {FG} !important; }}
 .stApp pre, .stApp pre code {{ background: {CARD} !important; color: {FG} !important; }}
@@ -92,6 +104,7 @@ st.markdown(f"""
 T = {
     "English": {
         "digest": "Digest", "game": "Game", "about": "About",
+        "subtitle": "Simple Solana token tracker with 24h moves, liquidity, and risk tags.",
         "gainers": "Top gainers", "losers": "Top losers",
         "copy_x": "Copy for X", "trending": "Trending tokens", "new": "New tokens",
         "watchlist": "Watchlist", "wl_input": "Paste Solana token mint address",
@@ -117,6 +130,7 @@ T = {
     },
     "Hinglish": {
         "digest": "Digest", "game": "Game", "about": "About",
+        "subtitle": "Roz ke Solana token updates, 24h change aur pool health ek nazar mein.",
         "gainers": "Sabse zyada upar", "losers": "Sabse zyada neeche",
         "copy_x": "X ke liye copy karo", "trending": "Trending tokens", "new": "Naye tokens",
         "watchlist": "Watchlist", "wl_input": "Solana token ka mint address paste karo",
@@ -168,36 +182,44 @@ if "watchlist" not in st.session_state:
         m.strip() for m in str(raw_wl).split(",") if len(m.strip()) >= 20
     ][:20]
 
+top_l, top_menu, top_theme = st.columns([6.6, 1.4, 2.0])
+
+with top_l:
+    st.markdown('<div class="eyebrow">DATA BY COINGECKO API</div>', unsafe_allow_html=True)
+
+with top_menu:
+    with st.popover("≡"):
+        picked_lang = st.radio(
+            "Language",
+            ["English", "Hinglish"],
+            index=0 if lang == "English" else 1,
+            horizontal=True,
+        )
+        if picked_lang != lang:
+            st.session_state["lang"] = picked_lang
+            st.rerun()
+        order = st.selectbox(L["sort"], range(5), format_func=lambda i: L["sorts"][i])
+        hide = st.checkbox(L["hide"], value=True)
+        zones = {
+            "India (IST)": "Asia/Kolkata",
+            "UTC": "UTC",
+            "London": "Europe/London",
+            "Paris / Amsterdam": "Europe/Paris",
+            "Dubai": "Asia/Dubai",
+            "New York": "America/New_York",
+            "Tokyo": "Asia/Tokyo",
+        }
+        zone = st.selectbox("Time zone", list(zones))
+        st.button(L["refresh"], on_click=lambda: (get_pools.clear(), from_peak.clear()))
+
+with top_theme:
+    st.button("Theme", key="theme_btn", on_click=toggle_theme)
+
 st.markdown(
-    '<div class="eyebrow">DATA BY COINGECKO API</div>'
-    '<div class="hero">Solana<br><span class="accent">Daily digest.</span></div>',
+    '<div class="hero">Solana<br><span class="accent">Daily digest</span></div>'
+    f'<p class="hero-sub">{html.escape(L["subtitle"])}</p>',
     unsafe_allow_html=True,
 )
-
-ctrl_l, _, ctrl_r = st.columns([3.5, 3.5, 3.0])
-with ctrl_l:
-    picked_lang = st.radio(
-        "Language",
-        ["English", "Hinglish"],
-        index=0 if lang == "English" else 1,
-        horizontal=True,
-        label_visibility="collapsed",
-    )
-    if picked_lang != lang:
-        st.session_state["lang"] = picked_lang
-        st.rerun()
-
-with ctrl_r:
-    picked_theme = st.radio(
-        "Theme",
-        ["Black", "Mint"],
-        index=0 if theme == "Black" else 1,
-        horizontal=True,
-        label_visibility="collapsed",
-    )
-    if picked_theme != theme:
-        st.session_state["theme"] = picked_theme
-        st.rerun()
 
 if not KEY:
     st.error(L["nokey"])
@@ -263,11 +285,6 @@ def from_peak(pool):
     if len(closes) < 2 or max(closes) <= 0:
         return None
     return (closes[-1] / max(closes) - 1) * 100
-
-
-def refresh_all():
-    get_pools.clear()
-    from_peak.clear()
 
 
 def reality_check(rows):
@@ -488,25 +505,8 @@ with tab1:
         placeholder=L["search"],
         label_visibility="collapsed",
     ).strip()
-    opt_c1, opt_c2 = st.columns([1.8, 8.2])
-    with opt_c1:
-        with st.popover("Options"):
-            order = st.selectbox(L["sort"], range(5), format_func=lambda i: L["sorts"][i])
-            hide = st.checkbox(L["hide"], value=True)
-            zones = {
-                "India (IST)": "Asia/Kolkata",
-                "UTC": "UTC",
-                "London": "Europe/London",
-                "Paris / Amsterdam": "Europe/Paris",
-                "Dubai": "Asia/Dubai",
-                "New York": "America/New_York",
-                "Tokyo": "Asia/Tokyo",
-            }
-            zone = st.selectbox("Time zone", list(zones))
-            st.button(L["refresh"], on_click=refresh_all)
     when = datetime.fromtimestamp(min(t1, t2), ZoneInfo(zones[zone]))
-    with opt_c2:
-        st.caption(L["updated"].format(t=f"{when:%H:%M} {zone}"))
+    st.caption(L["updated"].format(t=f"{when:%H:%M} {zone}"))
 
     if q:
         st.subheader(L["results"])
