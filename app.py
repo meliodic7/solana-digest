@@ -27,25 +27,25 @@ theme = st.session_state["theme"]
 
 
 def toggle_theme():
-    st.session_state["theme"] = "Light" if st.session_state["theme"] == "Dark" else "Dark"
+    st.session_state["theme"] = "Soft" if st.session_state["theme"] == "Dark" else "Dark"
 
 
-is_light = theme == "Light"
+is_soft = theme == "Soft"
 
-BG = "#ffffff" if is_light else "#08090a"
-FG = "#0f172a" if is_light else "#f3f4f6"
-CARD = "#f8fafc" if is_light else "#111316"
-LINE = "#e2e8f0" if is_light else "#22252a"
-MUTED = "#64748b" if is_light else "#7c828a"
-ACCENT = "#2563eb" if is_light else "#34d399"
-BTN_BG = "#f1f5f9" if is_light else "#14171b"
-BTN_FG = "#0f172a" if is_light else "#f3f4f6"
-POS_CLR = "#16a34a" if is_light else "#34d399"
-NEG_CLR = "#dc2626" if is_light else "#ef4444"
-MED_CLR = "#b45309" if is_light else "#eab308"
-POS_PILL_BG = "rgba(22, 163, 74, 0.12)" if is_light else "rgba(52, 211, 153, 0.12)"
-NEG_PILL_BG = "rgba(220, 38, 38, 0.12)" if is_light else "rgba(239, 68, 68, 0.14)"
-HOVER_BG = "rgba(15, 23, 42, 0.03)" if is_light else "rgba(255, 255, 255, 0.02)"
+BG = "#f4f3ef" if is_soft else "#08090a"
+FG = "#18181b" if is_soft else "#f3f4f6"
+CARD = "#fbfaf8" if is_soft else "#111316"
+LINE = "#dedcd4" if is_soft else "#22252a"
+MUTED = "#57534e" if is_soft else "#7c828a"
+ACCENT = "#2563eb" if is_soft else "#34d399"
+BTN_BG = "#eae8e1" if is_soft else "#14171b"
+BTN_FG = "#18181b" if is_soft else "#f3f4f6"
+POS_CLR = "#15803d" if is_soft else "#34d399"
+NEG_CLR = "#b91c1c" if is_soft else "#ef4444"
+MED_CLR = "#b45309" if is_soft else "#eab308"
+POS_PILL_BG = "rgba(21, 128, 61, 0.12)" if is_soft else "rgba(52, 211, 153, 0.12)"
+NEG_PILL_BG = "rgba(185, 28, 28, 0.12)" if is_soft else "rgba(239, 68, 68, 0.14)"
+HOVER_BG = "rgba(24, 24, 27, 0.03)" if is_soft else "rgba(255, 255, 255, 0.02)"
 
 st.markdown(f"""
 <style>
