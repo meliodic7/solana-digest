@@ -226,6 +226,7 @@ T = {
         "subtitle": "Solana token analytics with danger scores, authority checks, and 24h pool health.",
         "gainers": "Top gainers", "losers": "Top losers", "hot_risk": "High-risk + high-volume traps (Danger >= 6, Vol >= $100k, >10x)",
         "copy_x": "Copy X thread", "trending": "Trending tokens", "new": "New tokens",
+        "new_note": "New tokens carry high risk and can drop fast. Always do your own checks before trading.",
         "top_mcap": "Top 10 by market cap",
         "mcap_note": "Click any coin to open price & trade details on CoinGecko.",
         "coin": "Coin", "mcap": "Market cap", "last7": "Last 7d",
@@ -245,7 +246,7 @@ T = {
         "refresh": "Refresh", "refreshed": "Cache refreshed.",
         "updated": "Updated {t}. Cache TTL: 5 min.",
         "none": "No token found.", "head": "Solana daily market pulse:",
-        "disclaimer": "For market info only. Danger scores and risk tags are automated on-chain heuristics, not financial advice.",
+        "disclaimer": "Just for market info. Risk tags and danger scores are basic checks, not financial advice.",
         "nokey": "API key is not set.", "err": "Could not load data. Try again in a minute.",
         "rate_err": "Rate limit reached. Data will recover automatically in a moment.",
         "help": "Did this token go up or down in the last 24 hours?",
@@ -257,6 +258,7 @@ T = {
         "subtitle": "Solana token analytics: Danger Score, mint/freeze checks, aur 24h pool health.",
         "gainers": "Sabse zyada upar", "losers": "Sabse zyada neeche", "hot_risk": "High-risk + high-volume traps (Danger >= 6, Vol >= $100k, >10x)",
         "copy_x": "X thread copy karo", "trending": "Trending tokens", "new": "Naye tokens",
+        "new_note": "Naye tokens mein zyada risk hota hai aur price jaldi gir sakta hai. Trade se pehle khud check zaroor karein.",
         "top_mcap": "Top 10 market cap coins",
         "mcap_note": "Price aur trade page dekhne ke liye kisi bhi coin par click karo.",
         "coin": "Coin", "mcap": "Market cap", "last7": "7d chart",
@@ -276,7 +278,7 @@ T = {
         "refresh": "Refresh", "refreshed": "Cache refresh ho gaya.",
         "updated": "{t} pe update hua. Cache TTL: 5 min.",
         "none": "Koi token nahi mila.", "head": "Solana aaj ka market pulse:",
-        "disclaimer": "Sirf market info ke liye hai. Danger scores aur risk tags basic on-chain checks hain, buy/sell call nahi.",
+        "disclaimer": "Sirf market info ke liye. Risk tags aur danger scores basic checks hain, financial advice nahi.",
         "nokey": "API key set nahi hai.", "err": "Data load nahi hua. Ek minute baad try karo.",
         "rate_err": "API limit hit hui hai. Thodi der mein data dobara aa jayega.",
         "help": "Pichhle 24 ghante mein ye token upar gaya ya neeche?",
@@ -1055,6 +1057,7 @@ with tab1:
     st.subheader(L["trending"])
     show(tr, order)
     st.subheader(L["new"])
+    st.caption(L["new_note"])
     show(nw, order)
     st.subheader("Tokenized stocks (xStocks)")
     st.caption(L["stock_note"])
