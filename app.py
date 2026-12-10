@@ -60,15 +60,19 @@ st.markdown(f"""
 .stApp [data-testid="stTabs"] button[aria-selected="true"] {{ color: {ACCENT} !important; border-bottom-color: {ACCENT} !important; }}
 .reality-box {{ position: relative; overflow: hidden; background: {CARD}; border: 1px solid {LINE}; border-top: 3px solid {ACCENT} !important; border-radius: 12px; padding: 12px 14px; margin: 10px 0; }}
 .reality-title {{ font-size: 14px; font-weight: 600; color: {FG}; margin-bottom: 4px; }}
-.reality-stat {{ font-size: 15px; font-weight: 500; color: {FG}; margin: 0; }}
-.grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }}
+.reality-stat {{ font-size: 14.5px; font-weight: 500; color: {FG}; margin: 0; line-height: 1.45; }}
+.grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 12px; }}
 .card, .box {{ background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; padding: 12px; }}
 .box {{ margin-bottom: 10px; }}
 .top {{ display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }}
 .logo {{ width: 24px; height: 24px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }}
 .ph {{ display: flex; align-items: center; justify-content: center; background: {LINE}; font-size: 11px; font-weight: 600; }}
 .nm {{ font-weight: 600; font-size: 13px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
-.risk-txt {{ font-size: 11px; font-weight: 500; margin-bottom: 6px; }}
+.risk-row {{ display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }}
+.risk-txt {{ font-size: 11px; font-weight: 600; }}
+.danger-pill {{ font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 5px; background: {LINE}; }}
+.auth-row {{ display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 4px; }}
+.auth-tag {{ font-size: 10px; padding: 2px 6px; border-radius: 5px; border: 1px solid {LINE}; background: rgba(255,255,255,0.02); }}
 .price-row {{ display: flex; justify-content: space-between; align-items: baseline; margin: 4px 0 6px; }}
 .price-val {{ font-size: 14px; font-weight: 600; color: {FG}; }}
 .chg-val {{ font-size: 12px; font-weight: 600; }}
@@ -207,59 +211,65 @@ st.markdown(f"""
 T = {
     "English": {
         "digest": "Digest", "game": "Game", "about": "About",
-        "subtitle": "Simple Solana token tracker with 24h moves, liquidity, and risk tags.",
-        "gainers": "Top gainers", "losers": "Top losers",
-        "copy_x": "Copy for X", "trending": "Trending tokens", "new": "New tokens",
+        "subtitle": "Solana token analytics with danger scores, authority checks, and 24h pool health.",
+        "gainers": "Top gainers", "losers": "Top losers", "hot_risk": "High-risk + high-volume traps",
+        "copy_x": "Copy X thread", "trending": "Trending tokens", "new": "New tokens",
         "top_mcap": "Top 10 by market cap",
         "mcap_note": "Click any coin to open price & trade details on CoinGecko.",
         "coin": "Coin", "mcap": "Market cap", "last7": "Last 7d",
         "watchlist": "Watchlist", "wl_input": "Paste Solana token mint address",
         "wl_add": "Add", "wl_remove": "Remove", "wl_empty": "No tokens in watchlist yet.",
-        "wl_added": "Added to watchlist.", "wl_exists": "Already in watchlist.", "wl_invalid": "Enter a valid mint address.",
+        "wl_added": "Added to watchlist.", "wl_exists": "Already in watchlist.", "wl_invalid": "Enter a valid Solana address.",
         "wl_share": "Shareable watchlist URL",
+        "wallet_lbl": "Or load tokens from a Solana wallet address",
+        "wallet_btn": "Load wallet", "wallet_none": "No priced tokens found in this wallet.",
         "results": "Search results", "sort": "Sort by",
-        "sorts": ["Default", "Volume", "Liquidity", "24h change", "Newest"],
+        "sorts": ["Default", "Volume", "Liquidity", "24h change", "Newest", "Danger score"],
         "price": "Price", "chg24": "24h", "liq": "Liquidity", "vol": "Volume 24h",
+        "ratio": "Vol/Liq 24h", "top10h": "Top 10 holders",
         "age": "Pool age", "ca": "Contract", "chart": "Chart",
         "low": "Low risk", "medium": "Medium risk", "high": "High risk",
         "hide": "Hide junk tokens", "search": "Search any Solana token, then press Enter",
         "refresh": "Refresh", "refreshed": "Cache refreshed.",
         "updated": "Updated {t}. Data refreshes every 5 minutes.",
-        "none": "No token found.", "head": "Solana movers today:",
-        "disclaimer": "For market info only. Risk labels are basic pool checks, not trading calls.",
+        "none": "No token found.", "head": "Solana daily market pulse:",
+        "disclaimer": "For market info only. Danger scores and authority checks are automated on-chain heuristics, not financial advice.",
         "nokey": "API key is not set.", "err": "Could not load data. Try again in a minute.",
         "rate_err": "Rate limit reached. Data will recover automatically in a moment.",
         "help": "Did this token go up or down in the last 24 hours?",
         "right": "Right!", "wrong": "Wrong.", "score": "Score",
-        "info": "Liquidity is the money sitting in the pool. Volume is how much traded in 24 hours. Thin pools carry higher risk.",
+        "info": "Danger Score (0-10) combines pool liquidity, pool age, 24h price swing, Vol/Liq ratio, top-10 holder share, and mint/freeze authorities.",
     },
     "Hinglish": {
         "digest": "Digest", "game": "Game", "about": "About",
-        "subtitle": "Roz ke Solana token updates, 24h change aur pool health ek nazar mein.",
-        "gainers": "Sabse zyada upar", "losers": "Sabse zyada neeche",
-        "copy_x": "X ke liye copy karo", "trending": "Trending tokens", "new": "Naye tokens",
+        "subtitle": "Solana token analytics: Danger Score, mint/freeze checks, aur 24h pool health.",
+        "gainers": "Sabse zyada upar", "losers": "Sabse zyada neeche", "hot_risk": "High-risk + high-volume tokens",
+        "copy_x": "X thread copy karo", "trending": "Trending tokens", "new": "Naye tokens",
         "top_mcap": "Top 10 market cap coins",
         "mcap_note": "Price aur trade page dekhne ke liye kisi bhi coin par click karo.",
         "coin": "Coin", "mcap": "Market cap", "last7": "7d chart",
         "watchlist": "Watchlist", "wl_input": "Solana token ka mint address paste karo",
         "wl_add": "Add karo", "wl_remove": "Hatao", "wl_empty": "Watchlist abhi khali hai.",
-        "wl_added": "Watchlist mein add ho gaya.", "wl_exists": "Ye pehle se watchlist mein hai.", "wl_invalid": "Sahi mint address daalo.",
+        "wl_added": "Watchlist mein add ho gaya.", "wl_exists": "Ye pehle se watchlist mein hai.", "wl_invalid": "Sahi Solana address daalo.",
         "wl_share": "Shareable watchlist params",
+        "wallet_lbl": "Ya kisi Solana wallet address ke tokens dekho",
+        "wallet_btn": "Wallet load karo", "wallet_none": "Is wallet mein koi tracked token nahi mila.",
         "results": "Search results", "sort": "Sort karo",
-        "sorts": ["Default", "Volume", "Liquidity", "24h change", "Sabse naye"],
+        "sorts": ["Default", "Volume", "Liquidity", "24h change", "Sabse naye", "Danger score"],
         "price": "Price", "chg24": "24h", "liq": "Liquidity", "vol": "Volume 24h",
+        "ratio": "Vol/Liq 24h", "top10h": "Top 10 holders",
         "age": "Pool age", "ca": "Contract", "chart": "Chart",
         "low": "Kam risk", "medium": "Medium risk", "high": "Zyada risk",
         "hide": "Kachra tokens chhupao", "search": "Koi bhi Solana token likho, phir Enter",
         "refresh": "Refresh", "refreshed": "Cache refresh ho gaya.",
         "updated": "{t} pe update hua. Data har 5 minute mein refresh hota hai.",
-        "none": "Koi token nahi mila.", "head": "Solana ke aaj ke movers:",
-        "disclaimer": "Sirf market info ke liye hai. Risk tags basic pool checks hain, buy/sell call nahi.",
+        "none": "Koi token nahi mila.", "head": "Solana aaj ka market pulse:",
+        "disclaimer": "Sirf market info ke liye hai. Danger scores aur authority checks basic on-chain signals hain, buy/sell call nahi.",
         "nokey": "API key set nahi hai.", "err": "Data load nahi hua. Ek minute baad try karo.",
         "rate_err": "API limit hit hui hai. Thodi der mein data dobara aa jayega.",
         "help": "Pichhle 24 ghante mein ye token upar gaya ya neeche?",
         "right": "Sahi!", "wrong": "Galat.", "score": "Score",
-        "info": "Liquidity pool mein rakha paisa hai. Volume 24 ghante ka trade hai. Kam liquidity matlab zyada risk.",
+        "info": "Danger Score (0-10) liquidity, pool age, 24h move, Vol/Liq ratio, top-10 holders aur mint/freeze authority se banta hai.",
     },
 }
 L = T[lang]
@@ -308,7 +318,7 @@ with hdr_menu:
         if picked_lang != lang:
             st.session_state["lang"] = picked_lang
             st.rerun()
-        order = st.selectbox(L["sort"], range(5), format_func=lambda i: L["sorts"][i])
+        order = st.selectbox(L["sort"], range(6), format_func=lambda i: L["sorts"][i])
         hide = st.checkbox(L["hide"], value=True)
         zones = {
             "India (IST)": "Asia/Kolkata",
@@ -323,6 +333,7 @@ with hdr_menu:
 
         def do_refresh():
             get_pools.clear()
+            get_token_info.clear()
             from_peak.clear()
             get_top_mcap.clear()
             st.toast(L["refreshed"])
@@ -405,6 +416,48 @@ def get_pools(path, query=None):
     return rows, time.time()
 
 
+@st.cache_data(ttl=600)
+def get_token_info(mint):
+    if not mint:
+        return {}
+    js = api_get_json(f"{API}/networks/solana/tokens/{mint}/info")
+    a = ((js.get("data") or {}).get("attributes")) or {}
+    holders = a.get("holders") or {}
+    top10 = holders.get("top_10_percentage")
+    try:
+        top10 = float(top10) if top10 is not None else None
+    except (TypeError, ValueError):
+        top10 = None
+    return {
+        "mint_auth": a.get("mint_authority"),
+        "freeze_auth": a.get("freeze_authority"),
+        "top10_pct": top10,
+        "gt_score": a.get("gt_score"),
+    }
+
+
+def enrich_tokens(rows, limit=18):
+    targets = [r["token"] for r in rows[:limit] if r.get("token")]
+    unique_mints = list(dict.fromkeys(targets))
+    if not unique_mints:
+        return rows
+    info_map = {}
+    with ThreadPoolExecutor(max_workers=5) as ex:
+        futs = {ex.submit(get_token_info, m): m for m in unique_mints}
+        for fut in as_completed(futs):
+            m = futs[fut]
+            try:
+                info_map[m] = fut.result()
+            except Exception:
+                info_map[m] = {}
+    out = []
+    for r in rows:
+        item = dict(r)
+        item["info"] = info_map.get(r.get("token"), {})
+        out.append(item)
+    return out
+
+
 @st.cache_data(ttl=300)
 def get_top_mcap():
     data = api_get_json(
@@ -459,40 +512,54 @@ def age_hours(born):
         return 999
 
 
-def assess(r):
-    score = 0
+def danger_score(r):
+    pts = 0
     ch = r.get("ch") or 0
     liq = r.get("liq") or 0
     vol = r.get("vol") or 0
     hrs = age_hours(r.get("born") or "")
+    info = r.get("info") or {}
 
-    if liq < 5000:
-        score += 3
-    elif liq < 25000:
-        score += 2
-    elif liq < 80000:
-        score += 1
+    # 1. Liquidity depth (0-2)
+    if liq < 10000:
+        pts += 2
+    elif liq < 50000:
+        pts += 1
 
-    if hrs < 6:
-        score += 3
-    elif hrs < 24:
-        score += 2
+    # 2. Pool age (0-2)
+    if hrs < 12:
+        pts += 2
     elif hrs < 72:
-        score += 1
+        pts += 1
 
-    if abs(ch) > 300 or ch <= -70:
-        score += 2
-    elif abs(ch) > 100 or ch <= -40:
-        score += 1
+    # 3. Volatility / dump swing (0-2)
+    if abs(ch) > 250 or ch <= -60:
+        pts += 2
+    elif abs(ch) > 90 or ch <= -35:
+        pts += 1
 
-    if liq > 0 and vol / liq > 25:
-        score += 2
-    elif liq > 0 and vol / liq > 12:
-        score += 1
+    # 4. Thin pool / wash-trade ratio (0-2)
+    ratio = (vol / liq) if liq > 0 else 0
+    if ratio > 20:
+        pts += 2
+    elif ratio > 8:
+        pts += 1
 
-    if score >= 5:
+    # 5. On-chain authority & top-10 concentration (0-2)
+    if info.get("mint_auth") or info.get("freeze_auth"):
+        pts += 1
+    top10 = info.get("top10_pct")
+    if top10 is not None and top10 >= 50:
+        pts += 1
+
+    return min(10, pts)
+
+
+def assess(r):
+    d = danger_score(r)
+    if d >= 6:
         return "high"
-    if score >= 2:
+    if d >= 3:
         return "medium"
     return "low"
 
@@ -505,14 +572,12 @@ def reality_check(rows):
         return
 
     falls = []
-    high_risk_count = 0
-    thin_count = 0
-
-    for r in sample:
-        if assess(r) == "high":
-            high_risk_count += 1
-        if (r.get("liq") or 0) < 30000:
-            thin_count += 1
+    high_risk_count = sum(1 for r in sample if assess(r) == "high")
+    thin_count = sum(1 for r in sample if (r.get("liq") or 0) > 0 and ((r.get("vol") or 0) / r["liq"]) > 10)
+    hot_traps = [
+        r for r in sample
+        if assess(r) == "high" and (r.get("vol") or 0) >= 100000
+    ]
 
     with ThreadPoolExecutor(max_workers=4) as ex:
         futures = {ex.submit(from_peak, r["pool"]): r["name"] for r in sample}
@@ -533,17 +598,30 @@ def reality_check(rows):
     bad = sum(1 for d, _ in falls if d <= -50)
 
     title_lbl = "Reality check" if en else "Asli haal"
-
     parts = []
     if bad >= 1:
-        parts.append(f"{bad} of {len(falls)} pools are ≥50% below 3-day high")
-    if high_risk_count >= 3:
-        parts.append(f"{high_risk_count} high-risk pools")
-    if thin_count >= 4:
-        parts.append(f"{thin_count} thin liquidity pools")
+        parts.append(
+            f"{bad} of {len(falls)} trending pools are 50%+ below their 3-day high"
+            if en
+            else f"{len(falls)} mein se {bad} trending pools apne 3-day high se 50%+ neeche hain"
+        )
+    if high_risk_count >= 1:
+        parts.append(
+            f"{high_risk_count} high-danger pools"
+            if en
+            else f"{high_risk_count} high-danger pools"
+        )
+    if thin_count >= 1:
+        parts.append(
+            f"{thin_count} thin pools (>10x Vol/Liq)"
+            if en
+            else f"{thin_count} thin pools (>10x Vol/Liq)"
+        )
 
-    head = " • ".join(parts) if parts else (
-        "Market looking relatively stable right now." if en else "Abhi market kaafi stable lag raha hai."
+    head = " · ".join(parts) if parts else (
+        "Trending pools look relatively balanced right now."
+        if en
+        else "Abhi trending pools kaafi balanced lag rahe hain."
     )
 
     st.markdown(
@@ -554,14 +632,24 @@ def reality_check(rows):
         unsafe_allow_html=True,
     )
 
-    with st.expander("See which pools" if en else "Kaunse pools dekho"):
-        for d, name in falls[:6]:
+    if hot_traps:
+        with st.expander(f"{L['hot_risk']} ({len(hot_traps)})"):
+            for r in hot_traps[:5]:
+                d_sc = danger_score(r)
+                ratio = (r["vol"] / r["liq"]) if r["liq"] > 0 else 0
+                st.markdown(
+                    f"<p><b>{safe(r['name'])}</b> — Danger {d_sc}/10 · Vol &#36;{r['vol']:,.0f} ({ratio:.1f}x Liq)</p>",
+                    unsafe_allow_html=True,
+                )
+
+    with st.expander("See sharpest 3-day pullbacks" if en else "3 din mein sabse zyada gire pools"):
+        for d, name in falls[:5]:
             st.markdown(f"<p><b>{safe(name)}</b> {d:.0f}%</p>", unsafe_allow_html=True)
 
     st.caption(
-        "Based on hourly closes (last 72h) + liquidity & age checks."
+        "Based on 72h hourly closes, Vol/Liq ratio, pool age, and on-chain token authority checks."
         if en
-        else "Hourly closes (72h) + liquidity aur age checks se."
+        else "72h hourly closes, Vol/Liq ratio, pool age aur on-chain token authority checks se."
     )
 
 
@@ -632,8 +720,14 @@ def card(r, game=False):
     out = f'<div class="card"><div class="top">{logo}<div class="nm">{safe(r["name"])}</div></div>'
     if not game:
         lv = assess(r)
+        d_sc = danger_score(r)
         risk_color = {"low": ACCENT if theme == "Mint" else "#22c55e", "medium": "#eab308", "high": "#ef4444"}[lv]
-        out += f'<div class="risk-txt" style="color:{risk_color}">{L[lv]}</div>'
+        out += (
+            f'<div class="risk-row">'
+            f'<span class="risk-txt" style="color:{risk_color}">{L[lv]}</span>'
+            f'<span class="danger-pill" style="color:{risk_color}">Danger {d_sc}/10</span>'
+            f'</div>'
+        )
 
     ch = r["ch"]
     if game or ch is None:
@@ -649,8 +743,35 @@ def card(r, game=False):
 
     out += line(L["liq"], "&#36;" + f"{r['liq']:,.0f}")
     out += line(L["vol"], "&#36;" + f"{r['vol']:,.0f}")
+
     if not game:
+        ratio = (r["vol"] / r["liq"]) if r["liq"] > 0 else 0
+        ratio_lbl = f"{ratio:.1f}x" + (" · Thin" if ratio > 10 else "")
+        ratio_clr = "#eab308" if ratio > 10 else None
+        out += line(L["ratio"], ratio_lbl, ratio_clr)
+
+        info = r.get("info") or {}
+        top10 = info.get("top10_pct")
+        if top10 is not None:
+            h_clr = "#ef4444" if top10 >= 50 else None
+            out += line(L["top10h"], f"{top10:.1f}%", h_clr)
+
         out += line(L["age"], age(r["born"]))
+
+        if info:
+            m_ok = not info.get("mint_auth")
+            f_ok = not info.get("freeze_auth")
+            m_clr = (ACCENT if theme == "Mint" else "#22c55e") if m_ok else "#ef4444"
+            f_clr = (ACCENT if theme == "Mint" else "#22c55e") if f_ok else "#ef4444"
+            m_txt = "Mint OK" if m_ok else "Mint Active"
+            f_txt = "Freeze OK" if f_ok else "Freeze Active"
+            out += (
+                f'<div class="auth-row">'
+                f'<span class="auth-tag" style="color:{m_clr}">{m_txt}</span>'
+                f'<span class="auth-tag" style="color:{f_clr}">{f_txt}</span>'
+                f'</div>'
+            )
+
         mint = html.escape(r["token"])
         chart_url = "https://www.geckoterminal.com/solana/pools/" + html.escape(r["pool"])
         rug_url = f"https://rugcheck.xyz/tokens/{mint}"
@@ -730,24 +851,32 @@ def show(rows, order=0):
     if not rows:
         st.caption(L["none"])
         return
-    keys = {1: "vol", 2: "liq", 3: "ch", 4: "born"}
-    if order in keys:
-        k = keys[order]
-        empty = "" if k == "born" else float("-inf")
-        rows = sorted(
-            rows,
-            key=lambda r: r[k] if r[k] is not None else empty,
-            reverse=True,
-        )
+    if order == 5:
+        rows = sorted(rows, key=danger_score, reverse=True)
+    else:
+        keys = {1: "vol", 2: "liq", 3: "ch", 4: "born"}
+        if order in keys:
+            k = keys[order]
+            empty = "" if k == "born" else float("-inf")
+            rows = sorted(
+                rows,
+                key=lambda r: r[k] if r[k] is not None else empty,
+                reverse=True,
+            )
     st.markdown('<div class="grid">' + "".join(card(r) for r in rows) + "</div>", unsafe_allow_html=True)
 
 
 def fetch_token_best_pool(mint):
     rows, _ = get_pools(f"networks/solana/tokens/{mint}/pools")
     mine = [r for r in rows if r["token"] == mint]
-    if mine:
-        return max(mine, key=lambda r: r["liq"])
-    return rows[0] if rows else None
+    best = max(mine, key=lambda r: r["liq"]) if mine else (rows[0] if rows else None)
+    if best:
+        best = dict(best)
+        try:
+            best["info"] = get_token_info(best.get("token") or mint)
+        except Exception:
+            best["info"] = {}
+    return best
 
 
 def fetch_tokens_parallel(mints):
@@ -766,6 +895,33 @@ def fetch_tokens_parallel(mints):
             except Exception:
                 continue
     return [found_map[m] for m in unique_mints if m in found_map]
+
+
+def fetch_wallet_mints(wallet_addr):
+    r = requests.post(
+        "https://api.mainnet-beta.solana.com",
+        json={
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "getTokenAccountsByOwner",
+            "params": [
+                wallet_addr,
+                {"programId": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"},
+                {"encoding": "jsonParsed"},
+            ],
+        },
+        timeout=12,
+    )
+    r.raise_for_status()
+    accounts = (((r.json().get("result") or {}).get("value")) or [])
+    mints = []
+    for item in accounts:
+        info = ((((item.get("account") or {}).get("data") or {}).get("parsed") or {}).get("info")) or {}
+        amt = float(((info.get("tokenAmount") or {}).get("uiAmount")) or 0)
+        mint = info.get("mint") or ""
+        if amt > 0 and len(mint) >= 32:
+            mints.append(mint)
+    return list(dict.fromkeys(mints))[:10]
 
 
 def answer(guess_up, name, ch):
@@ -826,12 +982,14 @@ with tab1:
             for r in sorted(found, key=lambda r: r["liq"], reverse=True):
                 if not hide or not_junk(r):
                     best.setdefault(r["token"], r)
-            show(list(best.values()), order)
+            show(enrich_tokens(list(best.values()), limit=12), order)
         except Exception as exc:
             st.error(api_err_msg(exc))
 
-    tr = [r for r in trending if not hide or not_junk(r)]
-    nw = [r for r in new if not hide or not_junk(r)]
+    tr_raw = [r for r in trending if not hide or not_junk(r)]
+    nw_raw = [r for r in new if not hide or not_junk(r)]
+    tr = enrich_tokens(tr_raw, limit=16)
+    nw = enrich_tokens(nw_raw, limit=12)
 
     reality_check(tr)
 
@@ -842,21 +1000,37 @@ with tab1:
         with st.expander(title):
             for r in rows:
                 st.markdown(
-                    f"<p><b>{safe(r['name'])}</b> {r['ch']:+.1f}% ({L[assess(r)]})</p>",
+                    f"<p><b>{safe(r['name'])}</b> {r['ch']:+.1f}% · Danger {danger_score(r)}/10 ({L[assess(r)]})</p>",
                     unsafe_allow_html=True,
                 )
 
     top_movers = sorted(moved, key=lambda r: abs(r["ch"]), reverse=True)[:3]
     high_risks = sum(1 for r in tr if assess(r) == "high")
-    post_lines = [L["head"]]
-    if high_risks >= 3:
-        post_lines.append(f"{high_risks} high-risk pools in trending right now")
-    for r in top_movers:
-        post_lines.append(f"{r['name']} {r['ch']:+.0f}% ({L[assess(r)]})")
-    post_lines.append("Data by CoinGecko API")
+    thin_pools = sum(1 for r in tr if (r.get("liq") or 0) > 0 and ((r.get("vol") or 0) / r["liq"]) > 10)
+    riskiest = max(tr, key=danger_score) if tr else None
 
+    t1_lines = [
+        f"1/3 {L['head']}",
+        f"Trending snapshot: {high_risks}/{len(tr)} pools flagged High Danger, {thin_pools} showing thin liquidity (>10x Vol/Liq).",
+    ]
+    t2_lines = ["2/3 Top 24h movers on Solana:"]
+    for r in top_movers:
+        ratio = (r["vol"] / r["liq"]) if r["liq"] > 0 else 0
+        t2_lines.append(
+            f"- {r['name']}: {r['ch']:+.1f}% | Danger {danger_score(r)}/10 | Vol/Liq {ratio:.1f}x"
+        )
+    t3_lines = ["3/3 On-chain risk check:"]
+    if riskiest:
+        info = riskiest.get("info") or {}
+        auth_note = "Mint/Freeze active" if (info.get("mint_auth") or info.get("freeze_auth")) else "Mint & Freeze renounced"
+        t3_lines.append(
+            f"Highest danger score right now: {riskiest['name']} ({danger_score(riskiest)}/10, {auth_note})."
+        )
+    t3_lines.append("Always verify liquidity depth and authorities before trading. Data by CoinGecko API.")
+
+    thread_text = "\n".join(t1_lines) + "\n\n---\n\n" + "\n".join(t2_lines) + "\n\n---\n\n" + "\n".join(t3_lines)
     with st.expander(L["copy_x"]):
-        st.code("\n".join(post_lines), language=None)
+        st.code(thread_text, language=None)
 
     st.subheader(L["trending"])
     show(tr, order)
@@ -894,6 +1068,29 @@ with tab4:
             st.session_state["watchlist"].append(mint_input)
             sync_watchlist_url(st.session_state["watchlist"])
             st.success(L["wl_added"])
+
+    wc1, wc2 = st.columns([4, 1])
+    wallet_input = wc1.text_input(
+        L["wallet_lbl"],
+        placeholder=L["wallet_lbl"],
+        label_visibility="collapsed",
+    ).strip()
+    if wc2.button(L["wallet_btn"]):
+        if len(wallet_input) < 32:
+            st.warning(L["wl_invalid"])
+        else:
+            try:
+                w_mints = fetch_wallet_mints(wallet_input)
+                if not w_mints:
+                    st.info(L["wallet_none"])
+                else:
+                    for wm in w_mints:
+                        if wm not in st.session_state["watchlist"] and len(st.session_state["watchlist"]) < 20:
+                            st.session_state["watchlist"].append(wm)
+                    sync_watchlist_url(st.session_state["watchlist"])
+                    st.rerun()
+            except Exception:
+                st.error(L["err"])
 
     wl_mints = list(st.session_state["watchlist"])
     if not wl_mints:
@@ -938,7 +1135,7 @@ with tab2:
 
 with tab3:
     st.markdown(f'<div class="box">{safe(L["info"])}</div>', unsafe_allow_html=True)
-    st.caption("CoinGecko API: trending_pools, new_pools, search/pools, token pools, pool ohlcv, coins/markets")
+    st.caption("CoinGecko API: trending_pools, new_pools, search/pools, token pools, token info, pool ohlcv, coins/markets")
     st.caption("Built for the Long Tail hackathon by CoinGecko API and Superteam.")
 
 st.markdown('<div class="app-footer">Solana · CoinGecko API · Community</div>', unsafe_allow_html=True)
