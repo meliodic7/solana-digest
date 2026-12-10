@@ -410,4 +410,536 @@ def get_top_mcap():
     data = api_get_json(
         f"{COINS_API}/coins/markets",
         params={
-      
+            "vs_currency": "usd",
+            "order": "market_cap_desc",
+            "per_page": 10,
+            "page": 1,
+            "sparkline": "true",
+        },
+    )
+    out = []
+    for c in data:
+        prices = ((c.get("sparkline_in_7d") or {}).get("price")) or []
+        out.append({
+            "id": c.get("id") or "",
+            "rank": c.get("market_cap_rank"),
+            "name": c.get("name"),
+            "symbol": str(c.get("symbol") or "").upper(),
+            "price": float(c.get("current_price") or 0),
+            "ch": c.get("price_change_percentage_24h"),
+            "mcap": float(c.get("market_cap") or 0),
+            "vol": float(c.get("total_volume") or 0),
+            "img": c.get("image"),
+            "spark": prices[-28:] if prices else [],
+        })
+    return out
+
+
+@st.cache_data(ttl=900)
+def from_peak(pool):
+    if not pool:
+        return None
+    js = api_get_json(
+        f"{API}/networks/solana/pools/{pool}/ohlcv/hour",
+        params={"limit": 72},
+    )
+    candles = (((js.get("data") or {}).get("attributes") or {}).get("ohlcv_list")) or []
+    candles = sorted(c for c in candles if len(c) >= 5 and c[0] >= time.time() - 72 * 3600)
+    closes = [float(c[4]) for c in candles]
+    if len(closes) < 2 or max(closes) <= 0:
+        return None
+    return (closes[-1] / max(closes) - 1) * 100
+
+
+def age_hours(born):
+    try:
+        start = datetime.fromisoformat(born.replace("Z", "+00:00"))
+        return max(0, (datetime.now(timezone.utc) - start).total_seconds() / 3600)
+    except Exception:
+        return 999
+
+
+def assess(r):
+    score = 0
+    ch = r.get("ch") or 0
+    liq = r.get("liq") or 0
+    vol = r.get("vol") or 0
+    hrs = age_hours(r.get("born") or "")
+
+    if liq < 5000:
+        score += 3
+    elif liq < 25000:
+        score += 2
+    elif liq < 80000:
+        score += 1
+
+    if hrs < 6:
+        score += 3
+    elif hrs < 24:
+        score += 2
+    elif hrs < 72:
+        score += 1
+
+    if abs(ch) > 300 or ch <= -70:
+        score += 2
+    elif abs(ch) > 100 or ch <= -40:
+        score += 1
+
+    if liq > 0 and vol / liq > 25:
+        score += 2
+    elif liq > 0 and vol / liq > 12:
+        score += 1
+
+    if score >= 5:
+        return "high"
+    if score >= 2:
+        return "medium"
+    return "low"
+
+
+def reality_check(rows):
+    en = lang == "English"
+    sample = [r for r in rows[:12] if r.get("pool")]
+    if not sample:
+        st.caption(L["none"])
+        return
+
+    falls = []
+    high_risk_count = 0
+    thin_count = 0
+
+    for r in sample:
+        if assess(r) == "high":
+            high_risk_count += 1
+        if (r.get("liq") or 0) < 30000:
+            thin_count += 1
+
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        futures = {ex.submit(from_peak, r["pool"]): r["name"] for r in sample}
+        for fut in as_completed(futures):
+            name = futures[fut]
+            try:
+                drop = fut.result()
+            except Exception:
+                continue
+            if drop is not None:
+                falls.append((drop, name))
+
+    if not falls:
+        st.caption(L["none"])
+        return
+
+    falls.sort(key=lambda f: f[0])
+    bad = sum(1 for d, _ in falls if d <= -50)
+
+    title_lbl = "Reality check" if en else "Asli haal"
+
+    parts = []
+    if bad >= 1:
+        parts.append(f"{bad} of {len(falls)} pools are ≥50% below 3-day high")
+    if high_risk_count >= 3:
+        parts.append(f"{high_risk_count} high-risk pools")
+    if thin_count >= 4:
+        parts.append(f"{thin_count} thin liquidity pools")
+
+    head = " • ".join(parts) if parts else (
+        "Market looking relatively stable right now." if en else "Abhi market kaafi stable lag raha hai."
+    )
+
+    st.markdown(
+        f'<div class="reality-box">'
+        f'<div class="reality-title">{title_lbl}</div>'
+        f'<p class="reality-stat">{head}</p>'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
+
+    with st.expander("See which pools" if en else "Kaunse pools dekho"):
+        for d, name in falls[:6]:
+            st.markdown(f"<p><b>{safe(name)}</b> {d:.0f}%</p>", unsafe_allow_html=True)
+
+    st.caption(
+        "Based on hourly closes (last 72h) + liquidity & age checks."
+        if en
+        else "Hourly closes (72h) + liquidity aur age checks se."
+    )
+
+
+def age(born):
+    try:
+        start = datetime.fromisoformat(born.replace("Z", "+00:00"))
+    except ValueError:
+        return "-"
+    mins = max(0, int((datetime.now(timezone.utc) - start).total_seconds() // 60))
+    if mins < 60:
+        return f"{mins} min"
+    if mins < 1440:
+        return f"{mins // 60} h"
+    return f"{mins // 1440} d"
+
+
+def fmt_price(p):
+    if p >= 1:
+        return f"{p:,.2f}"
+    if p >= 0.01:
+        return f"{p:.4f}"
+    return f"{p:.10f}"
+
+
+def fmt_compact(n):
+    if n >= 1e12:
+        return f"&#36;{n / 1e12:.2f}T"
+    if n >= 1e9:
+        return f"&#36;{n / 1e9:.2f}B"
+    if n >= 1e6:
+        return f"&#36;{n / 1e6:.1f}M"
+    return f"&#36;{n:,.0f}"
+
+
+def sparkline_svg(vals, positive):
+    if len(vals) < 2:
+        return ""
+    lo, hi = min(vals), max(vals)
+    span = (hi - lo) or 1.0
+    w, h = 76, 22
+    pts = []
+    for i, v in enumerate(vals):
+        x = (i / (len(vals) - 1)) * w
+        y = h - 2 - ((v - lo) / span) * (h - 4)
+        pts.append(f"{x:.1f},{y:.1f}")
+    stroke = (ACCENT if theme == "Mint" else "#22c55e") if positive else "#ef4444"
+    return (
+        f'<svg width="{w}" height="{h}" viewBox="0 0 {w} {h}" fill="none">'
+        f'<polyline points="{" ".join(pts)}" stroke="{stroke}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'
+        f'</svg>'
+    )
+
+
+def line(label, value, color=None):
+    style = f' style="color:{color}"' if color else ""
+    return f'<div class="row"><span class="lb">{label}</span><b{style}>{value}</b></div>'
+
+
+def card(r, game=False):
+    if r["img"]:
+        logo = (
+            f'<img class="logo" src="{html.escape(r["img"])}" '
+            f'onerror="this.style.display=\'none\'">'
+        )
+    else:
+        logo = f'<div class="logo ph">{safe(str(r["name"] or "?")[:1])}</div>'
+
+    out = f'<div class="card"><div class="top">{logo}<div class="nm">{safe(r["name"])}</div></div>'
+    if not game:
+        lv = assess(r)
+        risk_color = {"low": ACCENT if theme == "Mint" else "#22c55e", "medium": "#eab308", "high": "#ef4444"}[lv]
+        out += f'<div class="risk-txt" style="color:{risk_color}">{L[lv]}</div>'
+
+    ch = r["ch"]
+    if game or ch is None:
+        out += line(L["price"], "&#36;" + fmt_price(r["price"]))
+    else:
+        chg_color = ACCENT if (ch >= 0 and theme == "Mint") else ("#22c55e" if ch >= 0 else "#ef4444")
+        out += (
+            f'<div class="price-row">'
+            f'<span class="price-val">&#36;{fmt_price(r["price"])}</span>'
+            f'<span class="chg-val" style="color:{chg_color}">{ch:+.1f}%</span>'
+            f'</div>'
+        )
+
+    out += line(L["liq"], "&#36;" + f"{r['liq']:,.0f}")
+    out += line(L["vol"], "&#36;" + f"{r['vol']:,.0f}")
+    if not game:
+        out += line(L["age"], age(r["born"]))
+        mint = html.escape(r["token"])
+        chart_url = "https://www.geckoterminal.com/solana/pools/" + html.escape(r["pool"])
+        rug_url = f"https://rugcheck.xyz/tokens/{mint}"
+        solscan_url = f"https://solscan.io/token/{mint}"
+        out += (
+            f'<div class="card-foot">'
+            f'<details><summary>{L["ca"]}</summary><code>{safe(r["token"])}</code></details>'
+            f'<div class="links-row">'
+            f'<a class="chart" href="{chart_url}" target="_blank">{L["chart"]}</a>'
+            f'<a class="ext-link" href="{rug_url}" target="_blank">RugCheck</a>'
+            f'<a class="ext-link" href="{solscan_url}" target="_blank">Solscan</a>'
+            f'</div>'
+            f'</div>'
+        )
+    return out + "</div>"
+
+
+def render_mcap_table(coins):
+    rows_html = []
+    for c in coins:
+        if c["img"]:
+            logo = (
+                f'<img class="logo" src="{html.escape(c["img"])}" '
+                f'onerror="this.style.display=\'none\'">'
+            )
+        else:
+            logo = f'<div class="logo ph">{safe(str(c["symbol"] or "?")[:1])}</div>'
+
+        ch = c["ch"]
+        pos = (ch or 0) >= 0
+        if ch is not None:
+            fg = (ACCENT if theme == "Mint" else "#22c55e") if pos else "#ef4444"
+            bg = "rgba(52, 211, 153, 0.12)" if pos else "rgba(239, 68, 68, 0.14)"
+            chg_cell = f'<span class="chg-pill" style="color:{fg};background:{bg}">{ch:+.1f}%</span>'
+        else:
+            chg_cell = "-"
+
+        spark = sparkline_svg(c.get("spark") or [], pos)
+        rank = safe(c.get("rank") or "-")
+        coin_url = (
+            f"https://www.coingecko.com/en/coins/{html.escape(c['id'])}"
+            if c.get("id")
+            else "https://www.coingecko.com"
+        )
+        link_open = f'<a class="mkt-link" href="{coin_url}" target="_blank">'
+        link_close = "</a>"
+        rows_html.append(
+            f"<tr>"
+            f"<td>{link_open}{rank}{link_close}</td>"
+            f"<td>{link_open}<div class='mkt-coin'>{logo}<div><b>{safe(c['name'])}</b><span class='sym'>{safe(c['symbol'])}</span></div></div>{link_close}</td>"
+            f"<td class='num'>{link_open}<b>&#36;{fmt_price(c['price'])}</b>{link_close}</td>"
+            f"<td class='num'>{link_open}{chg_cell}{link_close}</td>"
+            f"<td class='num hide-sm'>{link_open}{fmt_compact(c['vol'])}{link_close}</td>"
+            f"<td class='num'>{link_open}{fmt_compact(c['mcap'])}{link_close}</td>"
+            f"<td class='num hide-sm'>{link_open}{spark}{link_close}</td>"
+            f"</tr>"
+        )
+
+    table_html = (
+        f'<div class="mkt-wrap"><table class="mkt-table">'
+        f"<thead><tr>"
+        f"<th>#</th>"
+        f"<th>{L['coin']}</th>"
+        f"<th class='num'>{L['price']}</th>"
+        f"<th class='num'>{L['chg24']}</th>"
+        f"<th class='num hide-sm'>{L['vol']}</th>"
+        f"<th class='num'>{L['mcap']}</th>"
+        f"<th class='num hide-sm'>{L['last7']}</th>"
+        f"</tr></thead>"
+        f"<tbody>{''.join(rows_html)}</tbody>"
+        f"</table></div>"
+    )
+    st.markdown(table_html, unsafe_allow_html=True)
+
+
+def show(rows, order=0):
+    if not rows:
+        st.caption(L["none"])
+        return
+    keys = {1: "vol", 2: "liq", 3: "ch", 4: "born"}
+    if order in keys:
+        k = keys[order]
+        empty = "" if k == "born" else float("-inf")
+        rows = sorted(
+            rows,
+            key=lambda r: r[k] if r[k] is not None else empty,
+            reverse=True,
+        )
+    st.markdown('<div class="grid">' + "".join(card(r) for r in rows) + "</div>", unsafe_allow_html=True)
+
+
+def fetch_token_best_pool(mint):
+    rows, _ = get_pools(f"networks/solana/tokens/{mint}/pools")
+    mine = [r for r in rows if r["token"] == mint]
+    if mine:
+        return max(mine, key=lambda r: r["liq"])
+    return rows[0] if rows else None
+
+
+def fetch_tokens_parallel(mints):
+    unique_mints = list(dict.fromkeys(m for m in mints if m))
+    if not unique_mints:
+        return []
+    found_map = {}
+    with ThreadPoolExecutor(max_workers=min(4, len(unique_mints))) as ex:
+        futs = {ex.submit(fetch_token_best_pool, m): m for m in unique_mints}
+        for fut in as_completed(futs):
+            m = futs[fut]
+            try:
+                row = fut.result()
+                if row:
+                    found_map[m] = row
+            except Exception:
+                continue
+    return [found_map[m] for m in unique_mints if m in found_map]
+
+
+def answer(guess_up, name, ch):
+    ss = st.session_state
+    ok = (ch > 0) == guess_up
+    ss["rounds"] += 1
+    ss["score"] += int(ok)
+    ss["last"] = (ok, name, ch)
+    ss["idx"] += 1
+
+
+trending, t1 = [], time.time()
+new, t2 = [], time.time()
+pool_errs = []
+with ThreadPoolExecutor(max_workers=2) as ex:
+    futs = {
+        ex.submit(get_pools, "networks/solana/trending_pools"): "trending",
+        ex.submit(get_pools, "networks/solana/new_pools"): "new",
+    }
+    for fut in as_completed(futs):
+        kind = futs[fut]
+        try:
+            rows, ts = fut.result()
+            if kind == "trending":
+                trending, t1 = rows, ts
+            else:
+                new, t2 = rows, ts
+        except Exception as exc:
+            pool_errs.append(api_err_msg(exc))
+
+if not trending and not new and pool_errs:
+    st.error(pool_errs[0])
+    st.stop()
+elif pool_errs:
+    st.caption(pool_errs[0])
+
+
+def not_junk(r):
+    return r["liq"] >= 5000 and r["vol"] >= 1000
+
+
+tab1, tab4, tab2, tab3 = st.tabs([L["digest"], L["watchlist"], L["game"], L["about"]])
+
+with tab1:
+    q = st.text_input(
+        L["search"],
+        placeholder=L["search"],
+        label_visibility="collapsed",
+    ).strip()
+    when = datetime.fromtimestamp(min(t1, t2), ZoneInfo(zones[zone]))
+    st.caption(L["updated"].format(t=f"{when:%H:%M} {zone}"))
+
+    if q:
+        st.subheader(L["results"])
+        try:
+            found, _ = get_pools("search/pools", q)
+            best = {}
+            for r in sorted(found, key=lambda r: r["liq"], reverse=True):
+                if not hide or not_junk(r):
+                    best.setdefault(r["token"], r)
+            show(list(best.values()), order)
+        except Exception as exc:
+            st.error(api_err_msg(exc))
+
+    tr = [r for r in trending if not hide or not_junk(r)]
+    nw = [r for r in new if not hide or not_junk(r)]
+
+    reality_check(tr)
+
+    moved = sorted([r for r in tr if r["ch"] is not None], key=lambda r: r["ch"])
+    gain = [r for r in reversed(moved) if r["ch"] > 0][:5]
+    lose = [r for r in moved if r["ch"] < 0][:5]
+    for title, rows in ((L["gainers"], gain), (L["losers"], lose)):
+        with st.expander(title):
+            for r in rows:
+                st.markdown(
+                    f"<p><b>{safe(r['name'])}</b> {r['ch']:+.1f}% ({L[assess(r)]})</p>",
+                    unsafe_allow_html=True,
+                )
+
+    top_movers = sorted(moved, key=lambda r: abs(r["ch"]), reverse=True)[:3]
+    high_risks = sum(1 for r in tr if assess(r) == "high")
+    post_lines = [L["head"]]
+    if high_risks >= 3:
+        post_lines.append(f"{high_risks} high-risk pools in trending right now")
+    for r in top_movers:
+        post_lines.append(f"{r['name']} {r['ch']:+.0f}% ({L[assess(r)]})")
+    post_lines.append("Data by CoinGecko API")
+
+    with st.expander(L["copy_x"]):
+        st.code("\n".join(post_lines), language=None)
+
+    st.subheader(L["trending"])
+    show(tr, order)
+    st.subheader(L["new"])
+    show(nw, order)
+    st.subheader("Tokenized stocks (xStocks)")
+    st.caption(L["stock_note"])
+    show(fetch_tokens_parallel(STOCKS))
+
+    st.subheader(L["top_mcap"])
+    st.caption(L["mcap_note"])
+    try:
+        mcap_coins = get_top_mcap()
+        if mcap_coins:
+            render_mcap_table(mcap_coins)
+        else:
+            st.caption(L["none"])
+    except Exception as exc:
+        st.caption(api_err_msg(exc))
+
+with tab4:
+    st.subheader(L["watchlist"])
+    ic1, ic2 = st.columns([4, 1])
+    mint_input = ic1.text_input(
+        L["wl_input"],
+        placeholder=L["wl_input"],
+        label_visibility="collapsed",
+    ).strip()
+    if ic2.button(L["wl_add"]):
+        if not mint_input or len(mint_input) < 20:
+            st.warning(L["wl_invalid"])
+        elif mint_input in st.session_state["watchlist"]:
+            st.info(L["wl_exists"])
+        else:
+            st.session_state["watchlist"].append(mint_input)
+            sync_watchlist_url(st.session_state["watchlist"])
+            st.success(L["wl_added"])
+
+    wl_mints = list(st.session_state["watchlist"])
+    if not wl_mints:
+        st.caption(L["wl_empty"])
+    else:
+        st.caption(L["wl_share"])
+        st.code("?wl=" + ",".join(wl_mints), language=None)
+        show(fetch_tokens_parallel(wl_mints))
+        st.markdown("---")
+        for m in wl_mints:
+            rc1, rc2 = st.columns([5, 1])
+            rc1.code(m)
+            if rc2.button(L["wl_remove"], key=f"rm_{m}"):
+                st.session_state["watchlist"].remove(m)
+                sync_watchlist_url(st.session_state["watchlist"])
+                st.rerun()
+
+with tab2:
+    ss = st.session_state
+    ss.setdefault("score", 0)
+    ss.setdefault("rounds", 0)
+    ss.setdefault("last", None)
+    pool = [r for r in trending + new if r["ch"] and not_junk(r)]
+    ss.setdefault("idx", random.randrange(len(pool)) if pool else 0)
+    st.subheader("Pump / Dump")
+    st.caption(L["help"])
+    if ss["last"]:
+        ok, name, ch = ss["last"]
+        word = "Right!" if ok else "Wrong."
+        if lang == "Hinglish":
+            word = "Sahi!" if ok else "Galat."
+        st.markdown(f"<p>{word} {safe(name)} {ch:+.1f}%</p>", unsafe_allow_html=True)
+    st.write(f"{L['score']}: {ss['score']} / {ss['rounds']}")
+    if len(pool) < 3:
+        st.info(L["none"])
+    else:
+        r = pool[ss["idx"] % len(pool)]
+        st.markdown(card(r, game=True), unsafe_allow_html=True)
+        b1, b2 = st.columns(2)
+        b1.button("Pump", on_click=answer, args=(True, r["name"], r["ch"]))
+        b2.button("Dump", on_click=answer, args=(False, r["name"], r["ch"]))
+
+with tab3:
+    st.markdown(f'<div class="box">{safe(L["info"])}</div>', unsafe_allow_html=True)
+    st.caption("CoinGecko API: trending_pools, new_pools, search/pools, token pools, pool ohlcv, coins/markets")
+    st.caption("Built for the Long Tail hackathon by CoinGecko API and Superteam.")
+
+st.markdown('<div class="app-footer">Solana · CoinGecko API · Community</div>', unsafe_allow_html=True)
+st.markdown(f'<div class="app-disc">{safe(L["disclaimer"])}</div>', unsafe_allow_html=True)
