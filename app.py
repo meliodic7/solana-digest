@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 import html
 import os
 import random
+import re
 import time
 from zoneinfo import ZoneInfo
 
@@ -12,6 +13,7 @@ import streamlit as st
 API = "https://pro-api.coingecko.com/api/v3/onchain"
 COINS_API = "https://pro-api.coingecko.com/api/v3"
 APP_URL = "https://solana-digest.streamlit.app"
+BASE58_RE = re.compile(r"^[1-9A-HJ-NP-Za-km-z]{32,44}$")
 
 try:
     KEY = st.secrets["COINGECKO_API_KEY"]
@@ -236,6 +238,7 @@ T = {
         "wl_full": "Watchlist limit is 20 tokens.",
         "wl_added": "Added to watchlist.", "wl_exists": "Already in watchlist.", "wl_invalid": "Enter a valid Solana address.",
         "wl_share": "Shareable watchlist URL",
+        "wl_open": "Open share link",
         "wallet_lbl": "Or load tokens from a Solana wallet address",
         "wallet_btn": "Load wallet", "wallet_none": "No priced tokens found in this wallet.",
         "results": "Search results", "search_btn": "Search", "sort": "Sort by",
@@ -252,7 +255,7 @@ T = {
         "nokey": "API key is not set.", "err": "Could not load data. Try again in a minute.",
         "rate_err": "Rate limit reached. Data will recover automatically in a moment.",
         "help": "Did this token go up or down in the last 24 hours?",
-        "right": "Right!", "wrong": "Wrong.", "score": "Score",
+        "right": "Right!", "wrong": "Wrong.", "score": "Score", "reset": "Reset",
         "info": "Danger Score (0-10) scales with pool liquidity, pool age, Vol/Liq ratio, and 24h price swing. Authority badges show whether Mint or Freeze power is ON or OFF.",
     },
     "Hinglish": {
@@ -269,6 +272,7 @@ T = {
         "wl_full": "Watchlist mein maximum 20 tokens aa sakte hain.",
         "wl_added": "Watchlist mein add ho gaya.", "wl_exists": "Ye pehle se watchlist mein hai.", "wl_invalid": "Sahi Solana address daalo.",
         "wl_share": "Shareable watchlist URL",
+        "wl_open": "Share link kholo",
         "wallet_lbl": "Ya kisi Solana wallet address ke tokens dekho",
         "wallet_btn": "Wallet load karo", "wallet_none": "Is wallet mein koi tracked token nahi mila.",
         "results": "Search results", "search_btn": "Search", "sort": "Sort karo",
@@ -285,7 +289,7 @@ T = {
         "nokey": "API key set nahi hai.", "err": "Data load nahi hua. Ek minute baad try karo.",
         "rate_err": "API limit hit hui hai. Thodi der mein data dobara aa jayega.",
         "help": "Pichhle 24 ghante mein ye token upar gaya ya neeche?",
-        "right": "Sahi!", "wrong": "Galat.", "score": "Score",
+        "right": "Sahi!", "wrong": "Galat.", "score": "Score", "reset": "Reset",
         "info": "Danger Score (0-10) liquidity, pool age, Vol/Liq ratio aur 24h move ke hisaab se badhta hai. Authority badges Mint ya Freeze ON/OFF dikhate hain.",
     },
 }
@@ -303,6 +307,10 @@ STOCKS = [
 ]
 
 
+def is_valid_sol_address(addr):
+    return bool(addr and BASE58_RE.match(addr.strip()))
+
+
 def is_authority_active(val):
     if val is None or val is False:
         return False
@@ -315,8 +323,10 @@ def is_authority_active(val):
 
 
 def sync_watchlist_url(mints):
-    if mints:
-        st.query_params["wl"] = ",".join(mints[:20])
+    val = ",".join(mints[:20])
+    if val:
+        if st.query_params.get("wl") != val:
+            st.query_params["wl"] = val
     elif "wl" in st.query_params:
         del st.query_params["wl"]
 
@@ -954,18 +964,41 @@ def fetch_wallet_mints(wallet_addr):
         info = ((((item.get("account") or {}).get("data") or {}).get("parsed") or {}).get("info")) or {}
         amt = float(((info.get("tokenAmount") or {}).get("uiAmount")) or 0)
         mint = info.get("mint") or ""
-        if amt > 0 and len(mint) >= 32:
+        if amt > 0 and is_valid_sol_address(mint):
             mints.append(mint)
     return list(dict.fromkeys(mints))[:8]
 
 
-def answer(guess_up, name, ch):
+def pick_game_row(pool, seen_pools, current_pool=None):
+    if current_pool:
+        for r in pool:
+            if r.get("pool") == current_pool:
+                return r
+    unseen = [r for r in pool if r.get("pool") not in seen_pools]
+    candidates = unseen if unseen else pool
+    return random.choice(candidates) if candidates else None
+
+
+def answer(guess_up, name, ch, pool_addr):
     ss = st.session_state
     ok = (ch > 0) == guess_up
     ss["rounds"] += 1
     ss["score"] += int(ok)
     ss["last"] = (ok, name, ch)
-    ss["idx"] += 1
+    seen = list(ss.get("game_seen") or [])
+    if pool_addr and pool_addr not in seen:
+        seen.append(pool_addr)
+    ss["game_seen"] = seen[-15:]
+    ss["game_current_pool"] = None
+
+
+def reset_game():
+    ss = st.session_state
+    ss["score"] = 0
+    ss["rounds"] = 0
+    ss["last"] = None
+    ss["game_seen"] = []
+    ss["game_current_pool"] = None
 
 
 trending, new = [], []
@@ -1080,7 +1113,10 @@ with tab1:
     show(nw, order)
     st.subheader("Tokenized stocks (xStocks)")
     st.caption(L["stock_note"])
-    show(fetch_tokens_parallel(STOCKS))
+    try:
+        show(fetch_tokens_parallel(STOCKS))
+    except Exception:
+        st.caption(L["err"])
 
     st.subheader(L["top_mcap"])
     st.caption(L["mcap_note"])
@@ -1102,7 +1138,7 @@ with tab4:
         label_visibility="collapsed",
     ).strip()
     if ic2.button(L["wl_add"]):
-        if not mint_input or len(mint_input) < 20:
+        if not is_valid_sol_address(mint_input):
             st.warning(L["wl_invalid"])
         elif mint_input in st.session_state["watchlist"]:
             st.info(L["wl_exists"])
@@ -1121,7 +1157,7 @@ with tab4:
         label_visibility="collapsed",
     ).strip()
     if wc2.button(L["wallet_btn"]):
-        if len(wallet_input) < 32:
+        if not is_valid_sol_address(wallet_input):
             st.warning(L["wl_invalid"])
         else:
             try:
@@ -1144,8 +1180,10 @@ with tab4:
         st.session_state.pop("_wl_cache_rows", None)
         st.caption(L["wl_empty"])
     else:
+        share_url = build_share_url(wl_mints)
         st.caption(L["wl_share"])
-        st.code(build_share_url(wl_mints), language=None)
+        st.code(share_url, language=None)
+        st.link_button(L["wl_open"], share_url)
 
         cache_key = ",".join(wl_mints)
         if st.session_state.get("_wl_cache_key") != cache_key:
@@ -1177,27 +1215,33 @@ with tab2:
     ss.setdefault("score", 0)
     ss.setdefault("rounds", 0)
     ss.setdefault("last", None)
+    ss.setdefault("game_seen", [])
+    ss.setdefault("game_current_pool", None)
     pool = [r for r in trending + new if r["ch"] and not_junk(r)]
-    if "idx" not in ss and pool:
-        ss["idx"] = random.randrange(len(pool))
-    ss.setdefault("idx", 0)
+
     st.subheader("Pump / Dump")
     st.caption(L["help"])
+    sc_col, rst_col = st.columns([4, 1])
+    sc_col.write(f"{L['score']}: {ss['score']} / {ss['rounds']}")
+    rst_col.button(L["reset"], key="game_reset_btn", on_click=reset_game)
+
     if ss["last"]:
         ok, name, ch = ss["last"]
         word = "Right!" if ok else "Wrong."
         if lang == "Hinglish":
             word = "Sahi!" if ok else "Galat."
         st.markdown(f"<p>{word} {display_name(name)} {ch:+.1f}%</p>", unsafe_allow_html=True)
-    st.write(f"{L['score']}: {ss['score']} / {ss['rounds']}")
+
     if len(pool) < 3:
         st.info(L["none"])
     else:
-        r = pool[ss["idx"] % len(pool)]
-        st.markdown(card(r, game=True), unsafe_allow_html=True)
-        b1, b2 = st.columns(2)
-        b1.button("Pump", on_click=answer, args=(True, r["name"], r["ch"]))
-        b2.button("Dump", on_click=answer, args=(False, r["name"], r["ch"]))
+        chosen = pick_game_row(pool, ss.get("game_seen") or [], ss.get("game_current_pool"))
+        if chosen:
+            ss["game_current_pool"] = chosen.get("pool")
+            st.markdown(card(chosen, game=True), unsafe_allow_html=True)
+            b1, b2 = st.columns(2)
+            b1.button("Pump", on_click=answer, args=(True, chosen["name"], chosen["ch"], chosen.get("pool")))
+            b2.button("Dump", on_click=answer, args=(False, chosen["name"], chosen["ch"], chosen.get("pool")))
 
 with tab3:
     st.markdown(f'<div class="box">{safe(L["info"])}</div>', unsafe_allow_html=True)
