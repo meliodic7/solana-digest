@@ -56,6 +56,7 @@ HOVER_BG = "rgba(24, 24, 27, 0.03)" if is_soft else "rgba(255, 255, 255, 0.02)"
 st.markdown(f"""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+:root {{ --primary-color: {ACCENT}; }}
 .stApp {{ background: {BG}; font-family: 'Inter', sans-serif; }}
 [data-testid="stHeader"] {{ background: transparent; pointer-events: none; }}
 [data-testid="stToolbar"] {{ display: none; }}
@@ -182,27 +183,42 @@ st.markdown(f"""
 .stApp [data-testid="stPopover"] > div > button [data-testid="stIconMaterial"],
 .stApp [data-testid="stPopover"] > div > button svg {{ display: none !important; }}
 [data-testid="stPopoverBody"] {{
-    background: {BG} !important;
+    background: {CARD} !important;
     border: 1px solid {LINE} !important;
     border-radius: 10px !important;
-    min-width: 185px !important;
-    max-width: 230px !important;
-    padding: 8px 10px !important;
+    min-width: 175px !important;
+    max-width: 220px !important;
+    padding: 6px 8px !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
 }}
-[data-testid="stPopoverBody"] p, [data-testid="stPopoverBody"] label {{ color: {FG} !important; font-size: 11px !important; }}
-[data-testid="stPopoverBody"] [data-testid="stRadio"] > div {{ background: {BG} !important; padding: 2px 6px !important; gap: 6px !important; }}
+[data-testid="stPopoverBody"] [data-testid="stVerticalBlock"] {{ gap: 4px !important; }}
+[data-testid="stPopoverBody"] p, [data-testid="stPopoverBody"] label {{ color: {FG} !important; font-size: 10.5px !important; }}
+[data-testid="stPopoverBody"] [data-testid="stRadio"] > div {{ background: {BG} !important; border-radius: 7px !important; padding: 2px 5px !important; gap: 5px !important; }}
 [data-testid="stPopoverBody"] [data-testid="stRadio"] input[type="radio"]:checked + div,
-[data-testid="stPopoverBody"] [data-testid="stRadio"] div[aria-checked="true"] > div:first-child {{
+[data-testid="stPopoverBody"] [data-testid="stRadio"] div[aria-checked="true"] > div:first-child,
+[data-testid="stPopoverBody"] [data-testid="stRadio"] [aria-checked="true"] {{
     background-color: {ACCENT} !important;
     border-color: {ACCENT} !important;
 }}
 [data-testid="stPopoverBody"] [data-testid="stCheckbox"] input[type="checkbox"]:checked + div,
-[data-testid="stPopoverBody"] [data-testid="stCheckbox"] div[aria-checked="true"] > div:first-child {{
+[data-testid="stPopoverBody"] [data-testid="stCheckbox"] div[aria-checked="true"] > div:first-child,
+[data-testid="stPopoverBody"] [data-testid="stCheckbox"] [aria-checked="true"] {{
     background-color: {ACCENT} !important;
     border-color: {ACCENT} !important;
 }}
-[data-testid="stPopoverBody"] .stButton > button {{ min-height: 28px !important; height: 28px !important; padding: 0 10px !important; }}
-[data-testid="stPopoverBody"] .stButton > button p {{ font-size: 11px !important; }}
+[data-testid="stPopoverBody"] div[data-baseweb="select"] > div {{
+    min-height: 30px !important;
+    height: 30px !important;
+    border-radius: 7px !important;
+    font-size: 11px !important;
+}}
+[data-testid="stPopoverBody"] .stButton > button {{
+    min-height: 26px !important;
+    height: 26px !important;
+    padding: 0 9px !important;
+    border-radius: 7px !important;
+}}
+[data-testid="stPopoverBody"] .stButton > button p {{ font-size: 10.5px !important; color: {BTN_FG} !important; }}
 .stApp pre, .stApp pre code {{ background: {CODE_BG} !important; color: {FG} !important; }}
 .stApp pre code span {{ color: {FG} !important; }}
 .stApp [data-testid="stExpander"] details, .stApp [data-testid="stExpander"] summary {{ background: {CARD} !important; border-color: {LINE}; border-radius: 12px; }}
@@ -969,26 +985,31 @@ def fetch_wallet_mints(wallet_addr):
     return list(dict.fromkeys(mints))[:8]
 
 
-def pick_game_row(pool, seen_pools, current_pool=None):
+def pick_game_row(pool, seen_tokens, current_pool=None):
     if current_pool:
         for r in pool:
             if r.get("pool") == current_pool:
                 return r
-    unseen = [r for r in pool if r.get("pool") not in seen_pools]
-    candidates = unseen if unseen else pool
-    return random.choice(candidates) if candidates else None
+    seen_set = set(seen_tokens or [])
+    unseen = [r for r in pool if r.get("token") and r.get("token") not in seen_set]
+    if not unseen:
+        st.session_state["game_seen"] = []
+        unseen = pool
+    return random.choice(unseen) if unseen else None
 
 
-def answer(guess_up, name, ch, pool_addr):
+def answer(guess_up, name, ch, pool_addr, token_mint):
     ss = st.session_state
     ok = (ch > 0) == guess_up
     ss["rounds"] += 1
     ss["score"] += int(ok)
     ss["last"] = (ok, name, ch)
     seen = list(ss.get("game_seen") or [])
-    if pool_addr and pool_addr not in seen:
+    if token_mint and token_mint not in seen:
+        seen.append(token_mint)
+    elif pool_addr and pool_addr not in seen:
         seen.append(pool_addr)
-    ss["game_seen"] = seen[-15:]
+    ss["game_seen"] = seen
     ss["game_current_pool"] = None
 
 
@@ -1240,8 +1261,16 @@ with tab2:
             ss["game_current_pool"] = chosen.get("pool")
             st.markdown(card(chosen, game=True), unsafe_allow_html=True)
             b1, b2 = st.columns(2)
-            b1.button("Pump", on_click=answer, args=(True, chosen["name"], chosen["ch"], chosen.get("pool")))
-            b2.button("Dump", on_click=answer, args=(False, chosen["name"], chosen["ch"], chosen.get("pool")))
+            b1.button(
+                "Pump",
+                on_click=answer,
+                args=(True, chosen["name"], chosen["ch"], chosen.get("pool"), chosen.get("token")),
+            )
+            b2.button(
+                "Dump",
+                on_click=answer,
+                args=(False, chosen["name"], chosen["ch"], chosen.get("pool"), chosen.get("token")),
+            )
 
 with tab3:
     st.markdown(f'<div class="box">{safe(L["info"])}</div>', unsafe_allow_html=True)
