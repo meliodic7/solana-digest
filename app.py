@@ -266,7 +266,7 @@ T = {
         "low": "Low risk", "medium": "Medium risk", "high": "High risk",
         "hide": "Hide junk tokens", "search": "Search any Solana token, then click Search",
         "refresh": "Refresh", "refreshed": "Cache refreshed.",
-        "updated": "Updated {t}. Cache TTL: 10 min.",
+        "updated": "Updated {t}. Cache TTL: 5 min.",
         "none": "No token found.", "head": "Solana daily market pulse:",
         "disclaimer": "Just for market info. Risk tags and danger scores are basic checks, not financial advice.",
         "nokey": "API key is not set.", "err": "Could not load data. Try again in a minute.",
@@ -300,7 +300,7 @@ T = {
         "low": "Kam risk", "medium": "Medium risk", "high": "Zyada risk",
         "hide": "Kachra tokens chhupao", "search": "Koi bhi Solana token likho, phir Search dabao",
         "refresh": "Refresh", "refreshed": "Cache refresh ho gaya.",
-        "updated": "{t} pe update hua. Cache TTL: 10 min.",
+        "updated": "{t} pe update hua. Cache TTL: 5 min.",
         "none": "Koi token nahi mila.", "head": "Solana aaj ka market pulse:",
         "disclaimer": "Sirf market info ke liye. Risk tags aur danger scores basic checks hain, financial advice nahi.",
         "nokey": "API key set nahi hai.", "err": "Data load nahi hua. Ek minute baad try karo.",
@@ -450,7 +450,7 @@ def api_err_msg(exc):
     return L["err"]
 
 
-@st.cache_data(ttl=600)
+@st.cache_data(ttl=300)
 def get_pools(path, query=None):
     params = {"include": "base_token"}
     if query:
@@ -519,7 +519,7 @@ def enrich_selected_tokens(rows, limit=3):
     return out
 
 
-@st.cache_data(ttl=600)
+@st.cache_data(ttl=300)
 def get_top_mcap():
     data = api_get_json(
         f"{COINS_API}/coins/markets",
@@ -687,16 +687,24 @@ def reality_check(rows, metrics):
     falls.sort(key=lambda f: f[0])
     bad = sum(1 for d, _ in falls if d <= -50)
 
-    title_lbl = "Reality check" if en else "Asli haal"
+    title_lbl = "Quick market check" if en else "Asli haal"
     parts = []
     if falls:
         parts.append(
-            f"{bad} of {len(falls)} sampled pools are 50%+ below 3-day high"
+            f"{bad} of {len(falls)} checked tokens are down 50%+ from 3-day high"
             if en
-            else f"{len(falls)} sampled pools mein se {bad} 3-day high se 50%+ neeche"
+            else f"{len(falls)} mein se {bad} tokens 3 din ke high se 50%+ neeche"
         )
-    parts.append(f"{len(metrics['high_risk'])}/{metrics['total']} high-danger")
-    parts.append(f"{len(metrics['thin'])}/{metrics['total']} thin (>10x Vol/Liq)")
+    parts.append(
+        f"{len(metrics['high_risk'])} of {metrics['total']} look risky"
+        if en
+        else f"{metrics['total']} mein se {len(metrics['high_risk'])} risky"
+    )
+    parts.append(
+        f"{len(metrics['thin'])} of {metrics['total']} have low liquidity vs volume"
+        if en
+        else f"{metrics['total']} mein se {len(metrics['thin'])} mein liquidity kam, volume tez"
+    )
 
     head = " · ".join(parts)
 
@@ -710,7 +718,12 @@ def reality_check(rows, metrics):
 
     traps = metrics["traps"]
     if traps:
-        with st.expander(f"{L['hot_risk']} ({len(traps)})"):
+        trap_title = (
+            f"Risky + heavy volume tokens ({len(traps)})"
+            if en
+            else f"Zyada risk + tez volume waale tokens ({len(traps)})"
+        )
+        with st.expander(trap_title):
             for r in traps[:6]:
                 d_sc = danger_score(r)
                 ratio = vol_liq_ratio(r)
@@ -720,14 +733,15 @@ def reality_check(rows, metrics):
                 )
 
     if falls:
-        with st.expander("See sharpest 3-day pullbacks" if en else "3 din mein sabse zyada gire pools"):
+        drop_title = "Biggest 3-day drops" if en else "3 din mein sabse badi girawat"
+        with st.expander(drop_title):
             for d, name in falls[:5]:
                 st.markdown(f"<p><b>{html.escape(name)}</b> {d:.0f}%</p>", unsafe_allow_html=True)
 
     st.caption(
-        "Counts match the digest list below; 3-day pullback samples up to 4 pools with 72h candles."
+        "Simple snapshot from current Solana pools; always double-check before trading."
         if en
-        else "Counts neeche waali digest list se match karte hain; 3-day pullback 72h data waale 4 pools check karta hai."
+        else "Current Solana pools ka aasaan summary; trade se pehle khud zaroor check karein."
     )
 
 
