@@ -87,6 +87,7 @@ st.markdown(f"""
 .risk-row {{ display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }}
 .risk-txt {{ font-size: 11px; font-weight: 600; }}
 .danger-pill {{ font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 5px; background: {BTN_BG}; border: 1px solid {LINE}; }}
+.sig-pill {{ font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 6px; border: 1px solid {LINE}; display: inline-block; margin-bottom: 6px; }}
 .auth-row {{ display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 4px; }}
 .auth-tag {{ font-size: 10px; font-weight: 500; padding: 2px 6px; border-radius: 5px; border: 1px solid {LINE}; background: {BTN_BG}; }}
 .price-row {{ display: flex; justify-content: space-between; align-items: baseline; margin: 4px 0 6px; }}
@@ -260,7 +261,7 @@ T = {
         "results": "Search results", "search_btn": "Search", "sort": "Sort by",
         "sorts": ["Default", "Volume", "Liquidity", "24h change", "Newest", "Danger score"],
         "price": "Price", "chg24": "24h", "liq": "Liquidity", "vol": "Volume 24h",
-        "ratio": "Vol/Liq 24h",
+        "ratio": "Vol/Liq 24h", "signal": "Signal",
         "age": "Pool age", "ca": "Contract", "chart": "Chart",
         "low": "Low risk", "medium": "Medium risk", "high": "High risk",
         "hide": "Hide junk tokens", "search": "Search any Solana token, then click Search",
@@ -294,7 +295,7 @@ T = {
         "results": "Search results", "search_btn": "Search", "sort": "Sort karo",
         "sorts": ["Default", "Volume", "Liquidity", "24h change", "Sabse naye", "Danger score"],
         "price": "Price", "chg24": "24h", "liq": "Liquidity", "vol": "Volume 24h",
-        "ratio": "Vol/Liq 24h",
+        "ratio": "Vol/Liq 24h", "signal": "Signal",
         "age": "Pool age", "ca": "Contract", "chart": "Chart",
         "low": "Kam risk", "medium": "Medium risk", "high": "Zyada risk",
         "hide": "Kachra tokens chhupao", "search": "Koi bhi Solana token likho, phir Search dabao",
@@ -635,6 +636,22 @@ def assess(r):
     return "low"
 
 
+def signal_label(r):
+    d = danger_score(r)
+    ch = r.get("ch") or 0.0
+    vol = r.get("vol") or 0.0
+    ratio = vol_liq_ratio(r)
+    if d >= 6:
+        return ("High Risk", NEG_CLR)
+    if ch >= 15 and vol >= 50000 and ratio >= 1.5:
+        return ("Confirmed Move", POS_CLR)
+    if vol >= 100000 and ratio >= 3.0 and abs(ch) < 15:
+        return ("Early Buzz", ACCENT)
+    if abs(ch) >= 12 or vol >= 50000:
+        return ("Volume Spike", MED_CLR)
+    return ("Quiet", MUTED)
+
+
 def digest_metrics(rows):
     high_risk = [r for r in rows if assess(r) == "high"]
     thin = [r for r in rows if vol_liq_ratio(r) > 10]
@@ -788,12 +805,14 @@ def card(r, game=False):
     if not game:
         lv = assess(r)
         d_sc = danger_score(r)
+        sig_txt, sig_clr = signal_label(r)
         risk_color = {"low": POS_CLR, "medium": MED_CLR, "high": NEG_CLR}[lv]
         out += (
             f'<div class="risk-row">'
             f'<span class="risk-txt" style="color:{risk_color}">{L[lv]}</span>'
             f'<span class="danger-pill" style="color:{risk_color}">Danger {d_sc}/10</span>'
             f'</div>'
+            f'<span class="sig-pill" style="color:{sig_clr}">{L["signal"]}: {html.escape(sig_txt)}</span>'
         )
 
     ch = r["ch"]
@@ -1114,8 +1133,9 @@ with tab1:
     for r in top_movers:
         ratio = vol_liq_ratio(r)
         nm_txt = str(r["name"] or "").strip() or "?"
+        sig_txt, _ = signal_label(r)
         t2_lines.append(
-            f"- {nm_txt}: {r['ch']:+.1f}% | Danger {danger_score(r)}/10 | Vol/Liq {ratio:.1f}x"
+            f"- {nm_txt}: {r['ch']:+.1f}% | {sig_txt} | Danger {danger_score(r)}/10 | Vol/Liq {ratio:.1f}x"
         )
     t3_lines = ["3/3 Market risk note:"]
     if riskiest:
