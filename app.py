@@ -1,4 +1,4 @@
-from concurrent.futures import ThreadPoolExecutor, as_completed
+ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 import html
 import os
@@ -20,24 +20,32 @@ except Exception:
 st.set_page_config(page_title="Solana Daily Digest", layout="wide")
 
 st.session_state.setdefault("lang", "English")
-st.session_state.setdefault("theme", "Mint")
+st.session_state.setdefault("theme", "Dark")
 
 lang = st.session_state["lang"]
 theme = st.session_state["theme"]
 
 
 def toggle_theme():
-    st.session_state["theme"] = "Black" if st.session_state["theme"] == "Mint" else "Mint"
+    st.session_state["theme"] = "Light" if st.session_state["theme"] == "Dark" else "Dark"
 
 
-BG = "#08090a" if theme == "Mint" else "#050506"
-FG = "#f3f4f6"
-CARD = "#111316"
-LINE = "#22252a"
-MUTED = "#7c828a"
-ACCENT = "#34d399" if theme == "Mint" else "#f3f4f6"
-BTN_BG = "#14171b"
-BTN_FG = "#f3f4f6"
+is_light = theme == "Light"
+
+BG = "#ffffff" if is_light else "#08090a"
+FG = "#0f172a" if is_light else "#f3f4f6"
+CARD = "#f8fafc" if is_light else "#111316"
+LINE = "#e2e8f0" if is_light else "#22252a"
+MUTED = "#64748b" if is_light else "#7c828a"
+ACCENT = "#2563eb" if is_light else "#34d399"
+BTN_BG = "#f1f5f9" if is_light else "#14171b"
+BTN_FG = "#0f172a" if is_light else "#f3f4f6"
+POS_CLR = "#16a34a" if is_light else "#34d399"
+NEG_CLR = "#dc2626" if is_light else "#ef4444"
+MED_CLR = "#b45309" if is_light else "#eab308"
+POS_PILL_BG = "rgba(22, 163, 74, 0.12)" if is_light else "rgba(52, 211, 153, 0.12)"
+NEG_PILL_BG = "rgba(220, 38, 38, 0.12)" if is_light else "rgba(239, 68, 68, 0.14)"
+HOVER_BG = "rgba(15, 23, 42, 0.03)" if is_light else "rgba(255, 255, 255, 0.02)"
 
 st.markdown(f"""
 <style>
@@ -47,7 +55,7 @@ st.markdown(f"""
 [data-testid="stToolbar"] {{ display: none; }}
 .stApp, .stApp p, .stApp span, .stApp label, .stApp h1, .stApp h2, .stApp h3,
 .stApp div[data-testid="stCaptionContainer"] {{ color: {FG} !important; }}
-.eyebrow {{ font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: {MUTED}; margin: 0; line-height: 34px; white-space: nowrap; text-align: left !important; }}
+.eyebrow {{ font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: {MUTED} !important; margin: 0; line-height: 34px; white-space: nowrap; text-align: left !important; }}
 .hero {{ font-size: clamp(38px, 8vw, 68px); line-height: 1.04; font-weight: 600; letter-spacing: -0.03em; margin: 6px 0 10px; color: {FG}; }}
 .hero .accent {{ color: {ACCENT} !important; }}
 .hero-sub {{ font-size: 13.5px; color: {MUTED} !important; margin: 0 0 18px; line-height: 1.4; }}
@@ -70,28 +78,28 @@ st.markdown(f"""
 .nm {{ font-weight: 600; font-size: 13px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
 .risk-row {{ display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }}
 .risk-txt {{ font-size: 11px; font-weight: 600; }}
-.danger-pill {{ font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 5px; background: {LINE}; }}
+.danger-pill {{ font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 5px; background: {BTN_BG}; border: 1px solid {LINE}; }}
 .auth-row {{ display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 4px; }}
-.auth-tag {{ font-size: 10px; padding: 2px 6px; border-radius: 5px; border: 1px solid {LINE}; background: rgba(255,255,255,0.02); }}
+.auth-tag {{ font-size: 10px; font-weight: 500; padding: 2px 6px; border-radius: 5px; border: 1px solid {LINE}; background: {BTN_BG}; }}
 .price-row {{ display: flex; justify-content: space-between; align-items: baseline; margin: 4px 0 6px; }}
 .price-val {{ font-size: 14px; font-weight: 600; color: {FG}; }}
 .chg-val {{ font-size: 12px; font-weight: 600; }}
 .row {{ display: flex; justify-content: space-between; font-size: 12px; padding: 1px 0; line-height: 1.5; }}
-.lb {{ color: {MUTED}; font-size: 11px; }}
+.lb {{ color: {MUTED} !important; font-size: 11px; }}
 .card-foot {{ display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding-top: 6px; border-top: 1px solid {LINE}; font-size: 11px; }}
 .links-row {{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }}
 .mkt-wrap {{ background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; overflow: hidden; }}
 .mkt-table {{ width: 100%; border-collapse: collapse; font-size: 13px; }}
-.mkt-table th {{ text-align: left; font-size: 11px; font-weight: 500; color: {MUTED}; padding: 10px 12px; border-bottom: 1px solid {LINE}; }}
+.mkt-table th {{ text-align: left; font-size: 11px; font-weight: 500; color: {MUTED} !important; padding: 10px 12px; border-bottom: 1px solid {LINE}; }}
 .mkt-table th.num, .mkt-table td.num {{ text-align: right; }}
 .mkt-table td {{ padding: 0; border-bottom: 1px solid {LINE}; vertical-align: middle; }}
 .mkt-table tr:last-child td {{ border-bottom: none; }}
-.mkt-table tr:hover td {{ background: rgba(255, 255, 255, 0.02); }}
+.mkt-table tr:hover td {{ background: {HOVER_BG}; }}
 .mkt-link {{ display: block; padding: 10px 12px; color: inherit !important; text-decoration: none !important; }}
 .mkt-coin {{ display: flex; align-items: center; gap: 8px; min-width: 0; }}
-.mkt-coin .sym {{ color: {MUTED}; font-size: 11px; margin-left: 4px; }}
+.mkt-coin .sym {{ color: {MUTED} !important; font-size: 11px; margin-left: 4px; }}
 .chg-pill {{ display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; }}
-.stApp code {{ background: {LINE}; color: {FG}; font-size: 11px; word-break: break-all; user-select: all; }}
+.stApp code {{ background: {BTN_BG}; color: {FG}; border: 1px solid {LINE}; font-size: 11px; word-break: break-all; user-select: all; }}
 .stApp a.chart {{ font-size: 11px; color: {ACCENT} !important; text-decoration: none; font-weight: 500; }}
 .stApp a.chart:hover {{ text-decoration: underline; }}
 .stApp a.ext-link {{ font-size: 11px; color: {MUTED} !important; text-decoration: none; }}
@@ -178,13 +186,13 @@ st.markdown(f"""
 [data-testid="stPopoverBody"] [data-testid="stRadio"] > div {{ background: {BG} !important; padding: 2px 6px !important; gap: 6px !important; }}
 [data-testid="stPopoverBody"] [data-testid="stRadio"] input[type="radio"]:checked + div,
 [data-testid="stPopoverBody"] [data-testid="stRadio"] div[aria-checked="true"] > div:first-child {{
-    background-color: {FG} !important;
-    border-color: {FG} !important;
+    background-color: {ACCENT} !important;
+    border-color: {ACCENT} !important;
 }}
 [data-testid="stPopoverBody"] [data-testid="stCheckbox"] input[type="checkbox"]:checked + div,
 [data-testid="stPopoverBody"] [data-testid="stCheckbox"] div[aria-checked="true"] > div:first-child {{
-    background-color: {FG} !important;
-    border-color: {FG} !important;
+    background-color: {ACCENT} !important;
+    border-color: {ACCENT} !important;
 }}
 [data-testid="stPopoverBody"] .stButton > button {{ min-height: 28px !important; height: 28px !important; padding: 0 10px !important; }}
 [data-testid="stPopoverBody"] .stButton > button p {{ font-size: 11px !important; }}
@@ -218,7 +226,7 @@ T = {
         "mcap_note": "Click any coin to open price & trade details on CoinGecko.",
         "coin": "Coin", "mcap": "Market cap", "last7": "Last 7d",
         "watchlist": "Watchlist", "wl_input": "Paste Solana token mint address",
-        "wl_add": "Add", "wl_remove": "Remove", "wl_empty": "No tokens in watchlist yet.",
+        "wl_add": "Add", "wl_remove": "Remove", "wl_clear": "Clear all", "wl_empty": "No tokens in watchlist yet.",
         "wl_added": "Added to watchlist.", "wl_exists": "Already in watchlist.", "wl_invalid": "Enter a valid Solana address.",
         "wl_share": "Shareable watchlist URL",
         "wallet_lbl": "Or load tokens from a Solana wallet address",
@@ -249,7 +257,7 @@ T = {
         "mcap_note": "Price aur trade page dekhne ke liye kisi bhi coin par click karo.",
         "coin": "Coin", "mcap": "Market cap", "last7": "7d chart",
         "watchlist": "Watchlist", "wl_input": "Solana token ka mint address paste karo",
-        "wl_add": "Add karo", "wl_remove": "Hatao", "wl_empty": "Watchlist abhi khali hai.",
+        "wl_add": "Add karo", "wl_remove": "Hatao", "wl_clear": "Sab hatao", "wl_empty": "Watchlist abhi khali hai.",
         "wl_added": "Watchlist mein add ho gaya.", "wl_exists": "Ye pehle se watchlist mein hai.", "wl_invalid": "Sahi Solana address daalo.",
         "wl_share": "Shareable watchlist params",
         "wallet_lbl": "Ya kisi Solana wallet address ke tokens dekho",
@@ -284,6 +292,17 @@ STOCKS = [
     "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
     "XsoCS1TfEyfFhfvj8EtZ528L3CaKBDBRqRapnBbDF2W",
 ]
+
+
+def is_authority_active(val):
+    if val is None or val is False:
+        return False
+    if isinstance(val, str):
+        s = val.strip().lower()
+        return s not in ("", "none", "null", "false", "0", "revoked")
+    if isinstance(val, dict):
+        return bool(val)
+    return bool(val)
 
 
 def sync_watchlist_url(mints):
@@ -429,8 +448,8 @@ def get_token_info(mint):
     except (TypeError, ValueError):
         top10 = None
     return {
-        "mint_auth": a.get("mint_authority"),
-        "freeze_auth": a.get("freeze_authority"),
+        "mint_on": is_authority_active(a.get("mint_authority")),
+        "freeze_on": is_authority_active(a.get("freeze_authority")),
         "top10_pct": top10,
         "gt_score": a.get("gt_score"),
     }
@@ -520,33 +539,28 @@ def danger_score(r):
     hrs = age_hours(r.get("born") or "")
     info = r.get("info") or {}
 
-    # 1. Liquidity depth (0-2)
     if liq < 10000:
         pts += 2
     elif liq < 50000:
         pts += 1
 
-    # 2. Pool age (0-2)
     if hrs < 12:
         pts += 2
     elif hrs < 72:
         pts += 1
 
-    # 3. Volatility / dump swing (0-2)
     if abs(ch) > 250 or ch <= -60:
         pts += 2
     elif abs(ch) > 90 or ch <= -35:
         pts += 1
 
-    # 4. Thin pool / wash-trade ratio (0-2)
     ratio = (vol / liq) if liq > 0 else 0
     if ratio > 20:
         pts += 2
     elif ratio > 8:
         pts += 1
 
-    # 5. On-chain authority & top-10 concentration (0-2)
-    if info.get("mint_auth") or info.get("freeze_auth"):
+    if info.get("mint_on") or info.get("freeze_on"):
         pts += 1
     top10 = info.get("top10_pct")
     if top10 is not None and top10 >= 50:
@@ -695,7 +709,7 @@ def sparkline_svg(vals, positive):
         x = (i / (len(vals) - 1)) * w
         y = h - 2 - ((v - lo) / span) * (h - 4)
         pts.append(f"{x:.1f},{y:.1f}")
-    stroke = (ACCENT if theme == "Mint" else "#22c55e") if positive else "#ef4444"
+    stroke = POS_CLR if positive else NEG_CLR
     return (
         f'<svg width="{w}" height="{h}" viewBox="0 0 {w} {h}" fill="none">'
         f'<polyline points="{" ".join(pts)}" stroke="{stroke}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'
@@ -721,7 +735,7 @@ def card(r, game=False):
     if not game:
         lv = assess(r)
         d_sc = danger_score(r)
-        risk_color = {"low": ACCENT if theme == "Mint" else "#22c55e", "medium": "#eab308", "high": "#ef4444"}[lv]
+        risk_color = {"low": POS_CLR, "medium": MED_CLR, "high": NEG_CLR}[lv]
         out += (
             f'<div class="risk-row">'
             f'<span class="risk-txt" style="color:{risk_color}">{L[lv]}</span>'
@@ -733,7 +747,7 @@ def card(r, game=False):
     if game or ch is None:
         out += line(L["price"], "&#36;" + fmt_price(r["price"]))
     else:
-        chg_color = ACCENT if (ch >= 0 and theme == "Mint") else ("#22c55e" if ch >= 0 else "#ef4444")
+        chg_color = POS_CLR if ch >= 0 else NEG_CLR
         out += (
             f'<div class="price-row">'
             f'<span class="price-val">&#36;{fmt_price(r["price"])}</span>'
@@ -747,24 +761,24 @@ def card(r, game=False):
     if not game:
         ratio = (r["vol"] / r["liq"]) if r["liq"] > 0 else 0
         ratio_lbl = f"{ratio:.1f}x" + (" · Thin" if ratio > 10 else "")
-        ratio_clr = "#eab308" if ratio > 10 else None
+        ratio_clr = MED_CLR if ratio > 10 else None
         out += line(L["ratio"], ratio_lbl, ratio_clr)
 
         info = r.get("info") or {}
         top10 = info.get("top10_pct")
         if top10 is not None:
-            h_clr = "#ef4444" if top10 >= 50 else None
+            h_clr = NEG_CLR if top10 >= 50 else None
             out += line(L["top10h"], f"{top10:.1f}%", h_clr)
 
         out += line(L["age"], age(r["born"]))
 
         if info:
-            m_ok = not info.get("mint_auth")
-            f_ok = not info.get("freeze_auth")
-            m_clr = (ACCENT if theme == "Mint" else "#22c55e") if m_ok else "#ef4444"
-            f_clr = (ACCENT if theme == "Mint" else "#22c55e") if f_ok else "#ef4444"
-            m_txt = "Mint OK" if m_ok else "Mint Active"
-            f_txt = "Freeze OK" if f_ok else "Freeze Active"
+            m_on = bool(info.get("mint_on"))
+            f_on = bool(info.get("freeze_on"))
+            m_clr = NEG_CLR if m_on else POS_CLR
+            f_clr = NEG_CLR if f_on else POS_CLR
+            m_txt = "Mint ON" if m_on else "Mint OFF"
+            f_txt = "Freeze ON" if f_on else "Freeze OFF"
             out += (
                 f'<div class="auth-row">'
                 f'<span class="auth-tag" style="color:{m_clr}">{m_txt}</span>'
@@ -803,8 +817,8 @@ def render_mcap_table(coins):
         ch = c["ch"]
         pos = (ch or 0) >= 0
         if ch is not None:
-            fg = (ACCENT if theme == "Mint" else "#22c55e") if pos else "#ef4444"
-            bg = "rgba(52, 211, 153, 0.12)" if pos else "rgba(239, 68, 68, 0.14)"
+            fg = POS_CLR if pos else NEG_CLR
+            bg = POS_PILL_BG if pos else NEG_PILL_BG
             chg_cell = f'<span class="chg-pill" style="color:{fg};background:{bg}">{ch:+.1f}%</span>'
         else:
             chg_cell = "-"
@@ -1022,7 +1036,11 @@ with tab1:
     t3_lines = ["3/3 On-chain risk check:"]
     if riskiest:
         info = riskiest.get("info") or {}
-        auth_note = "Mint/Freeze active" if (info.get("mint_auth") or info.get("freeze_auth")) else "Mint & Freeze renounced"
+        auth_note = (
+            "Mint/Freeze ON"
+            if (info.get("mint_on") or info.get("freeze_on"))
+            else "Mint & Freeze OFF"
+        )
         t3_lines.append(
             f"Highest danger score right now: {riskiest['name']} ({danger_score(riskiest)}/10, {auth_note})."
         )
@@ -1066,6 +1084,7 @@ with tab4:
             st.info(L["wl_exists"])
         else:
             st.session_state["watchlist"].append(mint_input)
+            st.session_state.pop("_wl_cache_key", None)
             sync_watchlist_url(st.session_state["watchlist"])
             st.success(L["wl_added"])
 
@@ -1087,6 +1106,7 @@ with tab4:
                     for wm in w_mints:
                         if wm not in st.session_state["watchlist"] and len(st.session_state["watchlist"]) < 20:
                             st.session_state["watchlist"].append(wm)
+                    st.session_state.pop("_wl_cache_key", None)
                     sync_watchlist_url(st.session_state["watchlist"])
                     st.rerun()
             except Exception:
@@ -1094,17 +1114,35 @@ with tab4:
 
     wl_mints = list(st.session_state["watchlist"])
     if not wl_mints:
+        st.session_state.pop("_wl_cache_key", None)
+        st.session_state.pop("_wl_cache_rows", None)
         st.caption(L["wl_empty"])
     else:
         st.caption(L["wl_share"])
         st.code("?wl=" + ",".join(wl_mints), language=None)
-        show(fetch_tokens_parallel(wl_mints))
+
+        cache_key = ",".join(wl_mints)
+        if st.session_state.get("_wl_cache_key") != cache_key:
+            st.session_state["_wl_cache_key"] = cache_key
+            st.session_state["_wl_cache_rows"] = fetch_tokens_parallel(wl_mints)
+
+        show(st.session_state.get("_wl_cache_rows") or [], order)
         st.markdown("---")
-        for m in wl_mints:
+
+        if st.button(L["wl_clear"], key="wl_clear_all"):
+            st.session_state["watchlist"] = []
+            st.session_state.pop("_wl_cache_key", None)
+            st.session_state.pop("_wl_cache_rows", None)
+            sync_watchlist_url([])
+            st.rerun()
+
+        for idx_m, m in enumerate(wl_mints):
             rc1, rc2 = st.columns([5, 1])
             rc1.code(m)
-            if rc2.button(L["wl_remove"], key=f"rm_{m}"):
-                st.session_state["watchlist"].remove(m)
+            if rc2.button(L["wl_remove"], key=f"rm_{idx_m}_{m[:8]}"):
+                st.session_state["watchlist"] = [x for x in st.session_state["watchlist"] if x != m]
+                st.session_state.pop("_wl_cache_key", None)
+                st.session_state.pop("_wl_cache_rows", None)
                 sync_watchlist_url(st.session_state["watchlist"])
                 st.rerun()
 
