@@ -11,6 +11,7 @@ import streamlit as st
 
 API = "https://pro-api.coingecko.com/api/v3/onchain"
 COINS_API = "https://pro-api.coingecko.com/api/v3"
+APP_URL = "https://solana-digest.streamlit.app"
 
 try:
     KEY = st.secrets["COINGECKO_API_KEY"]
@@ -227,22 +228,23 @@ T = {
         "gainers": "Top gainers", "losers": "Top losers", "hot_risk": "High-risk + high-volume traps (Danger >= 6, Vol >= $100k, >10x)",
         "copy_x": "Copy X thread", "trending": "Trending tokens", "new": "New tokens",
         "new_note": "New tokens carry high risk and can drop fast. Always do your own checks before trading.",
-        "top_mcap": "Top 10 by market cap",
+        "top_mcap": "Top 10 Solana ecosystem coins",
         "mcap_note": "Click any coin to open price & trade details on CoinGecko.",
         "coin": "Coin", "mcap": "Market cap", "last7": "Last 7d",
         "watchlist": "Watchlist", "wl_input": "Paste Solana token mint address",
         "wl_add": "Add", "wl_remove": "Remove", "wl_clear": "Clear all", "wl_empty": "No tokens in watchlist yet.",
+        "wl_full": "Watchlist limit is 20 tokens.",
         "wl_added": "Added to watchlist.", "wl_exists": "Already in watchlist.", "wl_invalid": "Enter a valid Solana address.",
         "wl_share": "Shareable watchlist URL",
         "wallet_lbl": "Or load tokens from a Solana wallet address",
         "wallet_btn": "Load wallet", "wallet_none": "No priced tokens found in this wallet.",
-        "results": "Search results", "sort": "Sort by",
+        "results": "Search results", "search_btn": "Search", "sort": "Sort by",
         "sorts": ["Default", "Volume", "Liquidity", "24h change", "Newest", "Danger score"],
         "price": "Price", "chg24": "24h", "liq": "Liquidity", "vol": "Volume 24h",
         "ratio": "Vol/Liq 24h",
         "age": "Pool age", "ca": "Contract", "chart": "Chart",
         "low": "Low risk", "medium": "Medium risk", "high": "High risk",
-        "hide": "Hide junk tokens", "search": "Search any Solana token, then press Enter",
+        "hide": "Hide junk tokens", "search": "Search any Solana token, then click Search",
         "refresh": "Refresh", "refreshed": "Cache refreshed.",
         "updated": "Updated {t}. Cache TTL: 5 min.",
         "none": "No token found.", "head": "Solana daily market pulse:",
@@ -259,22 +261,23 @@ T = {
         "gainers": "Sabse zyada upar", "losers": "Sabse zyada neeche", "hot_risk": "High-risk + high-volume traps (Danger >= 6, Vol >= $100k, >10x)",
         "copy_x": "X thread copy karo", "trending": "Trending tokens", "new": "Naye tokens",
         "new_note": "Naye tokens mein zyada risk hota hai aur price jaldi gir sakta hai. Trade se pehle khud check zaroor karein.",
-        "top_mcap": "Top 10 market cap coins",
+        "top_mcap": "Top 10 Solana ecosystem coins",
         "mcap_note": "Price aur trade page dekhne ke liye kisi bhi coin par click karo.",
         "coin": "Coin", "mcap": "Market cap", "last7": "7d chart",
         "watchlist": "Watchlist", "wl_input": "Solana token ka mint address paste karo",
         "wl_add": "Add karo", "wl_remove": "Hatao", "wl_clear": "Sab hatao", "wl_empty": "Watchlist abhi khali hai.",
+        "wl_full": "Watchlist mein maximum 20 tokens aa sakte hain.",
         "wl_added": "Watchlist mein add ho gaya.", "wl_exists": "Ye pehle se watchlist mein hai.", "wl_invalid": "Sahi Solana address daalo.",
-        "wl_share": "Shareable watchlist params",
+        "wl_share": "Shareable watchlist URL",
         "wallet_lbl": "Ya kisi Solana wallet address ke tokens dekho",
         "wallet_btn": "Wallet load karo", "wallet_none": "Is wallet mein koi tracked token nahi mila.",
-        "results": "Search results", "sort": "Sort karo",
+        "results": "Search results", "search_btn": "Search", "sort": "Sort karo",
         "sorts": ["Default", "Volume", "Liquidity", "24h change", "Sabse naye", "Danger score"],
         "price": "Price", "chg24": "24h", "liq": "Liquidity", "vol": "Volume 24h",
         "ratio": "Vol/Liq 24h",
         "age": "Pool age", "ca": "Contract", "chart": "Chart",
         "low": "Kam risk", "medium": "Medium risk", "high": "Zyada risk",
-        "hide": "Kachra tokens chhupao", "search": "Koi bhi Solana token likho, phir Enter",
+        "hide": "Kachra tokens chhupao", "search": "Koi bhi Solana token likho, phir Search dabao",
         "refresh": "Refresh", "refreshed": "Cache refresh ho gaya.",
         "updated": "{t} pe update hua. Cache TTL: 5 min.",
         "none": "Koi token nahi mila.", "head": "Solana aaj ka market pulse:",
@@ -316,6 +319,10 @@ def sync_watchlist_url(mints):
         st.query_params["wl"] = ",".join(mints[:20])
     elif "wl" in st.query_params:
         del st.query_params["wl"]
+
+
+def build_share_url(mints):
+    return f"{APP_URL}/?wl=" + ",".join(mints[:20])
 
 
 if "watchlist" not in st.session_state:
@@ -462,7 +469,7 @@ def get_token_info(mint):
     }
 
 
-def enrich_selected_tokens(rows, limit=6):
+def enrich_selected_tokens(rows, limit=4):
     targets = [r["token"] for r in rows[:limit] if r.get("token")]
     unique_mints = list(dict.fromkeys(targets))
     if not unique_mints:
@@ -491,6 +498,7 @@ def get_top_mcap():
         f"{COINS_API}/coins/markets",
         params={
             "vs_currency": "usd",
+            "category": "solana-ecosystem",
             "order": "market_cap_desc",
             "per_page": 10,
             "page": 1,
@@ -579,16 +587,15 @@ def danger_score(r):
     elif ratio >= 10:
         pts += 1.2
 
-    swing = max(abs(ch), -ch if ch < 0 else 0.0)
-    if swing >= 500 or ch <= -70:
+    if ch <= -70 or abs(ch) >= 500:
         pts += 2.0
-    elif swing >= 150 or ch <= -40:
+    elif ch <= -40 or abs(ch) >= 150:
         pts += 1.2
-    elif swing >= 60 or ch <= -20:
+    elif ch <= -20 or abs(ch) >= 60:
         pts += 0.6
 
     if info.get("mint_on") or info.get("freeze_on"):
-        pts += 0.5
+        pts += 1.0
 
     return min(10, int(round(pts)))
 
@@ -808,9 +815,9 @@ def card(r, game=False):
             f'<div class="card-foot">'
             f'<details><summary>{L["ca"]}</summary><code>{safe(r["token"])}</code></details>'
             f'<div class="links-row">'
-            f'<a class="chart" href="{chart_url}" target="_blank">{L["chart"]}</a>'
-            f'<a class="ext-link" href="{rug_url}" target="_blank">RugCheck</a>'
-            f'<a class="ext-link" href="{solscan_url}" target="_blank">Solscan</a>'
+            f'<a class="chart" href="{chart_url}" target="_blank" rel="noopener noreferrer">{L["chart"]}</a>'
+            f'<a class="ext-link" href="{rug_url}" target="_blank" rel="noopener noreferrer">RugCheck</a>'
+            f'<a class="ext-link" href="{solscan_url}" target="_blank" rel="noopener noreferrer">Solscan</a>'
             f'</div>'
             f'</div>'
         )
@@ -844,7 +851,7 @@ def render_mcap_table(coins):
             if c.get("id")
             else "https://www.coingecko.com"
         )
-        link_open = f'<a class="mkt-link" href="{coin_url}" target="_blank">'
+        link_open = f'<a class="mkt-link" href="{coin_url}" target="_blank" rel="noopener noreferrer">'
         link_close = "</a>"
         rows_html.append(
             f"<tr>"
@@ -990,18 +997,26 @@ def not_junk(r):
     return r["liq"] >= 5000 and r["vol"] >= 1000
 
 
+def not_junk_new(r):
+    return r["liq"] >= 1000 or r["vol"] >= 500
+
+
 tab1, tab4, tab2, tab3 = st.tabs([L["digest"], L["watchlist"], L["game"], L["about"]])
 
 with tab1:
-    q = st.text_input(
-        L["search"],
-        placeholder=L["search"],
-        label_visibility="collapsed",
-    ).strip()
+    with st.form("search_form", clear_on_submit=False):
+        sc1, sc2 = st.columns([5, 1])
+        q = sc1.text_input(
+            L["search"],
+            placeholder=L["search"],
+            label_visibility="collapsed",
+        ).strip()
+        submitted = sc2.form_submit_button(L["search_btn"])
+
     when = datetime.fromtimestamp(float(st.session_state["last_fetched_at"]), ZoneInfo(zones[zone]))
     st.caption(L["updated"].format(t=f"{when:%H:%M} {zone}"))
 
-    if q:
+    if submitted and q:
         st.subheader(L["results"])
         try:
             found = get_pools("search/pools", q)
@@ -1013,8 +1028,10 @@ with tab1:
         except Exception as exc:
             st.error(api_err_msg(exc))
 
-    tr = [r for r in trending if not hide or not_junk(r)]
-    nw = [r for r in new if not hide or not_junk(r)]
+    tr_base = [r for r in trending if not hide or not_junk(r)]
+    nw_base = [r for r in new if not hide or not_junk_new(r)]
+    tr = enrich_selected_tokens(tr_base, limit=4)
+    nw = enrich_selected_tokens(nw_base, limit=4)
     metrics = digest_metrics(tr)
 
     reality_check(tr, metrics)
@@ -1040,13 +1057,15 @@ with tab1:
     t2_lines = ["2/3 Top 24h movers on Solana:"]
     for r in top_movers:
         ratio = vol_liq_ratio(r)
+        nm_txt = str(r["name"] or "").strip() or "?"
         t2_lines.append(
-            f"- {str(r['name'] or '?').strip()}: {r['ch']:+.1f}% | Danger {danger_score(r)}/10 | Vol/Liq {ratio:.1f}x"
+            f"- {nm_txt}: {r['ch']:+.1f}% | Danger {danger_score(r)}/10 | Vol/Liq {ratio:.1f}x"
         )
     t3_lines = ["3/3 Market risk note:"]
     if riskiest:
+        r_txt = str(riskiest["name"] or "").strip() or "?"
         t3_lines.append(
-            f"Highest danger score right now: {str(riskiest['name'] or '?').strip()} ({danger_score(riskiest)}/10)."
+            f"Highest danger score right now: {r_txt} ({danger_score(riskiest)}/10)."
         )
     t3_lines.append("Always verify liquidity depth and token authorities before trading. Data by CoinGecko API.")
 
@@ -1087,6 +1106,8 @@ with tab4:
             st.warning(L["wl_invalid"])
         elif mint_input in st.session_state["watchlist"]:
             st.info(L["wl_exists"])
+        elif len(st.session_state["watchlist"]) >= 20:
+            st.warning(L["wl_full"])
         else:
             st.session_state["watchlist"].append(mint_input)
             st.session_state.pop("_wl_cache_key", None)
@@ -1124,7 +1145,7 @@ with tab4:
         st.caption(L["wl_empty"])
     else:
         st.caption(L["wl_share"])
-        st.code("?wl=" + ",".join(wl_mints), language=None)
+        st.code(build_share_url(wl_mints), language=None)
 
         cache_key = ",".join(wl_mints)
         if st.session_state.get("_wl_cache_key") != cache_key:
@@ -1157,7 +1178,9 @@ with tab2:
     ss.setdefault("rounds", 0)
     ss.setdefault("last", None)
     pool = [r for r in trending + new if r["ch"] and not_junk(r)]
-    ss.setdefault("idx", random.randrange(len(pool)) if pool else 0)
+    if "idx" not in ss and pool:
+        ss["idx"] = random.randrange(len(pool))
+    ss.setdefault("idx", 0)
     st.subheader("Pump / Dump")
     st.caption(L["help"])
     if ss["last"]:
