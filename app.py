@@ -791,9 +791,9 @@ def reality_check(rows, metrics):
                 st.markdown(f"<p><b>{display_name(name)}</b> {d:.0f}%</p>", unsafe_allow_html=True)
 
     st.caption(
-        "Counts match the digest list below; 3-day pullback samples up to 4 pools with 72h candles."
+        "Based on the trending pools below. Pullback is checked on 4 pools."
         if en
-        else "Counts neeche waali digest list se match karte hain; 3-day pullback 72h data waale 4 pools check karta hai."
+        else "Neeche ke trending pools par based hai. Pullback sirf 4 pools par check hota hai."
     )
 
 
