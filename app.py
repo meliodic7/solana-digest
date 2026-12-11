@@ -728,7 +728,7 @@ def reality_check(rows, metrics):
                 d_sc = danger_score(r)
                 ratio = vol_liq_ratio(r)
                 st.markdown(
-                    f"<p><b>{display_name(r['name'])}</b> — Danger {d_sc}/10 · Vol &#36;{r['vol']:,.0f} ({ratio:.1f}x Liq)</p>",
+                    f"<p><b>{display_name(r['name'])}</b> · Danger {d_sc}/10 · Vol &#36;{r['vol']:,.0f} ({ratio:.1f}x Liq)</p>",
                     unsafe_allow_html=True,
                 )
 
@@ -739,9 +739,9 @@ def reality_check(rows, metrics):
                 st.markdown(f"<p><b>{html.escape(name)}</b> {d:.0f}%</p>", unsafe_allow_html=True)
 
     st.caption(
-        "Solana coins right now — check first before trading."
+        "Solana coins right now. Check first before trading."
         if en
-        else "Abhi ke Solana coins — trade se pehle khud check karein."
+        else "Abhi ke Solana coins. Trade se pehle khud check karein."
     )
 
 
