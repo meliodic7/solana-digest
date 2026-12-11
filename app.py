@@ -87,7 +87,6 @@ st.markdown(f"""
 .risk-row {{ display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }}
 .risk-txt {{ font-size: 11px; font-weight: 600; }}
 .danger-pill {{ font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 5px; background: {BTN_BG}; border: 1px solid {LINE}; }}
-.sig-pill {{ font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 6px; border: 1px solid {LINE}; display: inline-block; margin-bottom: 6px; }}
 .auth-row {{ display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 4px; }}
 .auth-tag {{ font-size: 10px; font-weight: 500; padding: 2px 6px; border-radius: 5px; border: 1px solid {LINE}; background: {BTN_BG}; }}
 .price-row {{ display: flex; justify-content: space-between; align-items: baseline; margin: 4px 0 6px; }}
@@ -261,16 +260,16 @@ T = {
         "results": "Search results", "search_btn": "Search", "sort": "Sort by",
         "sorts": ["Default", "Volume", "Liquidity", "24h change", "Newest", "Danger score"],
         "price": "Price", "chg24": "24h", "liq": "Liquidity", "vol": "Volume 24h",
-        "ratio": "Vol/Liq 24h", "signal": "Signal",
+        "ratio": "Vol/Liq 24h",
         "age": "Pool age", "ca": "Contract", "chart": "Chart",
         "low": "Low risk", "medium": "Medium risk", "high": "High risk",
         "hide": "Hide junk tokens", "search": "Search any Solana token, then click Search",
         "refresh": "Refresh", "refreshed": "Cache refreshed.",
-        "updated": "Updated {t}. Cache TTL: 5 min.",
+        "updated": "Updated {t}. Cache TTL: 10 min.",
         "none": "No token found.", "head": "Solana daily market pulse:",
         "disclaimer": "Just for market info. Risk tags and danger scores are basic checks, not financial advice.",
         "nokey": "API key is not set.", "err": "Could not load data. Try again in a minute.",
-        "rate_err": "Rate limit reached. Data will recover automatically in a moment.",
+        "rate_err": "Rate limit reached. Showing last cached data.",
         "help": "Did this token go up or down in the last 24 hours?",
         "right": "Right!", "wrong": "Wrong.", "score": "Score", "reset": "Reset",
         "info": "Danger Score (0-10) scales with pool liquidity, pool age, Vol/Liq ratio, and 24h price swing. Authority badges show whether Mint or Freeze power is ON or OFF.",
@@ -295,16 +294,16 @@ T = {
         "results": "Search results", "search_btn": "Search", "sort": "Sort karo",
         "sorts": ["Default", "Volume", "Liquidity", "24h change", "Sabse naye", "Danger score"],
         "price": "Price", "chg24": "24h", "liq": "Liquidity", "vol": "Volume 24h",
-        "ratio": "Vol/Liq 24h", "signal": "Signal",
+        "ratio": "Vol/Liq 24h",
         "age": "Pool age", "ca": "Contract", "chart": "Chart",
         "low": "Kam risk", "medium": "Medium risk", "high": "Zyada risk",
         "hide": "Kachra tokens chhupao", "search": "Koi bhi Solana token likho, phir Search dabao",
         "refresh": "Refresh", "refreshed": "Cache refresh ho gaya.",
-        "updated": "{t} pe update hua. Cache TTL: 5 min.",
+        "updated": "{t} pe update hua. Cache TTL: 10 min.",
         "none": "Koi token nahi mila.", "head": "Solana aaj ka market pulse:",
         "disclaimer": "Sirf market info ke liye. Risk tags aur danger scores basic checks hain, financial advice nahi.",
         "nokey": "API key set nahi hai.", "err": "Data load nahi hua. Ek minute baad try karo.",
-        "rate_err": "API limit hit hui hai. Thodi der mein data dobara aa jayega.",
+        "rate_err": "API limit hit hui hai. Purana cached data dikhaya ja raha hai.",
         "help": "Pichhle 24 ghante mein ye token upar gaya ya neeche?",
         "right": "Sahi!", "wrong": "Galat.", "score": "Score", "reset": "Reset",
         "info": "Danger Score (0-10) liquidity, pool age, Vol/Liq ratio aur 24h move ke hisaab se badhta hai. Authority badges Mint ya Freeze ON/OFF dikhate hain.",
@@ -450,7 +449,7 @@ def api_err_msg(exc):
     return L["err"]
 
 
-@st.cache_data(ttl=300)
+@st.cache_data(ttl=600)
 def get_pools(path, query=None):
     params = {"include": "base_token"}
     if query:
@@ -519,7 +518,7 @@ def enrich_selected_tokens(rows, limit=3):
     return out
 
 
-@st.cache_data(ttl=300)
+@st.cache_data(ttl=600)
 def get_top_mcap():
     data = api_get_json(
         f"{COINS_API}/coins/markets",
@@ -636,22 +635,6 @@ def assess(r):
     return "low"
 
 
-def signal_label(r):
-    d = danger_score(r)
-    ch = r.get("ch") or 0.0
-    vol = r.get("vol") or 0.0
-    ratio = vol_liq_ratio(r)
-    if d >= 6:
-        return ("High Risk", NEG_CLR)
-    if ch >= 15 and vol >= 50000 and ratio >= 1.5:
-        return ("Confirmed Move", POS_CLR)
-    if vol >= 100000 and ratio >= 3.0 and abs(ch) < 15:
-        return ("Early Buzz", ACCENT)
-    if abs(ch) >= 12 or vol >= 50000:
-        return ("Volume Spike", MED_CLR)
-    return ("Quiet", MUTED)
-
-
 def digest_metrics(rows):
     high_risk = [r for r in rows if assess(r) == "high"]
     thin = [r for r in rows if vol_liq_ratio(r) > 10]
@@ -687,24 +670,16 @@ def reality_check(rows, metrics):
     falls.sort(key=lambda f: f[0])
     bad = sum(1 for d, _ in falls if d <= -50)
 
-    title_lbl = "Quick market check" if en else "Asli haal"
+    title_lbl = "Reality check" if en else "Asli haal"
     parts = []
     if falls:
         parts.append(
-            f"{bad} of {len(falls)} checked tokens are down 50%+ from 3-day high"
+            f"{bad} of {len(falls)} sampled pools are 50%+ below 3-day high"
             if en
-            else f"{len(falls)} mein se {bad} tokens 3 din ke high se 50%+ neeche"
+            else f"{len(falls)} sampled pools mein se {bad} 3-day high se 50%+ neeche"
         )
-    parts.append(
-        f"{len(metrics['high_risk'])} of {metrics['total']} look risky"
-        if en
-        else f"{metrics['total']} mein se {len(metrics['high_risk'])} risky"
-    )
-    parts.append(
-        f"{len(metrics['thin'])} of {metrics['total']} have low liquidity vs volume"
-        if en
-        else f"{metrics['total']} mein se {len(metrics['thin'])} mein liquidity kam, volume tez"
-    )
+    parts.append(f"{len(metrics['high_risk'])}/{metrics['total']} high-danger")
+    parts.append(f"{len(metrics['thin'])}/{metrics['total']} thin (>10x Vol/Liq)")
 
     head = " · ".join(parts)
 
@@ -718,30 +693,24 @@ def reality_check(rows, metrics):
 
     traps = metrics["traps"]
     if traps:
-        trap_title = (
-            f"Risky + heavy volume tokens ({len(traps)})"
-            if en
-            else f"Zyada risk + tez volume waale tokens ({len(traps)})"
-        )
-        with st.expander(trap_title):
+        with st.expander(f"{L['hot_risk']} ({len(traps)})"):
             for r in traps[:6]:
                 d_sc = danger_score(r)
                 ratio = vol_liq_ratio(r)
                 st.markdown(
-                    f"<p><b>{display_name(r['name'])}</b> · Danger {d_sc}/10 · Vol &#36;{r['vol']:,.0f} ({ratio:.1f}x Liq)</p>",
+                    f"<p><b>{display_name(r['name'])}</b> — Danger {d_sc}/10 · Vol &#36;{r['vol']:,.0f} ({ratio:.1f}x Liq)</p>",
                     unsafe_allow_html=True,
                 )
 
     if falls:
-        drop_title = "Biggest 3-day drops" if en else "3 din mein sabse badi girawat"
-        with st.expander(drop_title):
+        with st.expander("See sharpest 3-day pullbacks" if en else "3 din mein sabse zyada gire pools"):
             for d, name in falls[:5]:
                 st.markdown(f"<p><b>{html.escape(name)}</b> {d:.0f}%</p>", unsafe_allow_html=True)
 
     st.caption(
-        "Solana coins right now. Check first before trading."
+        "Counts match the digest list below; 3-day pullback samples up to 4 pools with 72h candles."
         if en
-        else "Abhi ke Solana coins. Trade se pehle khud check karein."
+        else "Counts neeche waali digest list se match karte hain; 3-day pullback 72h data waale 4 pools check karta hai."
     )
 
 
@@ -819,14 +788,12 @@ def card(r, game=False):
     if not game:
         lv = assess(r)
         d_sc = danger_score(r)
-        sig_txt, sig_clr = signal_label(r)
         risk_color = {"low": POS_CLR, "medium": MED_CLR, "high": NEG_CLR}[lv]
         out += (
             f'<div class="risk-row">'
             f'<span class="risk-txt" style="color:{risk_color}">{L[lv]}</span>'
             f'<span class="danger-pill" style="color:{risk_color}">Danger {d_sc}/10</span>'
             f'</div>'
-            f'<span class="sig-pill" style="color:{sig_clr}">{L["signal"]}: {html.escape(sig_txt)}</span>'
         )
 
     ch = r["ch"]
@@ -988,30 +955,40 @@ def fetch_tokens_parallel(mints):
 
 
 def fetch_wallet_mints(wallet_addr):
-    r = requests.post(
-        "https://api.mainnet-beta.solana.com",
-        json={
-            "jsonrpc": "2.0",
-            "id": 1,
-            "method": "getTokenAccountsByOwner",
-            "params": [
-                wallet_addr,
-                {"programId": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"},
-                {"encoding": "jsonParsed"},
-            ],
-        },
-        timeout=10,
-    )
-    r.raise_for_status()
-    accounts = (((r.json().get("result") or {}).get("value")) or [])
-    mints = []
-    for item in accounts:
-        info = ((((item.get("account") or {}).get("data") or {}).get("parsed") or {}).get("info")) or {}
-        amt = float(((info.get("tokenAmount") or {}).get("uiAmount")) or 0)
-        mint = info.get("mint") or ""
-        if amt > 0 and is_valid_sol_address(mint):
-            mints.append(mint)
-    return list(dict.fromkeys(mints))[:8]
+    last_exc = None
+    for attempt in range(2):
+        try:
+            r = requests.post(
+                "https://api.mainnet-beta.solana.com",
+                json={
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "getTokenAccountsByOwner",
+                    "params": [
+                        wallet_addr,
+                        {"programId": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"},
+                        {"encoding": "jsonParsed"},
+                    ],
+                },
+                timeout=8,
+            )
+            r.raise_for_status()
+            accounts = (((r.json().get("result") or {}).get("value")) or [])
+            mints = []
+            for item in accounts:
+                info = ((((item.get("account") or {}).get("data") or {}).get("parsed") or {}).get("info")) or {}
+                amt = float(((info.get("tokenAmount") or {}).get("uiAmount")) or 0)
+                mint = info.get("mint") or ""
+                if amt > 0 and is_valid_sol_address(mint):
+                    mints.append(mint)
+            return list(dict.fromkeys(mints))[:8]
+        except Exception as exc:
+            last_exc = exc
+            if attempt == 0:
+                time.sleep(0.4)
+    if last_exc:
+        raise last_exc
+    return []
 
 
 def pick_game_row(pool, seen_tokens, current_pool=None):
@@ -1052,8 +1029,8 @@ def reset_game():
 
 
 trending, new, mcap_coins = [], [], []
-pool_errs = []
-mcap_err = None
+rate_limited = False
+any_err = None
 
 with ThreadPoolExecutor(max_workers=3) as ex:
     f_tr = ex.submit(get_pools, "networks/solana/trending_pools")
@@ -1062,24 +1039,38 @@ with ThreadPoolExecutor(max_workers=3) as ex:
 
     try:
         trending = f_tr.result()
+        if trending:
+            st.session_state["_last_trending"] = trending
     except Exception as exc:
-        pool_errs.append(api_err_msg(exc))
+        any_err = api_err_msg(exc)
+        if any_err == L["rate_err"]:
+            rate_limited = True
+        trending = st.session_state.get("_last_trending") or []
 
     try:
         new = f_nw.result()
+        if new:
+            st.session_state["_last_new"] = new
     except Exception as exc:
-        pool_errs.append(api_err_msg(exc))
+        any_err = api_err_msg(exc)
+        if any_err == L["rate_err"]:
+            rate_limited = True
+        new = st.session_state.get("_last_new") or []
 
     try:
         mcap_coins = f_mc.result()
+        if mcap_coins:
+            st.session_state["_last_mcap"] = mcap_coins
     except Exception as exc:
-        mcap_err = api_err_msg(exc)
+        if api_err_msg(exc) == L["rate_err"]:
+            rate_limited = True
+        mcap_coins = st.session_state.get("_last_mcap") or []
 
-if not trending and not new and pool_errs:
-    st.error(pool_errs[0])
+if not trending and not new and any_err:
+    st.error(any_err)
     st.stop()
-elif pool_errs:
-    st.caption(pool_errs[0])
+elif rate_limited:
+    st.caption(L["rate_err"])
 
 
 def not_junk(r):
@@ -1147,9 +1138,8 @@ with tab1:
     for r in top_movers:
         ratio = vol_liq_ratio(r)
         nm_txt = str(r["name"] or "").strip() or "?"
-        sig_txt, _ = signal_label(r)
         t2_lines.append(
-            f"- {nm_txt}: {r['ch']:+.1f}% | {sig_txt} | Danger {danger_score(r)}/10 | Vol/Liq {ratio:.1f}x"
+            f"- {nm_txt}: {r['ch']:+.1f}% | Danger {danger_score(r)}/10 | Vol/Liq {ratio:.1f}x"
         )
     t3_lines = ["3/3 Market risk note:"]
     if riskiest:
@@ -1179,8 +1169,6 @@ with tab1:
     st.caption(L["mcap_note"])
     if mcap_coins:
         render_mcap_table(mcap_coins)
-    elif mcap_err:
-        st.caption(mcap_err)
     else:
         st.caption(L["none"])
 
