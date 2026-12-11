@@ -243,7 +243,7 @@ T = {
     "English": {
         "digest": "Digest", "game": "Game", "about": "About",
         "subtitle": "Solana token analytics with danger scores, authority checks, and 24h pool health.",
-        "gainers": "Top gainers", "losers": "Top losers", "hot_risk": "High-risk + high-volume traps (Danger >= 6, Vol >= $100k, >10x)",
+        "gainers": "Top gainers", "losers": "Top losers", "hot_risk": "Risky tokens with heavy trading",
         "copy_x": "Copy X thread", "trending": "Trending tokens", "new": "New tokens",
         "new_note": "New tokens carry high risk and can drop fast. Always do your own checks before trading.",
         "top_mcap": "Top 10 Solana ecosystem coins",
@@ -277,7 +277,7 @@ T = {
     "Hinglish": {
         "digest": "Digest", "game": "Game", "about": "About",
         "subtitle": "Solana token analytics: Danger Score, mint/freeze checks, aur 24h pool health.",
-        "gainers": "Sabse zyada upar", "losers": "Sabse zyada neeche", "hot_risk": "High-risk + high-volume traps (Danger >= 6, Vol >= $100k, >10x)",
+        "gainers": "Sabse zyada upar", "losers": "Sabse zyada neeche", "hot_risk": "Risky tokens jinme trading bahut hai",
         "copy_x": "X thread copy karo", "trending": "Trending tokens", "new": "Naye tokens",
         "new_note": "Naye tokens mein zyada risk hota hai aur price jaldi gir sakta hai. Trade se pehle khud check zaroor karein.",
         "top_mcap": "Top 10 Solana ecosystem coins",
@@ -754,17 +754,25 @@ def reality_check(rows, metrics):
     bad = sum(1 for d, _ in falls if d <= -50)
 
     title_lbl = "Reality check" if en else "Asli haal"
-    parts = []
+    total = metrics["total"]
+    lines = []
     if falls:
-        parts.append(
-            f"{bad} of {len(falls)} sampled pools are 50%+ below 3-day high"
+        lines.append(
+            f"{bad} of {len(falls)} tokens we checked have fallen more than half from their 3-day high."
             if en
-            else f"{len(falls)} sampled pools mein se {bad} 3-day high se 50%+ neeche"
+            else f"{len(falls)} mein se {bad} tokens 3 din ke sabse ooche price se aadhe se zyada gir chuke hain."
         )
-    parts.append(f"{len(metrics['high_risk'])}/{metrics['total']} high-danger")
-    parts.append(f"{len(metrics['thin'])}/{metrics['total']} thin (>10x Vol/Liq)")
-
-    head = " · ".join(parts)
+    lines.append(
+        f"{len(metrics['high_risk'])} of {total} look very risky."
+        if en
+        else f"{total} mein se {len(metrics['high_risk'])} bahut risky lagte hain."
+    )
+    lines.append(
+        f"{len(metrics['thin'])} of {total} trade a lot but have little money in the pool, so the price can swing fast."
+        if en
+        else f"{total} mein se {len(metrics['thin'])} mein trading bahut hai par pool mein paisa kam hai, isliye price jaldi upar-neeche ho sakta hai."
+    )
+    head = "<br>".join(lines)
 
     st.markdown(
         f'<div class="reality-box">'
@@ -779,21 +787,26 @@ def reality_check(rows, metrics):
         with st.expander(f"{L['hot_risk']} ({len(traps)})"):
             for r in traps[:6]:
                 d_sc = danger_score(r)
-                ratio = vol_liq_ratio(r)
+                trade_txt = (
+                    f"traded &#36;{r['vol']:,.0f}, pool has only &#36;{r['liq']:,.0f}"
+                    if en
+                    else f"trading &#36;{r['vol']:,.0f}, pool mein sirf &#36;{r['liq']:,.0f}"
+                )
                 st.markdown(
-                    f"<p><b>{display_name(r['name'])}</b> — Danger {d_sc}/10 · Vol &#36;{r['vol']:,.0f} ({ratio:.1f}x Liq)</p>",
+                    f"<p><b>{display_name(r['name'])}</b> — Danger {d_sc}/10 · {trade_txt}</p>",
                     unsafe_allow_html=True,
                 )
 
     if falls:
-        with st.expander("See sharpest 3-day pullbacks" if en else "3 din mein sabse zyada gire pools"):
+        with st.expander("Biggest falls in the last 3 days" if en else "3 din mein sabse zyada gire"):
             for d, name in falls[:5]:
-                st.markdown(f"<p><b>{display_name(name)}</b> {d:.0f}%</p>", unsafe_allow_html=True)
+                fall_txt = f"{d:.0f}% from the high" if en else f"ooche price se {d:.0f}%"
+                st.markdown(f"<p><b>{display_name(name)}</b>: {fall_txt}</p>", unsafe_allow_html=True)
 
     st.caption(
-        "Based on the trending pools below. Pullback is checked on 4 pools."
+        "Based on the trending tokens below. Falls are checked on 4 of them."
         if en
-        else "Neeche ke trending pools par based hai. Pullback sirf 4 pools par check hota hai."
+        else "Neeche ke trending tokens par based hai. Girawat sirf 4 par check hoti hai."
     )
 
 
