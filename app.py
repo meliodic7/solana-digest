@@ -1,4 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from contextlib import contextmanager
 from datetime import datetime, timezone
 import html
 import os
@@ -24,7 +25,6 @@ st.set_page_config(page_title="Solana Daily Digest", layout="wide")
 
 st.session_state.setdefault("lang", "English")
 st.session_state.setdefault("theme", "Dark")
-st.session_state.setdefault("last_fetched_at", time.time())
 
 lang = st.session_state["lang"]
 theme = st.session_state["theme"]
@@ -67,8 +67,8 @@ st.markdown(f"""
 .hero {{ font-size: clamp(38px, 8vw, 68px); line-height: 1.04; font-weight: 600; letter-spacing: -0.03em; margin: 6px 0 10px; color: {FG}; }}
 .hero .accent {{ color: {ACCENT} !important; }}
 .hero-sub {{ font-size: 13.5px; color: {MUTED} !important; margin: 0 0 18px; line-height: 1.4; }}
-.stApp .stButton > button {{ background: {BTN_BG} !important; border: 1px solid {LINE} !important; border-radius: 9px !important; padding: 0 12px !important; min-height: 34px !important; height: 34px !important; width: auto !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; cursor: pointer !important; position: relative !important; z-index: 25 !important; }}
-.stApp .stButton > button p {{ color: {BTN_FG} !important; font-size: 12px !important; font-weight: 500 !important; margin: 0 !important; line-height: 1 !important; pointer-events: none !important; }}
+.stApp .stButton > button, .stApp [data-testid="stFormSubmitButton"] > button {{ background: {BTN_BG} !important; border: 1px solid {LINE} !important; border-radius: 9px !important; padding: 0 12px !important; min-height: 34px !important; height: 34px !important; width: auto !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; cursor: pointer !important; position: relative !important; z-index: 25 !important; }}
+.stApp .stButton > button p, .stApp [data-testid="stFormSubmitButton"] > button p {{ color: {BTN_FG} !important; font-size: 12px !important; font-weight: 500 !important; margin: 0 !important; line-height: 1 !important; pointer-events: none !important; }}
 .stApp div[data-baseweb="input"], .stApp input, .stApp div[data-baseweb="select"] > div {{ background: {CARD} !important; color: {FG} !important; border-color: {LINE} !important; }}
 .stApp [data-testid="stRadio"] > div {{ background: {BG}; border: 1px solid {LINE}; border-radius: 9px; padding: 3px 8px; display: inline-flex; gap: 8px; }}
 .stApp [data-testid="stTabs"] [data-baseweb="tab-list"] {{ gap: 18px; }}
@@ -316,6 +316,25 @@ L["stock_note"] = (
     else "Ye tokens stock price follow karte hain. Ye asli shares nahi hain."
 )
 
+L.update({
+    "loading": "Loading market data..." if lang == "English" else "Market data load ho raha hai...",
+    "stale": (
+        "Live data unavailable right now. Showing last saved data."
+        if lang == "English"
+        else "Live data abhi nahi mil raha. Last saved data dikha rahe hain."
+    ),
+    "wl_hint": (
+        "Paste a token mint address (32-44 characters), not a wallet address. Press Add."
+        if lang == "English"
+        else "Token ka mint address paste karo (32-44 characters), wallet address nahi. Phir Add dabao."
+    ),
+    "wallet_err": (
+        "Could not read this wallet right now. Try again in a minute."
+        if lang == "English"
+        else "Abhi ye wallet read nahi ho paya. Ek minute baad try karo."
+    ),
+})
+
 STOCKS = [
     "XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB",
     "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
@@ -353,9 +372,12 @@ def build_share_url(mints):
 
 if "watchlist" not in st.session_state:
     raw_wl = st.query_params.get("wl", "")
-    st.session_state["watchlist"] = [
-        m.strip() for m in str(raw_wl).split(",") if len(m.strip()) >= 20
-    ][:20]
+    _wl_init = []
+    for _m in str(raw_wl).split(","):
+        _m = _m.strip()
+        if is_valid_sol_address(_m) and _m not in _wl_init:
+            _wl_init.append(_m)
+    st.session_state["watchlist"] = _wl_init[:20]
 
 hdr_l, hdr_theme, hdr_menu = st.columns([6, 1, 1])
 
@@ -394,7 +416,9 @@ with hdr_menu:
             get_token_info.clear()
             from_peak.clear()
             get_top_mcap.clear()
-            st.session_state["last_fetched_at"] = time.time()
+            fetch_stamp.clear()
+            for k in ("_wl_cache_key", "_wl_cache_rows"):
+                st.session_state.pop(k, None)
             st.toast(L["refreshed"])
 
         st.button(L["refresh"], on_click=do_refresh)
@@ -416,7 +440,25 @@ def safe(s):
 
 def display_name(val):
     s = str(val or "").strip()
-    return html.escape(s) if s else "?"
+    return html.escape(s).replace("$", "&#36;") if s else "?"
+
+
+@st.cache_data(ttl=600, show_spinner=False)
+def fetch_stamp():
+    return time.time()
+
+
+@st.cache_resource
+def last_good():
+    return {}
+
+
+@contextmanager
+def guard():
+    try:
+        yield
+    except Exception:
+        st.caption(L["err"])
 
 
 @st.cache_resource
@@ -449,7 +491,7 @@ def api_err_msg(exc):
     return L["err"]
 
 
-@st.cache_data(ttl=600)
+@st.cache_data(ttl=600, show_spinner=False)
 def get_pools(path, query=None):
     params = {"include": "base_token"}
     if query:
@@ -480,14 +522,11 @@ def get_pools(path, query=None):
     return rows
 
 
-@st.cache_data(ttl=900)
+@st.cache_data(ttl=900, show_spinner=False)
 def get_token_info(mint):
     if not mint:
         return {}
-    try:
-        js = api_get_json(f"{API}/networks/solana/tokens/{mint}/info")
-    except Exception:
-        return {}
+    js = api_get_json(f"{API}/networks/solana/tokens/{mint}/info")
     a = ((js.get("data") or {}).get("attributes")) or {}
     return {
         "mint_on": is_authority_active(a.get("mint_authority")),
@@ -518,7 +557,7 @@ def enrich_selected_tokens(rows, limit=3):
     return out
 
 
-@st.cache_data(ttl=600)
+@st.cache_data(ttl=600, show_spinner=False)
 def get_top_mcap():
     data = api_get_json(
         f"{COINS_API}/coins/markets",
@@ -549,17 +588,14 @@ def get_top_mcap():
     return out
 
 
-@st.cache_data(ttl=1800)
+@st.cache_data(ttl=1800, show_spinner=False)
 def from_peak(pool):
     if not pool:
         return None
-    try:
-        js = api_get_json(
-            f"{API}/networks/solana/pools/{pool}/ohlcv/hour",
-            params={"limit": 72},
-        )
-    except Exception:
-        return None
+    js = api_get_json(
+        f"{API}/networks/solana/pools/{pool}/ohlcv/hour",
+        params={"limit": 72},
+    )
     candles = (((js.get("data") or {}).get("attributes") or {}).get("ohlcv_list")) or []
     candles = sorted(c for c in candles if len(c) >= 5 and c[0] >= time.time() - 72 * 3600)
     closes = [float(c[4]) for c in candles]
@@ -660,10 +696,13 @@ def reality_check(rows, metrics):
     falls = []
     if sample:
         with ThreadPoolExecutor(max_workers=4) as ex:
-            futures = {ex.submit(from_peak, r["pool"]): display_name(r["name"]) for r in sample}
+            futures = {ex.submit(from_peak, r["pool"]): str(r["name"] or "?") for r in sample}
             for fut in as_completed(futures):
                 name = futures[fut]
-                drop = fut.result()
+                try:
+                    drop = fut.result()
+                except Exception:
+                    continue
                 if drop is not None:
                     falls.append((drop, name))
 
@@ -705,7 +744,7 @@ def reality_check(rows, metrics):
     if falls:
         with st.expander("See sharpest 3-day pullbacks" if en else "3 din mein sabse zyada gire pools"):
             for d, name in falls[:5]:
-                st.markdown(f"<p><b>{html.escape(name)}</b> {d:.0f}%</p>", unsafe_allow_html=True)
+                st.markdown(f"<p><b>{display_name(name)}</b> {d:.0f}%</p>", unsafe_allow_html=True)
 
     st.caption(
         "Counts match the digest list below; 3-day pullback samples up to 4 pools with 72h candles."
@@ -775,7 +814,7 @@ def line(label, value, color=None):
 
 def card(r, game=False):
     nm_esc = display_name(r["name"])
-    first_ch = html.escape(str(r["name"] or "?").strip()[:1] or "?")
+    first_ch = display_name(str(r["name"] or "?").strip()[:1])
     if r["img"]:
         logo = (
             f'<img class="logo" src="{html.escape(r["img"])}" '
@@ -1028,49 +1067,44 @@ def reset_game():
     ss["game_current_pool"] = None
 
 
-trending, new, mcap_coins = [], [], []
+stamp = fetch_stamp()
+backup = last_good()
 rate_limited = False
+failed = False
 any_err = None
+results = {}
 
-with ThreadPoolExecutor(max_workers=3) as ex:
-    f_tr = ex.submit(get_pools, "networks/solana/trending_pools")
-    f_nw = ex.submit(get_pools, "networks/solana/new_pools")
-    f_mc = ex.submit(get_top_mcap)
+with st.spinner(L["loading"]):
+    with ThreadPoolExecutor(max_workers=3) as ex:
+        futs = {
+            "trending": ex.submit(get_pools, "networks/solana/trending_pools"),
+            "new": ex.submit(get_pools, "networks/solana/new_pools"),
+            "mcap": ex.submit(get_top_mcap),
+        }
+        for key, fut in futs.items():
+            try:
+                data = fut.result()
+                if data:
+                    backup[key] = data
+                results[key] = data
+            except Exception as exc:
+                msg = api_err_msg(exc)
+                if msg == L["rate_err"]:
+                    rate_limited = True
+                if key != "mcap":
+                    failed = True
+                    any_err = msg
+                results[key] = backup.get(key) or []
 
-    try:
-        trending = f_tr.result()
-        if trending:
-            st.session_state["_last_trending"] = trending
-    except Exception as exc:
-        any_err = api_err_msg(exc)
-        if any_err == L["rate_err"]:
-            rate_limited = True
-        trending = st.session_state.get("_last_trending") or []
-
-    try:
-        new = f_nw.result()
-        if new:
-            st.session_state["_last_new"] = new
-    except Exception as exc:
-        any_err = api_err_msg(exc)
-        if any_err == L["rate_err"]:
-            rate_limited = True
-        new = st.session_state.get("_last_new") or []
-
-    try:
-        mcap_coins = f_mc.result()
-        if mcap_coins:
-            st.session_state["_last_mcap"] = mcap_coins
-    except Exception as exc:
-        if api_err_msg(exc) == L["rate_err"]:
-            rate_limited = True
-        mcap_coins = st.session_state.get("_last_mcap") or []
+trending, new, mcap_coins = results["trending"], results["new"], results["mcap"]
 
 if not trending and not new and any_err:
     st.error(any_err)
     st.stop()
 elif rate_limited:
     st.caption(L["rate_err"])
+elif failed:
+    st.caption(L["stale"])
 
 
 def not_junk(r):
@@ -1093,13 +1127,16 @@ with tab1:
         ).strip()
         submitted = sc2.form_submit_button(L["search_btn"])
 
-    when = datetime.fromtimestamp(float(st.session_state["last_fetched_at"]), ZoneInfo(zones[zone]))
+    when = datetime.fromtimestamp(float(stamp), ZoneInfo(zones[zone]))
     st.caption(L["updated"].format(t=f"{when:%H:%M} {zone}"))
 
-    if submitted and q:
+    if submitted:
+        st.session_state["search_q"] = q
+    sq = st.session_state.get("search_q", "")
+    if sq:
         st.subheader(L["results"])
         try:
-            found = get_pools("search/pools", q)
+            found = get_pools("search/pools", sq)
             best = {}
             for r in sorted(found, key=lambda r: r["liq"], reverse=True):
                 if not hide or not_junk(r):
@@ -1114,13 +1151,16 @@ with tab1:
     nw = enrich_selected_tokens(nw_base, limit=2)
     metrics = digest_metrics(tr)
 
-    reality_check(tr, metrics)
+    with guard():
+        reality_check(tr, metrics)
 
     moved = sorted([r for r in tr if r["ch"] is not None], key=lambda r: r["ch"])
     gain = [r for r in reversed(moved) if r["ch"] > 0][:5]
     lose = [r for r in moved if r["ch"] < 0][:5]
     for title, rows in ((L["gainers"], gain), (L["losers"], lose)):
         with st.expander(title):
+            if not rows:
+                st.caption(L["none"])
             for r in rows:
                 st.markdown(
                     f"<p><b>{display_name(r['name'])}</b> {r['ch']:+.1f}% · Danger {danger_score(r)}/10 ({L[assess(r)]})</p>",
@@ -1168,19 +1208,23 @@ with tab1:
     st.subheader(L["top_mcap"])
     st.caption(L["mcap_note"])
     if mcap_coins:
-        render_mcap_table(mcap_coins)
+        with guard():
+            render_mcap_table(mcap_coins)
     else:
         st.caption(L["none"])
 
 with tab4:
     st.subheader(L["watchlist"])
-    ic1, ic2 = st.columns([4, 1])
-    mint_input = ic1.text_input(
-        L["wl_input"],
-        placeholder=L["wl_input"],
-        label_visibility="collapsed",
-    ).strip()
-    if ic2.button(L["wl_add"]):
+    with st.form("wl_form", clear_on_submit=True):
+        ic1, ic2 = st.columns([4, 1])
+        mint_input = ic1.text_input(
+            L["wl_input"],
+            placeholder=L["wl_input"],
+            label_visibility="collapsed",
+        ).strip()
+        wl_submit = ic2.form_submit_button(L["wl_add"])
+    st.caption(L["wl_hint"])
+    if wl_submit:
         if not is_valid_sol_address(mint_input):
             st.warning(L["wl_invalid"])
         elif mint_input in st.session_state["watchlist"]:
@@ -1193,13 +1237,15 @@ with tab4:
             sync_watchlist_url(st.session_state["watchlist"])
             st.success(L["wl_added"])
 
-    wc1, wc2 = st.columns([4, 1])
-    wallet_input = wc1.text_input(
-        L["wallet_lbl"],
-        placeholder=L["wallet_lbl"],
-        label_visibility="collapsed",
-    ).strip()
-    if wc2.button(L["wallet_btn"]):
+    with st.form("wallet_form", clear_on_submit=True):
+        wc1, wc2 = st.columns([4, 1])
+        wallet_input = wc1.text_input(
+            L["wallet_lbl"],
+            placeholder=L["wallet_lbl"],
+            label_visibility="collapsed",
+        ).strip()
+        wallet_submit = wc2.form_submit_button(L["wallet_btn"])
+    if wallet_submit:
         if not is_valid_sol_address(wallet_input):
             st.warning(L["wl_invalid"])
         else:
@@ -1215,7 +1261,7 @@ with tab4:
                     sync_watchlist_url(st.session_state["watchlist"])
                     st.rerun()
             except Exception:
-                st.error(L["err"])
+                st.error(L["wallet_err"])
 
     wl_mints = list(st.session_state["watchlist"])
     if not wl_mints:
