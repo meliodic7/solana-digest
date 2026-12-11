@@ -317,6 +317,23 @@ L["stock_note"] = (
 )
 
 L.update({
+    "g_risk": "Safe / Risky",
+    "g_pump": "Pump / Dump",
+    "g_help_risk": (
+        "Check the clues. Is this token safe or risky?"
+        if lang == "English"
+        else "Clues dekho. Ye token safe hai ya risky?"
+    ),
+    "g_safe": "Safe",
+    "g_risky": "Risky",
+    "g_streak": "Streak",
+    "g_best": "Best",
+    "g_acc": "accuracy" if lang == "English" else "sahi",
+    "g_rank": (
+        ["Rug Radar Pro", "Sharp eyes", "Still learning"]
+        if lang == "English"
+        else ["Rug Radar Pro", "Tez nazar", "Abhi seekh rahe ho"]
+    ),
     "loading": "Loading market data..." if lang == "English" else "Market data load ho raha hai...",
     "stale": (
         "Live data unavailable right now. Showing last saved data."
@@ -671,6 +688,33 @@ def assess(r):
     return "low"
 
 
+def danger_reasons(r):
+    en = lang == "English"
+    liq = r.get("liq") or 0.0
+    hrs = age_hours(r.get("born") or "")
+    ratio = vol_liq_ratio(r)
+    ch = r.get("ch") or 0.0
+    info = r.get("info") or {}
+    out = []
+    if liq < 25000:
+        out.append(f"Low liquidity (&#36;{liq:,.0f})" if en else f"Kam liquidity (&#36;{liq:,.0f})")
+    if hrs < 24:
+        out.append("Very new pool" if en else "Bahut naya pool")
+    if ratio >= 10:
+        out.append(f"Volume is {ratio:.0f}x liquidity" if en else f"Volume liquidity se {ratio:.0f}x zyada")
+    if ch <= -20 or abs(ch) >= 60:
+        out.append(f"Big 24h move ({ch:+.0f}%)" if en else f"24h mein bada move ({ch:+.0f}%)")
+    if info.get("mint_on") or info.get("freeze_on"):
+        out.append("Mint/Freeze authority is ON" if en else "Mint/Freeze authority ON hai")
+    if not out:
+        out.append(
+            "Deep liquidity, older pool, normal volume"
+            if en
+            else "Achhi liquidity, purana pool, normal volume"
+        )
+    return out
+
+
 def digest_metrics(rows):
     high_risk = [r for r in rows if assess(r) == "high"]
     thin = [r for r in rows if vol_liq_ratio(r) > 10]
@@ -850,28 +894,28 @@ def card(r, game=False):
     out += line(L["liq"], "&#36;" + f"{r['liq']:,.0f}")
     out += line(L["vol"], "&#36;" + f"{r['vol']:,.0f}")
 
+    ratio = vol_liq_ratio(r)
+    ratio_lbl = f"{ratio:.1f}x" + (" · Thin" if ratio > 10 else "")
+    ratio_clr = MED_CLR if ratio > 10 else None
+    out += line(L["ratio"], ratio_lbl, ratio_clr)
+    out += line(L["age"], age(r["born"]))
+
+    info = r.get("info") or {}
+    if "mint_on" in info or "freeze_on" in info:
+        m_on = bool(info.get("mint_on"))
+        f_on = bool(info.get("freeze_on"))
+        m_clr = NEG_CLR if m_on else POS_CLR
+        f_clr = NEG_CLR if f_on else POS_CLR
+        m_txt = "Mint ON" if m_on else "Mint OFF"
+        f_txt = "Freeze ON" if f_on else "Freeze OFF"
+        out += (
+            f'<div class="auth-row">'
+            f'<span class="auth-tag" style="color:{m_clr}">{m_txt}</span>'
+            f'<span class="auth-tag" style="color:{f_clr}">{f_txt}</span>'
+            f'</div>'
+        )
+
     if not game:
-        ratio = vol_liq_ratio(r)
-        ratio_lbl = f"{ratio:.1f}x" + (" · Thin" if ratio > 10 else "")
-        ratio_clr = MED_CLR if ratio > 10 else None
-        out += line(L["ratio"], ratio_lbl, ratio_clr)
-        out += line(L["age"], age(r["born"]))
-
-        info = r.get("info") or {}
-        if "mint_on" in info or "freeze_on" in info:
-            m_on = bool(info.get("mint_on"))
-            f_on = bool(info.get("freeze_on"))
-            m_clr = NEG_CLR if m_on else POS_CLR
-            f_clr = NEG_CLR if f_on else POS_CLR
-            m_txt = "Mint ON" if m_on else "Mint OFF"
-            f_txt = "Freeze ON" if f_on else "Freeze OFF"
-            out += (
-                f'<div class="auth-row">'
-                f'<span class="auth-tag" style="color:{m_clr}">{m_txt}</span>'
-                f'<span class="auth-tag" style="color:{f_clr}">{f_txt}</span>'
-                f'</div>'
-            )
-
         mint = html.escape(r["token"])
         chart_url = "https://www.geckoterminal.com/solana/pools/" + html.escape(r["pool"])
         rug_url = f"https://rugcheck.xyz/tokens/{mint}"
@@ -1043,17 +1087,39 @@ def pick_game_row(pool, seen_tokens, current_pool=None):
     return random.choice(unseen) if unseen else None
 
 
-def answer(guess_up, name, ch, pool_addr, token_mint):
+def pick_risk_row(rows, seen_tokens, current_pool=None):
+    if current_pool:
+        for r in rows:
+            if r.get("pool") == current_pool:
+                return r
+    clear = [r for r in rows if danger_score(r) <= 2 or danger_score(r) >= 5]
+    cand = clear or rows
+    seen_set = set(seen_tokens or [])
+    unseen = [r for r in cand if r.get("token") not in seen_set]
+    if not unseen:
+        st.session_state["game_seen"] = []
+        unseen = cand
+    want_risky = random.random() < 0.5
+    side = [r for r in unseen if (danger_score(r) >= 5) == want_risky]
+    pick = side or unseen
+    return random.choice(pick) if pick else None
+
+
+def answer_game(mode, guess, row):
     ss = st.session_state
-    ok = (ch > 0) == guess_up
+    if mode == "risk":
+        ok = guess == (danger_score(row) >= 5)
+    else:
+        ok = guess == ((row.get("ch") or 0) > 0)
     ss["rounds"] += 1
     ss["score"] += int(ok)
-    ss["last"] = (ok, name, ch)
+    ss["streak"] = ss["streak"] + 1 if ok else 0
+    ss["best"] = max(ss["best"], ss["streak"])
+    ss["last"] = {"mode": mode, "ok": ok, "row": row}
     seen = list(ss.get("game_seen") or [])
-    if token_mint and token_mint not in seen:
-        seen.append(token_mint)
-    elif pool_addr and pool_addr not in seen:
-        seen.append(pool_addr)
+    key = row.get("token") or row.get("pool")
+    if key and key not in seen:
+        seen.append(key)
     ss["game_seen"] = seen
     ss["game_current_pool"] = None
 
@@ -1062,6 +1128,8 @@ def reset_game():
     ss = st.session_state
     ss["score"] = 0
     ss["rounds"] = 0
+    ss["streak"] = 0
+    ss["best"] = 0
     ss["last"] = None
     ss["game_seen"] = []
     ss["game_current_pool"] = None
@@ -1303,42 +1371,86 @@ with tab2:
     ss = st.session_state
     ss.setdefault("score", 0)
     ss.setdefault("rounds", 0)
+    ss.setdefault("streak", 0)
+    ss.setdefault("best", 0)
     ss.setdefault("last", None)
     ss.setdefault("game_seen", [])
     ss.setdefault("game_current_pool", None)
-    pool = [r for r in trending + new if r["ch"] and not_junk(r)]
 
-    st.subheader("Pump / Dump")
-    st.caption(L["help"])
+    mode = st.radio(
+        "Mode",
+        ["risk", "pump"],
+        format_func=lambda m: L["g_risk"] if m == "risk" else L["g_pump"],
+        horizontal=True,
+        key="game_mode",
+        on_change=reset_game,
+        label_visibility="collapsed",
+    )
+    st.caption(L["g_help_risk"] if mode == "risk" else L["help"])
+
     sc_col, rst_col = st.columns([4, 1])
-    sc_col.write(f"{L['score']}: {ss['score']} / {ss['rounds']}")
+    sc_col.write(
+        f"{L['score']}: {ss['score']} / {ss['rounds']} · "
+        f"{L['g_streak']}: {ss['streak']} · {L['g_best']}: {ss['best']}"
+    )
     rst_col.button(L["reset"], key="game_reset_btn", on_click=reset_game)
 
-    if ss["last"]:
-        ok, name, ch = ss["last"]
-        word = "Right!" if ok else "Wrong."
-        if lang == "Hinglish":
-            word = "Sahi!" if ok else "Galat."
-        st.markdown(f"<p>{word} {display_name(name)} {ch:+.1f}%</p>", unsafe_allow_html=True)
+    if ss["rounds"] >= 5:
+        acc = ss["score"] / ss["rounds"]
+        rank = L["g_rank"][0] if acc >= 0.8 else L["g_rank"][1] if acc >= 0.5 else L["g_rank"][2]
+        st.caption(f"{rank} · {acc * 100:.0f}% {L['g_acc']}")
 
-    if len(pool) < 3:
+    last = ss["last"]
+    if last:
+        r0 = last["row"]
+        clr = POS_CLR if last["ok"] else NEG_CLR
+        word = L["right"] if last["ok"] else L["wrong"]
+        if last["mode"] == "risk":
+            d0 = danger_score(r0)
+            verdict = L["g_risky"] if d0 >= 5 else L["g_safe"]
+            body = (
+                f"{display_name(r0['name'])}: Danger {d0}/10 &rarr; <b>{verdict}</b><br>"
+                f"<span class='lb'>{' · '.join(danger_reasons(r0))}</span>"
+            )
+        else:
+            c0 = r0.get("ch") or 0.0
+            c_clr = POS_CLR if c0 >= 0 else NEG_CLR
+            body = f"{display_name(r0['name'])} 24h: <b style='color:{c_clr}'>{c0:+.1f}%</b>"
+        st.markdown(
+            f'<div class="reality-box"><div class="reality-title" style="color:{clr}">{word}</div>'
+            f'<p class="reality-stat">{body}</p></div>',
+            unsafe_allow_html=True,
+        )
+
+    if mode == "risk":
+        seen_t, game_pool = set(), []
+        for r in trending + new:
+            t = r.get("token")
+            if t and t not in seen_t and r["liq"] > 0:
+                seen_t.add(t)
+                game_pool.append(r)
+    else:
+        game_pool = [r for r in trending + new if r["ch"] and not_junk(r)]
+
+    if len(game_pool) < 3:
         st.info(L["none"])
     else:
-        chosen = pick_game_row(pool, ss.get("game_seen") or [], ss.get("game_current_pool"))
+        if mode == "risk":
+            chosen = pick_risk_row(game_pool, ss.get("game_seen") or [], ss.get("game_current_pool"))
+            if chosen:
+                chosen = enrich_selected_tokens([chosen], limit=1)[0]
+        else:
+            chosen = pick_game_row(game_pool, ss.get("game_seen") or [], ss.get("game_current_pool"))
         if chosen:
             ss["game_current_pool"] = chosen.get("pool")
             st.markdown(card(chosen, game=True), unsafe_allow_html=True)
             b1, b2 = st.columns(2)
-            b1.button(
-                "Pump",
-                on_click=answer,
-                args=(True, chosen["name"], chosen["ch"], chosen.get("pool"), chosen.get("token")),
-            )
-            b2.button(
-                "Dump",
-                on_click=answer,
-                args=(False, chosen["name"], chosen["ch"], chosen.get("pool"), chosen.get("token")),
-            )
+            if mode == "risk":
+                b1.button(L["g_safe"], key="g_safe_btn", on_click=answer_game, args=("risk", False, chosen))
+                b2.button(L["g_risky"], key="g_risky_btn", on_click=answer_game, args=("risk", True, chosen))
+            else:
+                b1.button("Pump", key="g_pump_btn", on_click=answer_game, args=("pump", True, chosen))
+                b2.button("Dump", key="g_dump_btn", on_click=answer_game, args=("pump", False, chosen))
 
 with tab3:
     st.markdown(f'<div class="box">{safe(L["info"])}</div>', unsafe_allow_html=True)
