@@ -739,9 +739,9 @@ def reality_check(rows, metrics):
                 st.markdown(f"<p><b>{html.escape(name)}</b> {d:.0f}%</p>", unsafe_allow_html=True)
 
     st.caption(
-        "Simple snapshot from current Solana pools; always double-check before trading."
+        "Solana coins right now — check first before trading."
         if en
-        else "Current Solana pools ka aasaan summary; trade se pehle khud zaroor check karein."
+        else "Abhi ke Solana coins — trade se pehle khud check karein."
     )
 
 
