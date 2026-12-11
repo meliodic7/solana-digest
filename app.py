@@ -1470,5 +1470,8 @@ with tab3:
     st.caption("CoinGecko API: trending_pools, new_pools, search/pools, token pools, token info, pool ohlcv, coins/markets")
     st.caption("Built for the Long Tail hackathon by CoinGecko API and Superteam.")
 
-st.markdown('<div class="app-footer">Solana · CoinGecko API · Community</div>', unsafe_allow_html=True)
+st.markdown(
+    '<div class="app-footer">Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer" style="color:inherit">CoinGecko API</a> · Built on Solana</div>',
+    unsafe_allow_html=True,
+)
 st.markdown(f'<div class="app-disc">{safe(L["disclaimer"])}</div>', unsafe_allow_html=True)
