@@ -73,115 +73,134 @@ st.markdown(f"""
 .stApp input::placeholder {{ color: {PLACEHOLDER} !important; opacity: 1 !important; }}
 
 .eyebrow {{
-  font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
-  color: {MUTED} !important; margin: 0; line-height: 34px; white-space: nowrap;
+  font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: {MUTED} !important; margin: 0; line-height: 30px; white-space: nowrap;
 }}
 .hero {{
-  font-size: clamp(32px, 5vw, 50px); line-height: 1.06; font-weight: 700;
-  letter-spacing: -0.03em; margin: 4px 0 6px; color: {FG};
+  font-size: clamp(28px, 4.2vw, 42px); line-height: 1.08; font-weight: 700;
+  letter-spacing: -0.025em; margin: 2px 0 4px; color: {FG};
 }}
 .hero .accent {{ color: {ACCENT} !important; }}
-.hero-sub {{ font-size: 13.5px; color: {MUTED} !important; margin: 0 0 14px; line-height: 1.45; }}
+.hero-sub {{ font-size: 12.5px; color: {MUTED} !important; margin: 0 0 10px; line-height: 1.35; }}
 
 .kpi-strip {{
   display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 10px; margin: 8px 0 16px;
+  gap: 8px; margin: 6px 0 12px;
 }}
 .kpi-card {{
-  background: {CARD}; border: 1px solid {LINE}; border-radius: 12px;
-  padding: 11px 13px;
+  background: {CARD}; border: 1px solid {LINE}; border-radius: 10px;
+  padding: 8px 10px; min-width: 0;
 }}
-.kpi-lbl {{ font-size: 11px; color: {MUTED} !important; margin-bottom: 4px; }}
-.kpi-val {{ font-size: 20px; font-weight: 700; line-height: 1.15; color: {FG}; }}
-.kpi-sub {{ font-size: 11px; color: {MUTED} !important; margin-top: 3px; }}
+.kpi-lbl {{ font-size: 10.5px; color: {MUTED} !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+.kpi-val {{ font-size: 16px; font-weight: 700; line-height: 1.2; color: {FG}; margin-top: 2px; }}
+.kpi-sub {{ font-size: 10px; color: {MUTED} !important; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
 
 .sec-hdr {{
   display: flex; align-items: baseline; justify-content: space-between;
-  gap: 8px; margin: 14px 0 8px;
+  gap: 8px; margin: 12px 0 6px;
 }}
-.sec-title {{ font-size: 16px; font-weight: 600; color: {FG}; margin: 0; }}
-.sec-meta {{ font-size: 11px; color: {MUTED} !important; }}
+.sec-title {{ font-size: 15px; font-weight: 600; color: {FG}; margin: 0; }}
+.sec-meta {{ font-size: 10.5px; color: {MUTED} !important; }}
 
 .stApp .stButton > button,
 .stApp [data-testid="stFormSubmitButton"] > button,
 .stApp [data-testid="stDownloadButton"] > button {{
   background: {BTN_BG} !important; border: 1px solid {LINE} !important;
-  border-radius: 9px !important; padding: 0 12px !important;
-  min-height: 34px !important; height: 34px !important; width: auto !important;
+  border-radius: 8px !important; padding: 0 10px !important;
+  min-height: 30px !important; height: 30px !important; width: auto !important;
   display: inline-flex !important; align-items: center !important; justify-content: center !important;
   cursor: pointer !important; position: relative !important; z-index: 25 !important;
 }}
 .stApp .stButton > button p,
 .stApp [data-testid="stFormSubmitButton"] > button p,
 .stApp [data-testid="stDownloadButton"] > button p {{
-  color: {BTN_FG} !important; font-size: 12px !important; font-weight: 500 !important;
+  color: {BTN_FG} !important; font-size: 11.5px !important; font-weight: 500 !important;
   margin: 0 !important; line-height: 1 !important; pointer-events: none !important;
 }}
 
 .stApp div[data-baseweb="input"], .stApp input, .stApp div[data-baseweb="select"] > div {{
   background: {CARD} !important; color: {FG} !important; border-color: {LINE} !important;
+  min-height: 30px !important;
 }}
+.stApp input {{ font-size: 12px !important; padding-top: 4px !important; padding-bottom: 4px !important; }}
+.stApp [data-testid="stForm"] {{ padding: 6px 8px !important; border-radius: 10px !important; }}
+
 .stApp [data-testid="stRadio"] > div {{
-  background: {BG}; border: 1px solid {LINE}; border-radius: 9px;
-  padding: 3px 8px; display: inline-flex; gap: 8px;
+  background: {BG}; border: 1px solid {LINE}; border-radius: 8px;
+  padding: 2px 6px; display: inline-flex; gap: 6px;
 }}
-.stApp [data-testid="stTabs"] [data-baseweb="tab-list"] {{ gap: 18px; }}
-.stApp [data-testid="stTabs"] button {{ padding-left: 0 !important; padding-right: 0 !important; font-size: 13px !important; }}
+.stApp [data-testid="stTabs"] [data-baseweb="tab-list"] {{ gap: 14px; }}
+.stApp [data-testid="stTabs"] button {{ padding-left: 0 !important; padding-right: 0 !important; font-size: 12.5px !important; }}
 .stApp [data-testid="stTabs"] button[aria-selected="true"] {{
   color: {ACCENT} !important; border-bottom-color: {ACCENT} !important;
 }}
 
 .reality-box {{
   position: relative; overflow: hidden; background: {CARD}; border: 1px solid {LINE};
-  border-top: 3px solid {ACCENT} !important; border-radius: 12px;
-  padding: 12px 14px; margin: 8px 0 12px;
+  border-top: 2px solid {ACCENT} !important; border-radius: 10px;
+  padding: 10px 12px; margin: 6px 0 10px;
 }}
-.reality-title {{ font-size: 14px; font-weight: 600; color: {FG}; margin-bottom: 6px; }}
-.reality-stat {{ font-size: 14px; font-weight: 500; color: {FG}; margin: 0; line-height: 1.45; }}
+.reality-title {{ font-size: 13px; font-weight: 600; color: {FG}; margin-bottom: 5px; }}
+.reality-stat {{ font-size: 13px; font-weight: 500; color: {FG}; margin: 0; line-height: 1.4; }}
 
 .grid {{
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 9px;
 }}
 .card, .box {{
-  background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; padding: 12px;
+  background: {CARD}; border: 1px solid {LINE}; border-radius: 10px; padding: 9px 10px;
+  min-width: 0;
 }}
 .card:hover {{ border-color: {ACCENT}; }}
-.box {{ margin-bottom: 10px; }}
-.top {{ display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }}
-.logo {{ width: 24px; height: 24px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }}
+.box {{ margin-bottom: 8px; }}
+.top {{ display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }}
+.logo {{ width: 20px; height: 20px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }}
 .ph {{
   display: flex; align-items: center; justify-content: center;
-  background: {LINE}; font-size: 11px; font-weight: 600;
+  background: {LINE}; font-size: 10px; font-weight: 600;
 }}
 .nm {{
-  font-weight: 600; font-size: 13.5px; flex: 1; min-width: 0;
+  font-weight: 600; font-size: 12.5px; flex: 1; min-width: 0;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }}
 .risk-row {{
   display: flex; justify-content: space-between; align-items: center;
-  gap: 6px; margin-bottom: 6px;
+  gap: 4px; margin-bottom: 4px; flex-wrap: wrap;
 }}
-.risk-txt {{ font-size: 11px; font-weight: 600; }}
+.risk-txt {{ font-size: 10.5px; font-weight: 600; }}
 .verdict-pill {{
-  font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 6px;
-  background: {BTN_BG}; border: 1px solid {LINE};
+  font-size: 10px; font-weight: 500; padding: 1px 5px; border-radius: 5px;
+  background: {BTN_BG}; border: 1px solid {LINE}; white-space: nowrap;
 }}
+.danger-details {{ margin: 3px 0 5px; }}
+.danger-summary {{
+  list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;
+  font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 5px;
+  background: {BTN_BG}; border: 1px solid {LINE}; user-select: none;
+}}
+.danger-summary::-webkit-details-marker {{ display: none; }}
+.reason-box {{
+  margin-top: 4px; padding: 6px 8px; border-radius: 7px;
+  background: {BG}; border: 1px solid {LINE}; font-size: 10.5px; line-height: 1.4;
+}}
+.reason-box ul {{ margin: 3px 0 0 14px; padding: 0; }}
+.reason-box li {{ margin-bottom: 2px; }}
+
 .rc-grid {{
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 6px;
 }}
 .rc-card {{
-  background: {BG}; border: 1px solid {LINE}; border-radius: 10px; padding: 9px 10px;
+  background: {BG}; border: 1px solid {LINE}; border-radius: 8px; padding: 7px 8px; min-width: 0;
 }}
-.rc-num {{ font-size: 20px; font-weight: 700; line-height: 1.1; }}
-.rc-num small {{ font-size: 11px; font-weight: 500; opacity: 0.65; margin-left: 2px; }}
-.rc-lbl {{ font-size: 11px; color: {MUTED} !important; margin: 3px 0 6px; line-height: 1.3; }}
-.rc-bar {{ height: 5px; background: {LINE}; border-radius: 3px; overflow: hidden; }}
+.rc-num {{ font-size: 16px; font-weight: 700; line-height: 1.15; }}
+.rc-num small {{ font-size: 10.5px; font-weight: 500; opacity: 0.65; margin-left: 2px; }}
+.rc-lbl {{ font-size: 10.5px; color: {MUTED} !important; margin: 2px 0 4px; line-height: 1.25; }}
+.rc-bar {{ height: 4px; background: {LINE}; border-radius: 3px; overflow: hidden; }}
 .rc-bar > div {{ height: 100%; border-radius: 3px; }}
-.rc-note {{ font-size: 11px; color: {MUTED} !important; margin-top: 8px; }}
+.rc-note {{ font-size: 10.5px; color: {MUTED} !important; margin-top: 6px; }}
 
 .mover-item {{
   display: flex; align-items: center; justify-content: space-between;
-  gap: 8px; padding: 6px 0; border-bottom: 1px solid {LINE}; font-size: 12.5px;
+  gap: 6px; padding: 4px 0; border-bottom: 1px solid {LINE}; font-size: 11.5px;
 }}
 .mover-item:last-child {{ border-bottom: none; }}
 
@@ -205,132 +224,143 @@ st.markdown(f"""
 
 .an-scroll {{
   overflow-x: auto; background: {CARD}; border: 1px solid {LINE};
-  border-radius: 12px; margin: 8px 0;
+  border-radius: 10px; margin: 6px 0;
 }}
 .an-table, .an-table th, .an-table td {{
   border-left: 0 !important; border-right: 0 !important; border-top: 0 !important;
 }}
-.an-table {{ width: 100%; min-width: 560px; border-collapse: collapse; font-size: 12.5px; }}
+.an-table {{ width: 100%; min-width: 540px; border-collapse: collapse; font-size: 12px; }}
 .an-table th {{
-  text-align: left; font-size: 11px; font-weight: 500; color: {MUTED} !important;
-  padding: 9px 10px; border-bottom: 1px solid {LINE}; white-space: nowrap;
+  text-align: left; font-size: 10.5px; font-weight: 500; color: {MUTED} !important;
+  padding: 7px 9px; border-bottom: 1px solid {LINE}; white-space: nowrap;
 }}
-.an-table td {{ padding: 8px 10px; border-bottom: 1px solid {LINE}; white-space: nowrap; }}
+.an-table td {{ padding: 6px 9px; border-bottom: 1px solid {LINE}; white-space: nowrap; }}
 .an-table tr:last-child td {{ border-bottom: none; }}
 .an-table th.num, .an-table td.num {{ text-align: right; }}
 .cmp-svg {{ width: 100%; height: auto; display: block; }}
-.legend {{ display: flex; flex-wrap: wrap; gap: 12px; font-size: 11.5px; margin: 4px 0 8px; }}
-.legend i {{ display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }}
-.why {{ font-size: 11px; color: {MUTED} !important; line-height: 1.35; margin: -2px 0 6px; }}
-.danger-pill {{
-  font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 5px;
-  background: {BTN_BG}; border: 1px solid {LINE};
-}}
-.auth-row {{ display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 4px; }}
+.legend {{ display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; margin: 4px 0 6px; }}
+.legend i {{ display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; }}
+
+.auth-row {{ display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 2px; }}
 .auth-tag {{
-  font-size: 10px; font-weight: 500; padding: 2px 6px; border-radius: 5px;
+  font-size: 9.5px; font-weight: 500; padding: 1px 5px; border-radius: 4px;
   border: 1px solid {LINE}; background: {BTN_BG};
 }}
-.price-row {{ display: flex; justify-content: space-between; align-items: baseline; margin: 4px 0 6px; }}
-.price-val {{ font-size: 14px; font-weight: 600; color: {FG}; }}
-.chg-val {{ font-size: 12px; font-weight: 600; }}
-.row {{ display: flex; justify-content: space-between; font-size: 12px; padding: 1px 0; line-height: 1.5; }}
-.lb {{ color: {MUTED} !important; font-size: 11px; }}
+.price-row {{ display: flex; justify-content: space-between; align-items: baseline; margin: 2px 0 4px; }}
+.price-val {{ font-size: 13px; font-weight: 600; color: {FG}; }}
+.chg-val {{ font-size: 11px; font-weight: 600; }}
+.row {{
+  display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  font-size: 11px; padding: 0.5px 0; line-height: 1.35;
+}}
+.row b {{ white-space: nowrap; }}
+.lb {{ color: {MUTED} !important; font-size: 10.5px; white-space: nowrap; }}
 .card-foot {{
   display: flex; justify-content: space-between; align-items: center;
-  flex-wrap: wrap; gap: 6px; margin-top: 8px; padding-top: 6px;
-  border-top: 1px solid {LINE}; font-size: 11px;
+  flex-wrap: wrap; gap: 4px; margin-top: 6px; padding-top: 5px;
+  border-top: 1px solid {LINE}; font-size: 10.5px;
 }}
-.links-row {{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }}
-.mkt-wrap {{ background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; overflow: hidden; }}
-.mkt-table {{ width: 100%; border-collapse: collapse; font-size: 13px; }}
+.card-foot summary {{ cursor: pointer; font-size: 10.5px; }}
+.links-row {{ display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }}
+.mkt-wrap {{ background: {CARD}; border: 1px solid {LINE}; border-radius: 10px; overflow: hidden; }}
+.mkt-table {{ width: 100%; border-collapse: collapse; font-size: 12px; }}
 .mkt-table th {{
-  text-align: left; font-size: 11px; font-weight: 500; color: {MUTED} !important;
-  padding: 10px 12px; border-bottom: 1px solid {LINE};
+  text-align: left; font-size: 10.5px; font-weight: 500; color: {MUTED} !important;
+  padding: 8px 10px; border-bottom: 1px solid {LINE};
 }}
 .mkt-table th.num, .mkt-table td.num {{ text-align: right; }}
 .mkt-table td {{ padding: 0; border-bottom: 1px solid {LINE}; vertical-align: middle; }}
 .mkt-table tr:last-child td {{ border-bottom: none; }}
 .mkt-table tr:hover td {{ background: {HOVER_BG}; }}
-.mkt-link {{ display: block; padding: 10px 12px; color: inherit !important; text-decoration: none !important; }}
-.mkt-coin {{ display: flex; align-items: center; gap: 8px; min-width: 0; }}
-.mkt-coin .sym {{ color: {MUTED} !important; font-size: 11px; margin-left: 4px; }}
-.chg-pill {{ display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; }}
+.mkt-link {{ display: block; padding: 7px 10px; color: inherit !important; text-decoration: none !important; }}
+.mkt-coin {{ display: flex; align-items: center; gap: 7px; min-width: 0; }}
+.mkt-coin .sym {{ color: {MUTED} !important; font-size: 10.5px; margin-left: 4px; }}
+.chg-pill {{ display: inline-block; padding: 1px 6px; border-radius: 5px; font-size: 10.5px; font-weight: 600; }}
 .stApp code {{
   background: {CODE_BG}; color: {FG}; border: 1px solid {LINE};
-  font-size: 11px; word-break: break-all; user-select: all;
+  font-size: 10.5px; word-break: break-all; user-select: all;
 }}
-.stApp a.chart {{ font-size: 11px; color: {ACCENT} !important; text-decoration: none; font-weight: 500; }}
+.stApp a.chart {{ font-size: 10.5px; color: {ACCENT} !important; text-decoration: none; font-weight: 500; }}
 .stApp a.chart:hover {{ text-decoration: underline; }}
-.stApp a.ext-link {{ font-size: 11px; color: {MUTED} !important; text-decoration: none; }}
+.stApp a.ext-link {{ font-size: 10.5px; color: {MUTED} !important; text-decoration: none; }}
 .stApp a.ext-link:hover {{ color: {FG} !important; text-decoration: underline; }}
-.stApp .block-container {{ padding-top: 1rem !important; max-width: 1280px; }}
+.stApp .block-container {{ padding-top: 0.75rem !important; max-width: 100% !important; padding-left: 1.5rem !important; padding-right: 1.5rem !important; }}
 
 .stApp [data-testid="stHorizontalBlock"] {{
   display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important;
-  justify-content: space-between !important; align-items: center !important;
+  justify-content: space-between !important; align-items: flex-start !important;
   gap: 8px !important; margin-bottom: 6px !important;
   position: relative !important; z-index: 20 !important; pointer-events: auto !important;
 }}
+.stApp [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {{
+  min-width: 0 !important;
+}}
 .stApp [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child {{
   flex: 1 1 auto !important; min-width: 0 !important;
-  display: flex !important; justify-content: flex-start !important; align-items: center !important;
-}}
-.stApp [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:not(:first-child) {{
-  width: auto !important; min-width: 0 !important; flex: 0 0 auto !important;
+  display: flex !important; flex-direction: column !important; align-items: stretch !important;
 }}
 
 .stApp [data-testid="stPopover"] > div,
 .stApp [data-testid="stPopover"] > div > button {{
-  width: 36px !important; min-width: 36px !important; max-width: 36px !important;
-  height: 34px !important; min-height: 34px !important; max-height: 34px !important;
+  width: 32px !important; min-width: 32px !important; max-width: 32px !important;
+  height: 30px !important; min-height: 30px !important; max-height: 30px !important;
   background: {BTN_BG} !important; border: 1px solid {LINE} !important;
-  border-radius: 9px !important; padding: 0 !important;
+  border-radius: 8px !important; padding: 0 !important;
   display: inline-flex !important; align-items: center !important; justify-content: center !important;
 }}
 .stApp [data-testid="stPopover"] > div > button p {{
   display: inline-block !important; color: {BTN_FG} !important;
-  font-size: 16px !important; font-weight: 600 !important; line-height: 1 !important; margin: 0 !important;
+  font-size: 14px !important; font-weight: 600 !important; line-height: 1 !important; margin: 0 !important;
 }}
 .stApp [data-testid="stPopover"] > div > button [data-testid="stIconMaterial"],
 .stApp [data-testid="stPopover"] > div > button svg {{ display: none !important; }}
 [data-testid="stPopoverBody"] {{
   background: {CARD} !important; border: 1px solid {LINE} !important;
-  border-radius: 10px !important; min-width: 185px !important; max-width: 230px !important;
-  padding: 6px 8px !important; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+  border-radius: 9px !important; width: 190px !important; min-width: 190px !important; max-width: 190px !important;
+  padding: 5px 7px !important; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4) !important;
 }}
 [data-testid="stPopoverBody"] p, [data-testid="stPopoverBody"] label {{
-  color: {FG} !important; font-size: 11px !important;
+  color: {FG} !important; font-size: 10.5px !important;
+}}
+[data-testid="stPopoverBody"] div[data-baseweb="select"] > div {{
+  min-height: 26px !important; height: 26px !important; font-size: 10.5px !important;
+}}
+[data-testid="stPopoverBody"] .stButton > button {{
+  min-height: 24px !important; height: 24px !important; padding: 0 8px !important;
 }}
 
 .stApp [data-testid="stExpander"] details,
 .stApp [data-testid="stExpander"] summary {{
-  background: {CARD} !important; border-color: {LINE}; border-radius: 12px;
+  background: {CARD} !important; border-color: {LINE}; border-radius: 10px;
 }}
 .app-footer {{
-  text-align: center; color: {MUTED} !important; font-size: 13px;
-  margin: 36px 0 6px; padding-top: 16px; border-top: 1px solid {LINE};
+  text-align: center; color: {MUTED} !important; font-size: 12px;
+  margin: 28px 0 4px; padding-top: 12px; border-top: 1px solid {LINE};
 }}
 .app-disc {{
-  text-align: center; color: {MUTED} !important; font-size: 11px; margin-bottom: 18px;
+  text-align: center; color: {MUTED} !important; font-size: 10.5px; margin-bottom: 14px;
 }}
 
 @media (max-width: 900px) {{
-  .kpi-strip {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
+  .stApp .block-container {{ padding-left: 0.75rem !important; padding-right: 0.75rem !important; }}
+  .kpi-strip {{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }}
   .stApp [data-testid="stHorizontalBlock"] {{
     flex-wrap: wrap !important;
   }}
 }}
 
 @media (max-width: 640px) {{
-  .eyebrow {{ font-size: 10px; letter-spacing: 0.1em; }}
-  .grid {{ grid-template-columns: 1fr !important; gap: 10px !important; }}
-  .rc-grid {{ grid-template-columns: 1fr !important; }}
-  .card {{ padding: 11px !important; }}
-  .card-foot {{ flex-direction: column; align-items: flex-start; gap: 4px; }}
+  .eyebrow {{ font-size: 9.5px; letter-spacing: 0.08em; }}
+  .grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 7px !important; }}
+  .rc-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }}
+  .card {{ padding: 8px !important; }}
+  .nm {{ font-size: 11.5px; }}
+  .row {{ font-size: 10px; gap: 3px; }}
+  .lb {{ font-size: 9.5px; }}
+  .card-foot {{ flex-direction: column; align-items: flex-start; gap: 3px; }}
   .hide-sm {{ display: none; }}
-  .mkt-table th {{ padding: 8px 8px; font-size: 12px; }}
-  .mkt-link {{ padding: 8px 8px; font-size: 12px; }}
+  .mkt-table th {{ padding: 7px 6px; font-size: 11px; }}
+  .mkt-link {{ padding: 7px 6px; font-size: 11px; }}
 }}
 </style>
 """, unsafe_allow_html=True)
@@ -353,16 +383,16 @@ T = {
         "wl_open": "Open share link",
         "wallet_lbl": "Or load tokens from a Solana wallet address",
         "wallet_btn": "Load wallet", "wallet_none": "No priced tokens found in this wallet.",
-        "results": "Search results", "clear_search": "Clear search", "search_btn": "Search",
+        "results": "Search results", "clear_search": "Clear", "search_btn": "Search",
         "sort": "Sort by",
         "sorts": ["Default", "Volume", "Liquidity", "24h change", "Newest", "Danger score"],
         "price": "Price", "chg24": "24h", "liq": "Liquidity", "vol": "Volume 24h",
         "ratio": "Vol/Liq 24h", "age": "Pool age", "ca": "Contract", "chart": "Chart",
         "low": "Low risk", "medium": "Medium risk", "high": "High risk",
         "take_low": "Safer profile", "take_med": "Watch closely", "take_high": "High rug risk",
-        "hide": "Hide junk tokens", "search": "Search any Solana token, then click Search",
+        "hide": "Hide junk tokens", "search": "Search any Solana token...",
         "refresh": "Refresh", "refreshed": "Cache refreshed.",
-        "updated": "Updated {t} · Cache TTL: 10 min",
+        "updated": "Updated {t} · 10m cache",
         "none": "No token found.", "head": "Solana daily market pulse:",
         "disclaimer": "Just for market info. Risk tags and danger scores are basic checks, not financial advice.",
         "nokey": "API key is not set.", "err": "Could not load data. Try again in a minute.",
@@ -388,16 +418,16 @@ T = {
         "wl_open": "Share link kholo",
         "wallet_lbl": "Ya kisi Solana wallet address ke tokens dekho",
         "wallet_btn": "Wallet load karo", "wallet_none": "Is wallet mein koi tracked token nahi mila.",
-        "results": "Search results", "clear_search": "Search hatao", "search_btn": "Search",
+        "results": "Search results", "clear_search": "Clear", "search_btn": "Search",
         "sort": "Sort karo",
         "sorts": ["Default", "Volume", "Liquidity", "24h change", "Sabse naye", "Danger score"],
         "price": "Price", "chg24": "24h", "liq": "Liquidity", "vol": "Volume 24h",
         "ratio": "Vol/Liq 24h", "age": "Pool age", "ca": "Contract", "chart": "Chart",
         "low": "Kam risk", "medium": "Medium risk", "high": "Zyada risk",
         "take_low": "Thoda safer", "take_med": "Dhyan se dekho", "take_high": "High risk",
-        "hide": "Kachra tokens chhupao", "search": "Koi bhi Solana token likho, phir Search dabao",
+        "hide": "Kachra tokens chhupao", "search": "Koi bhi Solana token search karo...",
         "refresh": "Refresh", "refreshed": "Cache refresh ho gaya.",
-        "updated": "{t} pe update hua · Cache TTL: 10 min",
+        "updated": "{t} pe update hua · 10m cache",
         "none": "Koi token nahi mila.", "head": "Solana aaj ka market pulse:",
         "disclaimer": "Sirf market info ke liye. Risk tags aur danger scores basic checks hain, financial advice nahi.",
         "nokey": "API key set nahi hai.", "err": "Data load nahi hua. Ek minute baad try karo.",
@@ -943,39 +973,53 @@ def takeaway_label(lv):
     return L["take_low"]
 
 
-def danger_reasons(r):
-    en = lang == "English"
+def danger_reasons_simple(r):
+    """Simple, plain English reasons for why a token has its danger score."""
     liq = r.get("liq") or 0.0
     hrs = age_hours(r.get("born") or "")
     ratio = vol_liq_ratio(r)
     ch = r.get("ch") or 0.0
     info = r.get("info") or {}
-    out = []
-    if liq < 75000:
-        out.append(f"Low liquidity (&#36;{liq:,.0f})" if en else f"Kam liquidity (&#36;{liq:,.0f})")
-    if hrs < 24:
-        out.append("Very new pool" if en else "Bahut naya pool")
+    reasons = []
+
+    if liq < 10000:
+        reasons.append(f"Very low money in pool (${liq:,.0f}). Price can jump or crash easily.")
+    elif liq < 25000:
+        reasons.append(f"Low money in pool (${liq:,.0f}). Small trades move price a lot.")
+    elif liq < 75000:
+        reasons.append(f"Moderate pool money (${liq:,.0f}).")
+
+    if hrs < 6:
+        reasons.append("Pool is less than 6 hours old. Very early and untested.")
+    elif hrs < 24:
+        reasons.append("Pool is less than 1 day old.")
     elif hrs < 72:
-        out.append("New pool (under 3 days)" if en else "Naya pool (3 din se kam)")
-    if ratio >= 10:
-        out.append(f"Volume is {ratio:.0f}x liquidity" if en else f"Volume liquidity se {ratio:.0f}x zyada")
-    if ch <= -20 or abs(ch) >= 60:
-        out.append(f"Big 24h move ({ch:+.0f}%)" if en else f"24h mein bada move ({ch:+.0f}%)")
-    if (info.get("top10") or 0) >= 60:
-        out.append(
-            f"Top 10 holders own {info['top10']:.0f}%"
-            if en
-            else f"Top 10 holders ke paas {info['top10']:.0f}%"
-        )
-    if info.get("mint_on") or info.get("freeze_on"):
-        out.append("Mint/Freeze authority is ON" if en else "Mint/Freeze authority ON hai")
-    if not out:
-        out.append(
-            "Deep liquidity, older pool, normal volume"
-            if en
-            else "Achhi liquidity, purana pool, normal volume"
-        )
-    return out
+        reasons.append("Pool is under 3 days old.")
+
+    if ratio >= 20:
+        reasons.append(f"Trading volume is {ratio:.0f}x higher than pool money. Often short-term hype.")
+    elif ratio >= 10:
+        reasons.append(f"Trading volume is {ratio:.0f}x higher than pool money.")
+
+    if ch <= -50:
+        reasons.append(f"Price dropped {abs(ch):.0f}% in 24 hours.")
+    elif abs(ch) >= 150:
+        reasons.append(f"Huge 24h price swing ({ch:+.0f}%).")
+    elif abs(ch) >= 60:
+        reasons.append(f"Big 24h price move ({ch:+.0f}%).")
+
+    if info.get("mint_on"):
+        reasons.append("Creator can still mint more tokens (Mint authority is ON).")
+    if info.get("freeze_on"):
+        reasons.append("Creator can freeze token transfers (Freeze authority is ON).")
+
+    top10 = info.get("top10")
+    if top10 is not None and top10 >= 60:
+        reasons.append(f"Top 10 wallets hold {top10:.0f}% of supply.")
+
+    if not reasons:
+        reasons.append("Pool has decent liquidity, age, and steady trading compared to risky tokens.")
+    return reasons
 
 
 def digest_metrics(rows):
@@ -1087,10 +1131,10 @@ def age(born):
         return "-"
     mins = max(0, int((datetime.now(timezone.utc) - start).total_seconds() // 60))
     if mins < 60:
-        return f"{mins} min"
+        return f"{mins}m"
     if mins < 1440:
-        return f"{mins // 60} h"
-    return f"{mins // 1440} d"
+        return f"{mins // 60}h"
+    return f"{mins // 1440}d"
 
 
 def fmt_price(p):
@@ -1118,7 +1162,7 @@ def sparkline_svg(vals, positive):
         return ""
     lo, hi = min(vals), max(vals)
     span = (hi - lo) or 1.0
-    w, h = 76, 22
+    w, h = 72, 20
     pts = []
     for i, v in enumerate(vals):
         x = (i / (len(vals) - 1)) * w
@@ -1153,15 +1197,19 @@ def card(r, game=False):
         lv = assess(r)
         d_sc = danger_score(r)
         risk_color = {"low": POS_CLR, "medium": MED_CLR, "high": NEG_CLR}[lv]
+        reasons_items = "".join(
+            f"<li>{html.escape(item).replace('$', '&#36;')}</li>" for item in danger_reasons_simple(r)
+        )
         out += (
             f'<div class="risk-row">'
             f'<span class="risk-txt" style="color:{risk_color}">{L[lv]}</span>'
             f'<span class="verdict-pill">{takeaway_label(lv)}</span>'
-            f'<span class="danger-pill" style="color:{risk_color}">Danger {d_sc}/10</span>'
             f'</div>'
+            f'<details class="danger-details">'
+            f'<summary class="danger-summary" style="color:{risk_color}">Danger {d_sc}/10 ▾</summary>'
+            f'<div class="reason-box"><b>Why {d_sc}/10?</b><ul>{reasons_items}</ul></div>'
+            f'</details>'
         )
-        if lv != "low":
-            out += f'<div class="why">{" · ".join(danger_reasons(r)[:3])}</div>'
 
     ch = r["ch"]
     if game or ch is None:
@@ -1453,7 +1501,7 @@ def api_tag(text):
 
 
 def compare_svg(series, colors):
-    W, H, PL, PR, PT, PB = 600, 250, 46, 12, 12, 24
+    W, H, PL, PR, PT, PB = 600, 240, 46, 12, 12, 24
     lines, lo, hi, t0, t1 = [], 0.0, 0.0, None, None
     for label, pts in series:
         base = pts[0][1]
@@ -1544,7 +1592,7 @@ tab1, tab_an, tab4, tab2, tab3 = st.tabs(
 
 with tab1:
     with st.form("search_form", clear_on_submit=False):
-        sc1, sc2, sc3 = st.columns([6, 1, 1])
+        sc1, sc2, sc3 = st.columns([7, 1, 1])
         q = sc1.text_input(
             L["search"],
             placeholder=L["search"],
@@ -1574,7 +1622,7 @@ with tab1:
         except Exception as exc:
             st.error(api_err_msg(exc))
 
-    main_col, side_col = st.columns([1.75, 1], gap="large")
+    main_col, side_col = st.columns([2.2, 1], gap="medium")
 
     moved = sorted([r for r in tr if r["ch"] is not None], key=lambda r: r["ch"])
     gain = [r for r in reversed(moved) if r["ch"] > 0][:5]
@@ -1625,7 +1673,7 @@ with tab1:
 
         movers_html = ['<div class="box"><div class="reality-title">24h Movers</div>']
         for label_m, m_rows, is_gain in ((L["gainers"], gain, True), (L["losers"], lose, False)):
-            movers_html.append(f'<div style="font-size:11.5px;font-weight:600;margin:8px 0 4px;">{label_m}</div>')
+            movers_html.append(f'<div style="font-size:11px;font-weight:600;margin:6px 0 3px;">{label_m}</div>')
             if not m_rows:
                 movers_html.append(f'<div class="lb">{L["none"]}</div>')
             for r in m_rows[:3]:
@@ -1644,8 +1692,8 @@ with tab1:
         riskiest = max(tr, key=danger_score) if tr else None
 
         def plain_why(r):
-            rs = danger_reasons(r)
-            return rs[0].replace("&#36;", "$") if rs else ""
+            rs = danger_reasons_simple(r)
+            return rs[0] if rs else ""
 
         en_t = lang == "English"
         snap = (
@@ -1670,7 +1718,7 @@ with tab1:
             t3_lines.append(
                 (f"Highest danger right now: {r_txt} ({danger_score(riskiest)}/10)" if en_t
                  else f"Abhi sabse zyada danger: {r_txt} ({danger_score(riskiest)}/10)")
-                + (f", {why.lower()}." if why else ".")
+                + (f", {why.lower()}" if why else "")
             )
         t3_lines.append(
             "Check liquidity and authorities before you trade. Data by CoinGecko API (@coingecko_api)."
@@ -1875,7 +1923,7 @@ with tab_an:
 with tab4:
     st.subheader(L["watchlist"])
     with st.form("wl_form", clear_on_submit=True):
-        ic1, ic2 = st.columns([4, 1])
+        ic1, ic2 = st.columns([5, 1])
         mint_input = ic1.text_input(
             L["wl_input"],
             placeholder=L["wl_input"],
@@ -1897,7 +1945,7 @@ with tab4:
             st.rerun()
 
     with st.form("wallet_form", clear_on_submit=True):
-        wc1, wc2 = st.columns([4, 1])
+        wc1, wc2 = st.columns([5, 1])
         wallet_input = wc1.text_input(
             L["wallet_lbl"],
             placeholder=L["wallet_lbl"],
@@ -2008,7 +2056,7 @@ with tab2:
             verdict = L["g_risky"] if d0 >= 5 else L["g_safe"]
             body = (
                 f"{display_name(r0['name'])}: Danger {d0}/10 &rarr; <b>{verdict}</b><br>"
-                f"<span class='lb'>{' · '.join(danger_reasons(r0))}</span>"
+                f"<span class='lb'>{' · '.join(danger_reasons_simple(r0))}</span>"
             )
         else:
             c0 = r0.get("ch") or 0.0
