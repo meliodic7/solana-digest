@@ -77,8 +77,8 @@ st.markdown(f"""
 .hero {{ font-size: clamp(38px, 8vw, 68px); line-height: 1.04; font-weight: 600; letter-spacing: -0.03em; margin: 6px 0 10px; color: {FG}; }}
 .hero .accent {{ color: {ACCENT} !important; }}
 .hero-sub {{ font-size: 13.5px; color: {MUTED} !important; margin: 0 0 18px; line-height: 1.4; }}
-.stApp .stButton > button, .stApp [data-testid="stFormSubmitButton"] > button {{ background: {BTN_BG} !important; border: 1px solid {LINE} !important; border-radius: 9px !important; padding: 0 12px !important; min-height: 34px !important; height: 34px !important; width: auto !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; cursor: pointer !important; position: relative !important; z-index: 25 !important; }}
-.stApp .stButton > button p, .stApp [data-testid="stFormSubmitButton"] > button p {{ color: {BTN_FG} !important; font-size: 12px !important; font-weight: 500 !important; margin: 0 !important; line-height: 1 !important; pointer-events: none !important; }}
+.stApp .stButton > button, .stApp [data-testid="stFormSubmitButton"] > button, .stApp [data-testid="stDownloadButton"] > button {{ background: {BTN_BG} !important; border: 1px solid {LINE} !important; border-radius: 9px !important; padding: 0 12px !important; min-height: 34px !important; height: 34px !important; width: auto !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; cursor: pointer !important; position: relative !important; z-index: 25 !important; }}
+.stApp .stButton > button p, .stApp [data-testid="stFormSubmitButton"] > button p, .stApp [data-testid="stDownloadButton"] > button p {{ color: {BTN_FG} !important; font-size: 12px !important; font-weight: 500 !important; margin: 0 !important; line-height: 1 !important; pointer-events: none !important; }}
 .stApp div[data-baseweb="input"], .stApp input, .stApp div[data-baseweb="select"] > div {{ background: {CARD} !important; color: {FG} !important; border-color: {LINE} !important; }}
 .stApp [data-testid="stRadio"] > div {{ background: {BG}; border: 1px solid {LINE}; border-radius: 9px; padding: 3px 8px; display: inline-flex; gap: 8px; }}
 .stApp [data-testid="stTabs"] [data-baseweb="tab-list"] {{ gap: 18px; }}
@@ -104,6 +104,28 @@ st.markdown(f"""
 .rc-bar {{ height: 5px; background: {LINE}; border-radius: 3px; overflow: hidden; }}
 .rc-bar > div {{ height: 100%; border-radius: 3px; }}
 .rc-note {{ font-size: 11px; color: {MUTED} !important; margin-top: 8px; }}
+.stApp [data-baseweb="select"] > div, .stApp [data-baseweb="select"] > div > div {{ background: {CARD} !important; color: {FG} !important; border-color: {LINE} !important; }}
+.stApp [data-baseweb="select"] input {{ background: transparent !important; color: {FG} !important; }}
+.stApp [data-baseweb="tag"] {{ background: {ACCENT} !important; color: {BG} !important; }}
+.stApp [data-baseweb="tag"] span, .stApp [data-baseweb="tag"] svg {{ color: {BG} !important; fill: {BG} !important; }}
+[data-baseweb="popover"] [data-baseweb="menu"], [data-baseweb="popover"] ul {{ background: {CARD} !important; }}
+[data-baseweb="popover"] li, [data-baseweb="popover"] li * {{ background: {CARD} !important; color: {FG} !important; }}
+[data-baseweb="popover"] li:hover, [data-baseweb="popover"] li:hover *, [data-baseweb="popover"] li[aria-selected="true"], [data-baseweb="popover"] li[aria-selected="true"] * {{ background: {BTN_BG} !important; }}
+.stApp [data-testid="stMultiSelect"] > div > div {{ background: {CARD} !important; border-color: {LINE} !important; }}
+.stApp [data-testid="stMultiSelect"] div > span > span {{ background: {ACCENT} !important; color: {BG} !important; }}
+.stApp [data-testid="stMultiSelect"] div > span > span * {{ color: {BG} !important; fill: {BG} !important; }}
+.stApp [data-testid="stMultiSelect"] button {{ color: {MUTED} !important; }}
+.stApp [data-testid="stMultiSelect"] input {{ background: transparent !important; }}
+.an-scroll {{ overflow-x: auto; background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; margin: 8px 0; }}
+.an-table, .an-table th, .an-table td {{ border-left: 0 !important; border-right: 0 !important; border-top: 0 !important; }}
+.an-table {{ width: 100%; min-width: 560px; border-collapse: collapse; font-size: 12.5px; }}
+.an-table th {{ text-align: left; font-size: 11px; font-weight: 500; color: {MUTED} !important; padding: 9px 10px; border-bottom: 1px solid {LINE}; white-space: nowrap; }}
+.an-table td {{ padding: 8px 10px; border-bottom: 1px solid {LINE}; white-space: nowrap; }}
+.an-table tr:last-child td {{ border-bottom: none; }}
+.an-table th.num, .an-table td.num {{ text-align: right; }}
+.cmp-svg {{ width: 100%; height: auto; display: block; }}
+.legend {{ display: flex; flex-wrap: wrap; gap: 12px; font-size: 11.5px; margin: 4px 0 8px; }}
+.legend i {{ display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }}
 .why {{ font-size: 10.5px; color: {MUTED} !important; line-height: 1.35; margin: -2px 0 6px; }}
 .danger-pill {{ font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 5px; background: {BTN_BG}; border: 1px solid {LINE}; }}
 .auth-row {{ display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 4px; }}
@@ -336,6 +358,43 @@ L["stock_note"] = (
 )
 
 L.update({
+    "analyst": "Analyst",
+    "an_title": "Analyst screener" if lang == "English" else "Analyst screener",
+    "an_note": (
+        "Sort, filter and download the data behind the Digest."
+        if lang == "English"
+        else "Digest ke peeche ka data sort, filter aur download karo."
+    ),
+    "an_minliq": "Min liquidity" if lang == "English" else "Kam se kam liquidity",
+    "an_maxdanger": "Max danger score" if lang == "English" else "Max danger score",
+    "an_csv": "Download CSV" if lang == "English" else "CSV download karo",
+    "an_basic": (
+        "Mint/Freeze and holder checks are included only for the first few tokens, so other scores are a basic version."
+        if lang == "English"
+        else "Mint/Freeze aur holder check sirf pehle kuch tokens ke liye hai, baaki scores basic version hain."
+    ),
+    "an_empty": "No tokens match these filters." if lang == "English" else "In filters se koi token nahi mila.",
+    "an_token": "Token",
+    "an_danger": "Danger",
+    "cmp_title": "Compare tokens" if lang == "English" else "Tokens compare karo",
+    "cmp_pick": "Pick up to 3 tokens" if lang == "English" else "3 tokens tak chuno",
+    "cmp_chart": (
+        "Last 3 days, price change from the start (%)"
+        if lang == "English"
+        else "Pichhle 3 din, shuru se price change (%)"
+    ),
+    "cmp_none": (
+        "Pick at least 2 tokens to compare."
+        if lang == "English"
+        else "Compare ke liye kam se kam 2 tokens chuno."
+    ),
+    "cmp_move3": "3-day move" if lang == "English" else "3 din ka move",
+    "cmp_auth": "Mint / Freeze",
+    "mk_cap": "Crypto market cap" if lang == "English" else "Crypto market cap",
+    "mk_chg": "Market 24h change" if lang == "English" else "Market 24h change",
+    "mk_btc": "BTC dominance",
+    "show_api": "Show API sources" if lang == "English" else "API sources dikhao",
+    "gt": "GeckoTerminal score",
     "top10": "Top 10 holders",
     "rc_fell": "Fell 50%+ from 3-day high" if lang == "English" else "3 din ke high se 50%+ gire",
     "rc_risky": "Look very risky" if lang == "English" else "Bahut risky lagte hain",
@@ -454,6 +513,7 @@ with hdr_menu:
             st.rerun()
         order = st.selectbox(L["sort"], range(6), format_func=lambda i: L["sorts"][i])
         hide = st.checkbox(L["hide"], value=True)
+        show_api = st.checkbox(L["show_api"], value=True)
         zones = {
             "India (IST)": "Asia/Kolkata",
             "UTC": "UTC",
@@ -591,10 +651,15 @@ def get_token_info(mint):
                 break
         except (TypeError, ValueError):
             pass
+    try:
+        gt = float(a.get("gt_score")) if a.get("gt_score") is not None else None
+    except (TypeError, ValueError):
+        gt = None
     return {
         "mint_on": is_authority_active(a.get("mint_authority")),
         "freeze_on": is_authority_active(a.get("freeze_authority")),
         "top10": top10,
+        "gt": gt,
     }
 
 
@@ -681,19 +746,37 @@ def get_top_mcap():
 
 
 @st.cache_data(ttl=1800, show_spinner=False)
-def from_peak(pool):
+def get_ohlcv(pool):
+    """Hourly closes for the last 72h: list of (timestamp, close)."""
     if not pool:
-        return None
+        return []
     js = api_get_json(
         f"{API}/networks/solana/pools/{pool}/ohlcv/hour",
         params={"limit": 72},
     )
     candles = (((js.get("data") or {}).get("attributes") or {}).get("ohlcv_list")) or []
-    candles = sorted(c for c in candles if len(c) >= 5 and c[0] >= time.time() - 72 * 3600)
-    closes = [float(c[4]) for c in candles]
+    return sorted(
+        (float(c[0]), float(c[4])) for c in candles if len(c) >= 5 and c[0] >= time.time() - 72 * 3600
+    )
+
+
+@st.cache_data(ttl=1800, show_spinner=False)
+def from_peak(pool):
+    closes = [c for _, c in get_ohlcv(pool)]
     if len(closes) < 2 or max(closes) <= 0:
         return None
     return (closes[-1] / max(closes) - 1) * 100
+
+
+@st.cache_data(ttl=600, show_spinner=False)
+def get_global():
+    js = api_get_json(f"{COINS_API}/global")
+    d = js.get("data") or {}
+    return {
+        "mcap": float((d.get("total_market_cap") or {}).get("usd") or 0),
+        "chg": d.get("market_cap_change_percentage_24h_usd"),
+        "btc": (d.get("market_cap_percentage") or {}).get("btc"),
+    }
 
 
 def age_hours(born):
@@ -907,6 +990,7 @@ def reality_check(rows, metrics):
         if en
         else "Neeche ke trending tokens par based hai. Girawat sirf 4 par check hoti hai."
     )
+    api_tag("onchain pool ohlcv (hourly candles)")
 
 
 def age(born):
@@ -1015,6 +1099,8 @@ def card(r, game=False):
     out += line(L["age"], age(r["born"]))
 
     info = r.get("info") or {}
+    if info.get("gt") is not None:
+        out += line(L["gt"], f"{info['gt']:.0f}/100")
     if info.get("top10") is not None:
         t10 = info["top10"]
         out += line(L["top10"], f"{t10:.0f}%", NEG_CLR if t10 >= 60 else None)
@@ -1260,11 +1346,12 @@ any_err = None
 results = {}
 
 with st.spinner(L["loading"]):
-    with ThreadPoolExecutor(max_workers=3) as ex:
+    with ThreadPoolExecutor(max_workers=4) as ex:
         futs = {
             "trending": ex.submit(get_pools, "networks/solana/trending_pools"),
             "new": ex.submit(get_pools, "networks/solana/new_pools"),
             "mcap": ex.submit(get_top_mcap),
+            "global": ex.submit(get_global),
         }
         for key, fut in futs.items():
             try:
@@ -1274,14 +1361,15 @@ with st.spinner(L["loading"]):
                 results[key] = data
             except Exception as exc:
                 msg = api_err_msg(exc)
-                if msg == L["rate_err"]:
+                if msg == L["rate_err"] and key != "global":
                     rate_limited = True
-                if key != "mcap":
+                if key not in ("mcap", "global"):
                     failed = True
                     any_err = msg
                 results[key] = backup.get(key) or []
 
 trending, new, mcap_coins = results["trending"], results["new"], results["mcap"]
+global_stats = results.get("global") or {}
 
 if not trending and not new and any_err:
     st.error(any_err)
@@ -1300,7 +1388,81 @@ def not_junk_new(r):
     return r["liq"] >= 1000 or r["vol"] >= 500
 
 
-tab1, tab4, tab2, tab3 = st.tabs([L["digest"], L["watchlist"], L["game"], L["about"]])
+def api_tag(text):
+    if show_api:
+        st.caption(f"Source: CoinGecko API · {text}")
+
+
+def compare_svg(series, colors):
+    """series: list of (label, [(ts, close), ...]) -> inline SVG, rebased to 0% at the start."""
+    W, H, PL, PR, PT, PB = 600, 250, 46, 12, 12, 24
+    lines, lo, hi, t0, t1 = [], 0.0, 0.0, None, None
+    for label, pts in series:
+        base = pts[0][1]
+        if base <= 0:
+            continue
+        pct = [(t, (c / base - 1) * 100) for t, c in pts]
+        lines.append((label, pct))
+        lo, hi = min(lo, min(p for _, p in pct)), max(hi, max(p for _, p in pct))
+        t0 = pct[0][0] if t0 is None else min(t0, pct[0][0])
+        t1 = pct[-1][0] if t1 is None else max(t1, pct[-1][0])
+    if not lines or t1 is None or t1 <= t0:
+        return ""
+    span = (hi - lo) or 1.0
+    lo -= span * 0.08
+    hi += span * 0.08
+    span = hi - lo
+
+    def X(t):
+        return PL + (t - t0) / (t1 - t0) * (W - PL - PR)
+
+    def Y(v):
+        return PT + (hi - v) / span * (H - PT - PB)
+
+    out = [f'<svg class="cmp-svg" viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg" role="img">']
+    for v in (hi, (hi + lo) / 2, lo):
+        out.append(f'<line x1="{PL}" x2="{W - PR}" y1="{Y(v):.1f}" y2="{Y(v):.1f}" stroke="{LINE}" stroke-width="1"/>')
+        out.append(f'<text x="{PL - 6}" y="{Y(v) + 4:.1f}" text-anchor="end" font-size="11" fill="{MUTED}">{v:+.0f}%</text>')
+    if lo < 0 < hi:
+        out.append(f'<line x1="{PL}" x2="{W - PR}" y1="{Y(0):.1f}" y2="{Y(0):.1f}" stroke="{MUTED}" stroke-width="1" stroke-dasharray="4 4"/>')
+    out.append(f'<text x="{PL}" y="{H - 6}" font-size="11" fill="{MUTED}">{"3 days ago" if lang == "English" else "3 din pehle"}</text>')
+    out.append(f'<text x="{W - PR}" y="{H - 6}" text-anchor="end" font-size="11" fill="{MUTED}">{"now" if lang == "English" else "abhi"}</text>')
+    for (label, pct), col in zip(lines, colors):
+        pts = " ".join(f"{X(t):.1f},{Y(p):.1f}" for t, p in pct)
+        out.append(f'<polyline points="{pts}" fill="none" stroke="{col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>')
+    out.append("</svg>")
+    return "".join(out)
+
+
+def _num(v, f="{:,.0f}"):
+    return f.format(v) if v is not None else "-"
+
+
+def analyst_rows():
+    info_map = {}
+    for r in list(tr) + list(nw):
+        if r.get("token") and r.get("info"):
+            info_map[r["token"]] = r["info"]
+    seen, out = set(), []
+    for r in list(tr) + list(nw):
+        key = r.get("pool") or r.get("token")
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        item = dict(r)
+        if r.get("token") in info_map and not item.get("info"):
+            item["info"] = info_map[r["token"]]
+        item["danger"] = danger_score(item)
+        item["ratio"] = vol_liq_ratio(item)
+        item["hrs"] = age_hours(item.get("born") or "")
+        out.append(item)
+    return out
+
+
+tr, nw = [], []
+tab1, tab_an, tab4, tab2, tab3 = st.tabs(
+    [L["digest"], L["analyst"], L["watchlist"], L["game"], L["about"]]
+)
 
 with tab1:
     with st.form("search_form", clear_on_submit=False):
@@ -1320,6 +1482,7 @@ with tab1:
     sq = st.session_state.get("search_q", "")
     if sq:
         st.subheader(L["results"])
+        api_tag("onchain search/pools")
         try:
             found = get_pools("search/pools", sq)
             best = {}
@@ -1400,12 +1563,15 @@ with tab1:
         st.link_button(L["post_x"], x_url)
 
     st.subheader(L["trending"])
+    api_tag("onchain trending_pools, token info")
     show(tr, order)
     st.subheader(L["new"])
     st.caption(L["new_note"])
+    api_tag("onchain new_pools")
     show(nw, order)
     st.subheader("Tokenized stocks (xStocks)")
     st.caption(L["stock_note"])
+    api_tag("onchain token pools")
     try:
         show(fetch_tokens_parallel(STOCKS))
     except Exception:
@@ -1413,11 +1579,197 @@ with tab1:
 
     st.subheader(L["top_mcap"])
     st.caption(L["mcap_note"])
+    api_tag("coins/markets")
     if mcap_coins:
         with guard():
             render_mcap_table(mcap_coins)
     else:
         st.caption(L["none"])
+
+with tab_an:
+    st.subheader(L["an_title"])
+    st.caption(L["an_note"])
+
+    if global_stats.get("mcap"):
+        gchg = global_stats.get("chg")
+        gclr = POS_CLR if (gchg or 0) >= 0 else NEG_CLR
+        st.markdown(
+            '<div class="rc-grid">'
+            f'<div class="rc-card"><div class="rc-num">{fmt_compact(global_stats["mcap"])}</div><div class="rc-lbl">{L["mk_cap"]}</div></div>'
+            + (
+                f'<div class="rc-card"><div class="rc-num" style="color:{gclr}">{gchg:+.1f}%</div><div class="rc-lbl">{L["mk_chg"]}</div></div>'
+                if gchg is not None
+                else ""
+            )
+            + (
+                f'<div class="rc-card"><div class="rc-num">{global_stats["btc"]:.1f}%</div><div class="rc-lbl">{L["mk_btc"]}</div></div>'
+                if global_stats.get("btc") is not None
+                else ""
+            )
+            + "</div>",
+            unsafe_allow_html=True,
+        )
+        api_tag("global")
+
+    with guard():
+        rows_an = analyst_rows()
+        min_liq = st.selectbox(L["an_minliq"], [0, 10000, 25000, 75000, 250000], format_func=lambda v: "any" if v == 0 else f"{v:,}+")
+        max_dg = st.slider(L["an_maxdanger"], 0, 10, 10)
+        sort_i = st.selectbox(L["sort"], range(5), format_func=lambda i: [L["vol"], L["liq"], L["chg24"], L["an_danger"], L["age"]][i], key="an_sort")
+
+        flt = [r for r in rows_an if r["liq"] >= min_liq and r["danger"] <= max_dg]
+        keyf = [
+            lambda r: r["vol"],
+            lambda r: r["liq"],
+            lambda r: r["ch"] if r["ch"] is not None else -1e18,
+            lambda r: r["danger"],
+            lambda r: -r["hrs"],
+        ][sort_i]
+        flt = sorted(flt, key=keyf, reverse=True)
+
+        if not flt:
+            st.caption(L["an_empty"])
+        else:
+            body = []
+            for r in flt:
+                ch = r["ch"]
+                ch_txt = "-" if ch is None else f"{ch:+.1f}%"
+                ch_clr = MUTED if ch is None else (POS_CLR if ch >= 0 else NEG_CLR)
+                dg = r["danger"]
+                dg_clr = NEG_CLR if dg >= 6 else MED_CLR if dg >= 3 else POS_CLR
+                body.append(
+                    "<tr>"
+                    f'<td><b>{display_name(r["name"])}</b></td>'
+                    f'<td class="num">&#36;{fmt_price(r["price"])}</td>'
+                    f'<td class="num" style="color:{ch_clr}">{ch_txt}</td>'
+                    f'<td class="num">{fmt_compact(r["liq"])}</td>'
+                    f'<td class="num">{fmt_compact(r["vol"])}</td>'
+                    f'<td class="num">{r["ratio"]:.1f}x</td>'
+                    f'<td class="num">{age(r.get("born") or "")}</td>'
+                    f'<td class="num" style="color:{dg_clr};font-weight:600">{dg}/10</td>'
+                    "</tr>"
+                )
+            st.markdown(
+                '<div class="an-scroll"><table class="an-table"><thead><tr>'
+                f'<th>{L["an_token"]}</th><th class="num">{L["price"]}</th><th class="num">{L["chg24"]}</th>'
+                f'<th class="num">{L["liq"]}</th><th class="num">{L["vol"]}</th><th class="num">{L["ratio"]}</th>'
+                f'<th class="num">{L["age"]}</th><th class="num">{L["an_danger"]}</th>'
+                "</tr></thead><tbody>" + "".join(body) + "</tbody></table></div>",
+                unsafe_allow_html=True,
+            )
+            st.caption(L["an_basic"])
+            api_tag("onchain trending_pools, new_pools")
+
+            stamp_txt = datetime.fromtimestamp(float(stamp), timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+            csv_lines = ["token,price_usd,change_24h_pct,liquidity_usd,volume_24h_usd,vol_liq_ratio,pool_age_hours,danger_score,pool,mint,source,fetched_at"]
+            for r in flt:
+                nm = str(r["name"] or "").replace('"', "'")
+                csv_lines.append(
+                    f'"{nm}",{r["price"]},{"" if r["ch"] is None else round(r["ch"], 2)},{round(r["liq"], 2)},'
+                    f'{round(r["vol"], 2)},{round(r["ratio"], 2)},{round(r["hrs"], 1)},{r["danger"]},'
+                    f'{r["pool"]},{r["token"]},Data by CoinGecko API,{stamp_txt}'
+                )
+            st.download_button(
+                L["an_csv"],
+                "\n".join(csv_lines),
+                file_name="solana_digest_screener.csv",
+                mime="text/csv",
+                key="an_csv_btn",
+            )
+
+    st.subheader(L["cmp_title"])
+    with guard():
+        pool_rows = [r for r in rows_an if r.get("pool")]
+        labels, seen_l = {}, {}
+        for r in pool_rows:
+            base = str(r["name"] or "?").strip() or "?"
+            seen_l[base] = seen_l.get(base, 0) + 1
+            lab = base if seen_l[base] == 1 else f"{base} #{seen_l[base]}"
+            labels[lab] = r
+        opts = list(labels)
+        if "cmp_pick" not in st.session_state:
+            st.session_state["cmp_pick"] = opts[:3]
+        st.session_state["cmp_pick"] = [x for x in st.session_state["cmp_pick"] if x in labels][:3]
+        picked = st.multiselect(L["cmp_pick"], opts, key="cmp_pick", max_selections=3)
+
+        if len(picked) < 2:
+            st.caption(L["cmp_none"])
+        else:
+            chosen_rows = enrich_selected_tokens([labels[p] for p in picked], limit=3)
+            palette = [ACCENT, MED_CLR, "#a78bfa"]
+            series, used = [], []
+            with ThreadPoolExecutor(max_workers=3) as ex:
+                futs = {p: ex.submit(get_ohlcv, labels[p]["pool"]) for p in picked}
+                for p in picked:
+                    try:
+                        pts = futs[p].result()
+                    except Exception:
+                        pts = []
+                    if len(pts) >= 2:
+                        series.append((p, pts))
+                        used.append(p)
+            svg = compare_svg(series, palette)
+            st.caption(L["cmp_chart"])
+            if svg:
+                legend = "".join(
+                    f'<span><i style="background:{palette[i]}"></i>{display_name(p)}</span>' for i, p in enumerate(used)
+                )
+                st.markdown(f'<div class="legend">{legend}</div>{svg}', unsafe_allow_html=True)
+            else:
+                st.caption(L["err"])
+            api_tag("onchain pool ohlcv, token info")
+
+            move3 = {}
+            for p, pts in series:
+                move3[p] = (pts[-1][1] / pts[0][1] - 1) * 100 if pts[0][1] > 0 else None
+
+            def cmp_row(label, fn):
+                cells = "".join(f'<td class="num">{fn(i, p)}</td>' for i, p in enumerate(picked))
+                return f"<tr><td>{label}</td>{cells}</tr>"
+
+            def dg_cell(i, p):
+                d = danger_score(chosen_rows[i])
+                clr = NEG_CLR if d >= 6 else MED_CLR if d >= 3 else POS_CLR
+                return f'<span style="color:{clr};font-weight:600">{d}/10</span>'
+
+            def auth_cell(i, p):
+                inf = chosen_rows[i].get("info") or {}
+                if "mint_on" not in inf and "freeze_on" not in inf:
+                    return "-"
+                return ("Mint ON" if inf.get("mint_on") else "Mint OFF") + " / " + ("Freeze ON" if inf.get("freeze_on") else "Freeze OFF")
+
+            def t10_cell(i, p):
+                t = (chosen_rows[i].get("info") or {}).get("top10")
+                return "-" if t is None else f"{t:.0f}%"
+
+            def gt_cell(i, p):
+                g = (chosen_rows[i].get("info") or {}).get("gt")
+                return "-" if g is None else f"{g:.0f}/100"
+
+            def mv_cell(i, p):
+                m = move3.get(p)
+                return "-" if m is None else f"{m:+.1f}%"
+
+            head_cells = "".join(f'<th class="num">{display_name(p)}</th>' for p in picked)
+            rows_html = "".join(
+                [
+                    cmp_row(L["an_danger"], dg_cell),
+                    cmp_row(L["liq"], lambda i, p: fmt_compact(labels[p]["liq"])),
+                    cmp_row(L["vol"], lambda i, p: fmt_compact(labels[p]["vol"])),
+                    cmp_row(L["ratio"], lambda i, p: f'{vol_liq_ratio(labels[p]):.1f}x'),
+                    cmp_row(L["age"], lambda i, p: age(labels[p].get("born") or "")),
+                    cmp_row(L["chg24"], lambda i, p: "-" if labels[p]["ch"] is None else f'{labels[p]["ch"]:+.1f}%'),
+                    cmp_row(L["cmp_move3"], mv_cell),
+                    cmp_row(L["top10"], t10_cell),
+                    cmp_row(L["cmp_auth"], auth_cell),
+                    cmp_row(L["gt"], gt_cell),
+                ]
+            )
+            st.markdown(
+                f'<div class="an-scroll"><table class="an-table"><thead><tr><th></th>{head_cells}</tr></thead>'
+                f"<tbody>{rows_html}</tbody></table></div>",
+                unsafe_allow_html=True,
+            )
 
 with tab4:
     st.subheader(L["watchlist"])
@@ -1639,7 +1991,7 @@ with tab3:
     st.markdown("#### " + ("Where the data comes from" if en_a else "Data kahan se aata hai"))
     st.markdown(
         "- **CoinGecko API (onchain):** `trending_pools`, `new_pools`, `search/pools`, token pools, token info, pool OHLCV\n"
-        "- **CoinGecko API:** `coins/markets` for the top 10 Solana coins\n"
+        "- **CoinGecko API:** `coins/markets` for the top 10 Solana coins, `global` for the market strip\n"
         "- **Solana:** pool data, Mint/Freeze authority, holders, wallet tokens (public Solana RPC)"
     )
 
