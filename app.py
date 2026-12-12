@@ -96,6 +96,14 @@ st.markdown(f"""
 .nm {{ font-weight: 600; font-size: 13px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
 .risk-row {{ display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }}
 .risk-txt {{ font-size: 11px; font-weight: 600; }}
+.rc-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-top: 8px; }}
+.rc-card {{ background: {BG}; border: 1px solid {LINE}; border-radius: 10px; padding: 9px 10px; }}
+.rc-num {{ font-size: 22px; font-weight: 600; line-height: 1.1; }}
+.rc-num small {{ font-size: 12px; font-weight: 500; opacity: 0.6; margin-left: 1px; }}
+.rc-lbl {{ font-size: 11px; color: {MUTED} !important; margin: 3px 0 6px; line-height: 1.3; }}
+.rc-bar {{ height: 5px; background: {LINE}; border-radius: 3px; overflow: hidden; }}
+.rc-bar > div {{ height: 100%; border-radius: 3px; }}
+.rc-note {{ font-size: 11px; color: {MUTED} !important; margin-top: 8px; }}
 .why {{ font-size: 10.5px; color: {MUTED} !important; line-height: 1.35; margin: -2px 0 6px; }}
 .danger-pill {{ font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 5px; background: {BTN_BG}; border: 1px solid {LINE}; }}
 .auth-row {{ display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 4px; }}
@@ -328,6 +336,16 @@ L["stock_note"] = (
 )
 
 L.update({
+    "top10": "Top 10 holders",
+    "rc_fell": "Fell 50%+ from 3-day high" if lang == "English" else "3 din ke high se 50%+ gire",
+    "rc_risky": "Look very risky" if lang == "English" else "Bahut risky lagte hain",
+    "rc_thin": "Little money in pool" if lang == "English" else "Pool mein paisa kam",
+    "rc_avg": "Average danger score" if lang == "English" else "Average danger score",
+    "rc_note": (
+        "Little money in the pool means the price can swing fast."
+        if lang == "English"
+        else "Pool mein paisa kam ho to price jaldi upar-neeche ho sakta hai."
+    ),
     "post_x": "Post on X" if lang == "English" else "X pe post karo",
     "wl_examples": "Try 3 example tokens" if lang == "English" else "3 example tokens try karo",
     "g_risk": "Safe / Risky",
@@ -564,9 +582,19 @@ def get_token_info(mint):
         return {}
     js = api_get_json(f"{API}/networks/solana/tokens/{mint}/info")
     a = ((js.get("data") or {}).get("attributes")) or {}
+    dist = ((a.get("holders") or {}).get("distribution_percentage")) or {}
+    top10 = None
+    for key in ("top_10", "top10"):
+        try:
+            if dist.get(key) is not None:
+                top10 = float(dist[key])
+                break
+        except (TypeError, ValueError):
+            pass
     return {
         "mint_on": is_authority_active(a.get("mint_authority")),
         "freeze_on": is_authority_active(a.get("freeze_authority")),
+        "top10": top10,
     }
 
 
@@ -723,6 +751,13 @@ def danger_score(r):
     if info.get("mint_on") or info.get("freeze_on"):
         pts += 1.0
 
+    top10 = info.get("top10")
+    if top10 is not None:
+        if top10 >= 80:
+            pts += 2.0
+        elif top10 >= 60:
+            pts += 1.0
+
     return min(10, int(round(pts)))
 
 
@@ -753,6 +788,12 @@ def danger_reasons(r):
         out.append(f"Volume is {ratio:.0f}x liquidity" if en else f"Volume liquidity se {ratio:.0f}x zyada")
     if ch <= -20 or abs(ch) >= 60:
         out.append(f"Big 24h move ({ch:+.0f}%)" if en else f"24h mein bada move ({ch:+.0f}%)")
+    if (info.get("top10") or 0) >= 60:
+        out.append(
+            f"Top 10 holders own {info['top10']:.0f}%"
+            if en
+            else f"Top 10 holders ke paas {info['top10']:.0f}%"
+        )
     if info.get("mint_on") or info.get("freeze_on"):
         out.append("Mint/Freeze authority is ON" if en else "Mint/Freeze authority ON hai")
     if not out:
@@ -804,29 +845,38 @@ def reality_check(rows, metrics):
 
     title_lbl = "Reality check" if en else "Asli haal"
     total = metrics["total"]
-    lines = []
-    if falls:
-        lines.append(
-            f"{bad} of {len(falls)} tokens we checked have fallen more than half from their 3-day high."
-            if en
-            else f"{len(falls)} mein se {bad} tokens 3 din ke sabse ooche price se aadhe se zyada gir chuke hain."
+
+    def metric_card(num, den_txt, label, ratio, color):
+        pct = max(0, min(100, round(ratio * 100)))
+        return (
+            '<div class="rc-card">'
+            f'<div class="rc-num" style="color:{color}">{num}<small>{den_txt}</small></div>'
+            f'<div class="rc-lbl">{label}</div>'
+            f'<div class="rc-bar"><div style="width:{pct}%;background:{color}"></div></div>'
+            '</div>'
         )
-    lines.append(
-        f"{len(metrics['high_risk'])} of {total} look very risky."
-        if en
-        else f"{total} mein se {len(metrics['high_risk'])} bahut risky lagte hain."
-    )
-    lines.append(
-        f"{len(metrics['thin'])} of {total} trade a lot but have little money in the pool, so the price can swing fast."
-        if en
-        else f"{total} mein se {len(metrics['thin'])} mein trading bahut hai par pool mein paisa kam hai, isliye price jaldi upar-neeche ho sakta hai."
-    )
-    head = "<br>".join(lines)
+
+    def level_clr(ratio):
+        return NEG_CLR if ratio >= 0.5 else MED_CLR if ratio >= 0.25 else POS_CLR
+
+    cards = []
+    if falls:
+        ratio = bad / len(falls)
+        cards.append(metric_card(bad, f"/{len(falls)}", L["rc_fell"], ratio, level_clr(ratio)))
+    n_high = len(metrics["high_risk"])
+    n_thin = len(metrics["thin"])
+    if total:
+        cards.append(metric_card(n_high, f"/{total}", L["rc_risky"], n_high / total, level_clr(n_high / total)))
+        cards.append(metric_card(n_thin, f"/{total}", L["rc_thin"], n_thin / total, level_clr(n_thin / total)))
+        avg = sum(danger_score(r) for r in rows) / len(rows)
+        avg_clr = NEG_CLR if avg >= 6 else MED_CLR if avg >= 3 else POS_CLR
+        cards.append(metric_card(f"{avg:.1f}", "/10", L["rc_avg"], avg / 10, avg_clr))
 
     st.markdown(
         f'<div class="reality-box">'
         f'<div class="reality-title">{title_lbl}</div>'
-        f'<p class="reality-stat">{head}</p>'
+        f'<div class="rc-grid">{"".join(cards)}</div>'
+        f'<div class="rc-note">{L["rc_note"]}</div>'
         f'</div>',
         unsafe_allow_html=True,
     )
@@ -965,6 +1015,9 @@ def card(r, game=False):
     out += line(L["age"], age(r["born"]))
 
     info = r.get("info") or {}
+    if info.get("top10") is not None:
+        t10 = info["top10"]
+        out += line(L["top10"], f"{t10:.0f}%", NEG_CLR if t10 >= 60 else None)
     if "mint_on" in info or "freeze_on" in info:
         m_on = bool(info.get("mint_on"))
         f_on = bool(info.get("freeze_on"))
@@ -1546,7 +1599,24 @@ with tab2:
 
 with tab3:
     en_a = lang == "English"
-    st.markdown(f'<div class="box">{safe(L["info"])}</div>', unsafe_allow_html=True)
+
+    st.markdown("#### " + ("The problem" if en_a else "Problem kya hai"))
+    st.write(
+        "New Solana tokens appear every minute, and many are rug pulls. Beginners only see the price. "
+        "They don't see that the pool has very little money, or that the creator can still mint more tokens."
+        if en_a
+        else "Solana pe har minute naye tokens aate hain, aur kaafi rug pull hote hain. Beginners sirf price dekhte hain. "
+        "Unhe pata nahi chalta ki pool mein paisa bahut kam hai, ya creator abhi bhi naye tokens bana sakta hai."
+    )
+
+    st.markdown("#### " + ("What this app does" if en_a else "Ye app kya karta hai"))
+    st.write(
+        "It gives every token a Danger Score from 0 to 10 and shows the reasons in plain words, "
+        "so you can check a token in a few seconds before you trade."
+        if en_a
+        else "Ye har token ko 0 se 10 ka Danger Score deta hai aur saaf shabdon mein wajah dikhata hai, "
+        "taaki trade se pehle kuch second mein token check kar sako."
+    )
 
     st.markdown("#### " + ("How the Danger Score is built" if en_a else "Danger Score kaise banta hai"))
     st.markdown(
@@ -1555,24 +1625,42 @@ with tab3:
         "| Pool age under 6h / 24h / 72h | 2 / 1.5 / 1 |\n"
         "| 24h volume is 10x / 20x / 40x the liquidity | 1.2 / 2 / 2.5 |\n"
         "| Big 24h price move | 0.6 to 2 |\n"
-        "| Mint or Freeze authority is ON | 1 |"
+        "| Mint or Freeze authority is ON | 1 |\n"
+        "| Top 10 holders own 60% / 80% or more | 1 / 2 |"
     )
     st.caption(
-        "Total is rounded and capped at 10. 0-2 low risk, 3-5 medium, 6-10 high."
+        "Total is rounded and capped at 10. 0-2 low risk, 3-5 medium, 6-10 high. "
+        "Holder data is used when CoinGecko has it for the token."
         if en_a
-        else "Total round hota hai aur 10 pe ruk jata hai. 0-2 kam risk, 3-5 medium, 6-10 zyada risk."
+        else "Total round hota hai aur 10 pe ruk jata hai. 0-2 kam risk, 3-5 medium, 6-10 zyada risk. "
+        "Holder data tab use hota hai jab CoinGecko ke paas wo token ke liye ho."
     )
 
     st.markdown("#### " + ("Where the data comes from" if en_a else "Data kahan se aata hai"))
     st.markdown(
         "- **CoinGecko API (onchain):** `trending_pools`, `new_pools`, `search/pools`, token pools, token info, pool OHLCV\n"
         "- **CoinGecko API:** `coins/markets` for the top 10 Solana coins\n"
-        "- **Solana:** pool data, Mint/Freeze authority, wallet tokens (public Solana RPC)"
+        "- **Solana:** pool data, Mint/Freeze authority, holders, wallet tokens (public Solana RPC)"
     )
-    st.caption(
-        "Mint/Freeze badges are checked for the first few tokens in each list, to stay inside API limits."
+
+    st.markdown("#### " + ("Limits" if en_a else "Limits"))
+    st.write(
+        "The score is a simple rule-based check, not a guarantee and not financial advice. "
+        "Mint/Freeze and holder checks run only for the first few tokens in each list, to stay inside API limits."
         if en_a
-        else "Mint/Freeze badges har list ke pehle kuch tokens ke liye check hote hain, taaki API limit na toote."
+        else "Score ek simple rule-based check hai, guarantee nahi aur financial advice nahi. "
+        "Mint/Freeze aur holder check har list ke pehle kuch tokens par hi chalta hai, taaki API limit na toote."
+    )
+
+    st.markdown("#### " + ("Ideas for next" if en_a else "Aage ke ideas"))
+    st.markdown(
+        "- Holder and authority checks for more tokens\n"
+        "- LP lock check\n"
+        "- Price alerts on your watchlist"
+        if en_a
+        else "- Zyada tokens ke liye holder aur authority check\n"
+        "- LP lock check\n"
+        "- Watchlist pe price alerts"
     )
     st.caption("Built for the Long Tail hackathon by CoinGecko API and Superteam.")
 
