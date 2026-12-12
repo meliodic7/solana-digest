@@ -44,143 +44,222 @@ def toggle_theme():
 
 is_soft = theme == "Soft"
 
-BG = "#f4f3ef" if is_soft else "#08090a"
-FG = "#18181b" if is_soft else "#f3f4f6"
-CARD = "#fbfaf8" if is_soft else "#111316"
-LINE = "#d6d3c9" if is_soft else "#22252a"
-MUTED = "#57534e" if is_soft else "#7c828a"
-PLACEHOLDER = "#78716c" if is_soft else "#6b7280"
-ACCENT = "#2563eb" if is_soft else "#34d399"
-BTN_BG = "#e7e5dd" if is_soft else "#14171b"
-BTN_FG = "#18181b" if is_soft else "#f3f4f6"
-CODE_BG = "#efede6" if is_soft else "#181b20"
-POS_CLR = "#15803d" if is_soft else "#34d399"
-NEG_CLR = "#b91c1c" if is_soft else "#ef4444"
-MED_CLR = "#b45309" if is_soft else "#eab308"
-POS_PILL_BG = "rgba(21, 128, 61, 0.12)" if is_soft else "rgba(52, 211, 153, 0.12)"
-NEG_PILL_BG = "rgba(185, 28, 28, 0.12)" if is_soft else "rgba(239, 68, 68, 0.14)"
-HOVER_BG = "rgba(24, 24, 27, 0.03)" if is_soft else "rgba(255, 255, 255, 0.02)"
+BG = "#e8e6e1" if is_soft else "#0b0c0e"
+FG = "#141416" if is_soft else "#f4f4f5"
+CARD = "#f5f4f0" if is_soft else "#14161a"
+LINE = "#c4c0b6" if is_soft else "#2a2e35"
+MUTED = "#4b4944" if is_soft else "#9ca3af"
+PLACEHOLDER = "#6c6962" if is_soft else "#71717a"
+ACCENT = "#dc2626" if is_soft else "#ef4444"
+ACCENT_ALT = "#1d4ed8" if is_soft else "#38bdf8"
+BTN_BG = "#dcd9d0" if is_soft else "#1b1e24"
+BTN_FG = "#141416" if is_soft else "#f4f4f5"
+CODE_BG = "#e2dfd7" if is_soft else "#1f232a"
+POS_CLR = "#15803d" if is_soft else "#4ade80"
+NEG_CLR = "#b91c1c" if is_soft else "#f87171"
+MED_CLR = "#b45309" if is_soft else "#facc15"
+POS_PILL_BG = "rgba(21, 128, 61, 0.14)" if is_soft else "rgba(74, 222, 128, 0.14)"
+NEG_PILL_BG = "rgba(185, 28, 28, 0.14)" if is_soft else "rgba(248, 113, 113, 0.16)"
+HOVER_BG = "rgba(20, 20, 22, 0.04)" if is_soft else "rgba(255, 255, 255, 0.03)"
+GRUNGE_BG = (
+    "repeating-linear-gradient(135deg, rgba(220,38,38,0.04) 0px, rgba(220,38,38,0.04) 2px, transparent 2px, transparent 10px)"
+    if is_soft
+    else "repeating-linear-gradient(135deg, rgba(239,68,68,0.045) 0px, rgba(239,68,68,0.045) 2px, transparent 2px, transparent 11px)"
+)
 
 st.markdown(f"""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap');
 :root {{ --primary-color: {ACCENT}; }}
-.stApp {{ background: {BG}; font-family: 'Inter', sans-serif; }}
+
+@keyframes fadeSlideUp {{
+  from {{ opacity: 0; transform: translateY(8px); }}
+  to {{ opacity: 1; transform: translateY(0); }}
+}}
+@keyframes subtlePulse {{
+  0%, 100% {{ box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.25); }}
+  50% {{ box-shadow: 0 0 14px 1px rgba(239, 68, 68, 0.18); }}
+}}
+@keyframes revealDrop {{
+  from {{ opacity: 0; transform: translateY(-4px); }}
+  to {{ opacity: 1; transform: translateY(0); }}
+}}
+@keyframes barSweep {{
+  from {{ transform: scaleX(0); transform-origin: left; }}
+  to {{ transform: scaleX(1); transform-origin: left; }}
+}}
+
+.stApp {{
+  background-color: {BG};
+  background-image: {GRUNGE_BG};
+  font-family: 'Inter', sans-serif;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}}
 [data-testid="stHeader"] {{ background: transparent; pointer-events: none; }}
 [data-testid="stToolbar"] {{ display: none; }}
 .stApp, .stApp p, .stApp span, .stApp label, .stApp h1, .stApp h2, .stApp h3,
 .stApp div[data-testid="stCaptionContainer"] {{ color: {FG} !important; }}
 .stApp input::placeholder {{ color: {PLACEHOLDER} !important; opacity: 1 !important; }}
 
+.grunge-banner {{
+  background: {CARD};
+  border: 1px solid {LINE};
+  border-left: 4px solid {ACCENT};
+  border-radius: 6px;
+  padding: 12px 16px;
+  margin: 6px 0 12px;
+  animation: fadeSlideUp 0.35s ease-out both;
+}}
 .eyebrow {{
-  font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase;
-  color: {MUTED} !important; margin: 0; line-height: 30px; white-space: nowrap;
+  font-size: 10.5px; letter-spacing: 0.15em; text-transform: uppercase;
+  color: {ACCENT} !important; font-weight: 700; margin: 0; line-height: 30px; white-space: nowrap;
 }}
 .hero {{
-  font-size: clamp(28px, 4.2vw, 42px); line-height: 1.08; font-weight: 700;
-  letter-spacing: -0.025em; margin: 2px 0 4px; color: {FG};
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(28px, 4.4vw, 44px); line-height: 1.04; font-weight: 700;
+  letter-spacing: -0.02em; text-transform: uppercase; margin: 2px 0 4px; color: {FG};
 }}
-.hero .accent {{ color: {ACCENT} !important; }}
-.hero-sub {{ font-size: 12.5px; color: {MUTED} !important; margin: 0 0 10px; line-height: 1.35; }}
+.hero .accent {{
+  color: {ACCENT} !important;
+  border-bottom: 2px solid {ACCENT};
+  padding-bottom: 1px;
+}}
+.hero-sub {{ font-size: 12.5px; color: {MUTED} !important; margin: 0; line-height: 1.35; }}
 
 .kpi-strip {{
   display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px; margin: 6px 0 12px;
+  gap: 8px; margin: 8px 0 12px;
+  animation: fadeSlideUp 0.4s ease-out both;
 }}
 .kpi-card {{
-  background: {CARD}; border: 1px solid {LINE}; border-radius: 10px;
-  padding: 8px 10px; min-width: 0;
+  background: {CARD}; border: 1px solid {LINE}; border-top: 2px solid {ACCENT};
+  border-radius: 6px; padding: 9px 11px; min-width: 0;
+  transition: transform 0.2s ease, border-color 0.2s ease;
 }}
-.kpi-lbl {{ font-size: 10.5px; color: {MUTED} !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
-.kpi-val {{ font-size: 16px; font-weight: 700; line-height: 1.2; color: {FG}; margin-top: 2px; }}
+.kpi-card:hover {{ transform: translateY(-2px); border-color: {ACCENT}; }}
+.kpi-lbl {{
+  font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em;
+  color: {MUTED} !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}}
+.kpi-val {{ font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 700; line-height: 1.2; color: {FG}; margin-top: 2px; }}
 .kpi-sub {{ font-size: 10px; color: {MUTED} !important; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
 
 .sec-hdr {{
   display: flex; align-items: baseline; justify-content: space-between;
-  gap: 8px; margin: 12px 0 6px;
+  gap: 8px; margin: 14px 0 6px; padding-bottom: 4px; border-bottom: 1px solid {LINE};
 }}
-.sec-title {{ font-size: 15px; font-weight: 600; color: {FG}; margin: 0; }}
+.sec-title {{
+  font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.03em; color: {FG}; margin: 0;
+}}
 .sec-meta {{ font-size: 10.5px; color: {MUTED} !important; }}
 
 .stApp .stButton > button,
 .stApp [data-testid="stFormSubmitButton"] > button,
 .stApp [data-testid="stDownloadButton"] > button {{
   background: {BTN_BG} !important; border: 1px solid {LINE} !important;
-  border-radius: 8px !important; padding: 0 10px !important;
+  border-radius: 6px !important; padding: 0 11px !important;
   min-height: 30px !important; height: 30px !important; width: auto !important;
   display: inline-flex !important; align-items: center !important; justify-content: center !important;
   cursor: pointer !important; position: relative !important; z-index: 25 !important;
+  transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease !important;
+}}
+.stApp .stButton > button:hover,
+.stApp [data-testid="stFormSubmitButton"] > button:hover,
+.stApp [data-testid="stDownloadButton"] > button:hover {{
+  transform: translateY(-1px) !important; border-color: {ACCENT} !important;
 }}
 .stApp .stButton > button p,
 .stApp [data-testid="stFormSubmitButton"] > button p,
 .stApp [data-testid="stDownloadButton"] > button p {{
-  color: {BTN_FG} !important; font-size: 11.5px !important; font-weight: 500 !important;
+  color: {BTN_FG} !important; font-size: 11.5px !important; font-weight: 600 !important;
   margin: 0 !important; line-height: 1 !important; pointer-events: none !important;
 }}
 
 .stApp div[data-baseweb="input"], .stApp input, .stApp div[data-baseweb="select"] > div {{
   background: {CARD} !important; color: {FG} !important; border-color: {LINE} !important;
-  min-height: 30px !important;
+  border-radius: 6px !important; min-height: 30px !important;
 }}
 .stApp input {{ font-size: 12px !important; padding-top: 4px !important; padding-bottom: 4px !important; }}
-.stApp [data-testid="stForm"] {{ padding: 6px 8px !important; border-radius: 10px !important; }}
+.stApp [data-testid="stForm"] {{
+  padding: 6px 8px !important; border-radius: 6px !important;
+  background: {CARD} !important; border: 1px solid {LINE} !important;
+}}
 
 .stApp [data-testid="stRadio"] > div {{
-  background: {BG}; border: 1px solid {LINE}; border-radius: 8px;
+  background: {BG}; border: 1px solid {LINE}; border-radius: 6px;
   padding: 2px 6px; display: inline-flex; gap: 6px;
 }}
-.stApp [data-testid="stTabs"] [data-baseweb="tab-list"] {{ gap: 14px; }}
-.stApp [data-testid="stTabs"] button {{ padding-left: 0 !important; padding-right: 0 !important; font-size: 12.5px !important; }}
+.stApp [data-testid="stTabs"] [data-baseweb="tab-list"] {{ gap: 16px; }}
+.stApp [data-testid="stTabs"] button {{
+  padding-left: 0 !important; padding-right: 0 !important;
+  font-family: 'Space Grotesk', sans-serif !important; font-weight: 600 !important;
+  text-transform: uppercase !important; font-size: 12px !important; letter-spacing: 0.04em !important;
+  transition: color 0.18s ease !important;
+}}
 .stApp [data-testid="stTabs"] button[aria-selected="true"] {{
   color: {ACCENT} !important; border-bottom-color: {ACCENT} !important;
 }}
 
 .reality-box {{
   position: relative; overflow: hidden; background: {CARD}; border: 1px solid {LINE};
-  border-top: 2px solid {ACCENT} !important; border-radius: 10px;
+  border-top: 3px solid {ACCENT} !important; border-radius: 6px;
   padding: 10px 12px; margin: 6px 0 10px;
+  animation: fadeSlideUp 0.35s ease-out both;
 }}
-.reality-title {{ font-size: 13px; font-weight: 600; color: {FG}; margin-bottom: 5px; }}
+.reality-title {{
+  font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.04em; color: {FG}; margin-bottom: 5px;
+}}
 .reality-stat {{ font-size: 13px; font-weight: 500; color: {FG}; margin: 0; line-height: 1.4; }}
 
 .grid {{
   display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 9px;
 }}
 .card, .box {{
-  background: {CARD}; border: 1px solid {LINE}; border-radius: 10px; padding: 9px 10px;
+  background: {CARD}; border: 1px solid {LINE}; border-radius: 6px; padding: 9px 10px;
   min-width: 0;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }}
-.card:hover {{ border-color: {ACCENT}; }}
+.card:hover {{
+  transform: translateY(-2px);
+  border-color: {ACCENT};
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+}}
 .box {{ margin-bottom: 8px; }}
 .top {{ display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }}
-.logo {{ width: 20px; height: 20px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }}
+.logo {{ width: 20px; height: 20px; border-radius: 4px; object-fit: cover; flex-shrink: 0; }}
 .ph {{
   display: flex; align-items: center; justify-content: center;
-  background: {LINE}; font-size: 10px; font-weight: 600;
+  background: {LINE}; font-size: 10px; font-weight: 700;
 }}
 .nm {{
-  font-weight: 600; font-size: 12.5px; flex: 1; min-width: 0;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 12.5px;
+  flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }}
 .risk-row {{
   display: flex; justify-content: space-between; align-items: center;
   gap: 4px; margin-bottom: 4px; flex-wrap: wrap;
 }}
-.risk-txt {{ font-size: 10.5px; font-weight: 600; }}
+.risk-txt {{ font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }}
 .verdict-pill {{
-  font-size: 10px; font-weight: 500; padding: 1px 5px; border-radius: 5px;
+  font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 4px;
   background: {BTN_BG}; border: 1px solid {LINE}; white-space: nowrap;
 }}
 .danger-details {{ margin: 3px 0 5px; }}
 .danger-summary {{
-  list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;
-  font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 5px;
+  list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+  font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 4px;
   background: {BTN_BG}; border: 1px solid {LINE}; user-select: none;
+  transition: border-color 0.16s ease, transform 0.16s ease;
 }}
+.danger-summary:hover {{ border-color: {ACCENT}; transform: translateY(-1px); }}
 .danger-summary::-webkit-details-marker {{ display: none; }}
 .reason-box {{
-  margin-top: 4px; padding: 6px 8px; border-radius: 7px;
-  background: {BG}; border: 1px solid {LINE}; font-size: 10.5px; line-height: 1.4;
+  margin-top: 4px; padding: 6px 8px; border-radius: 4px;
+  background: {BG}; border: 1px solid {LINE}; border-left: 2px solid {ACCENT};
+  font-size: 10.5px; line-height: 1.4;
+  animation: revealDrop 0.2s ease-out both;
 }}
 .reason-box ul {{ margin: 3px 0 0 14px; padding: 0; }}
 .reason-box li {{ margin-bottom: 2px; }}
@@ -189,27 +268,29 @@ st.markdown(f"""
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 6px;
 }}
 .rc-card {{
-  background: {BG}; border: 1px solid {LINE}; border-radius: 8px; padding: 7px 8px; min-width: 0;
+  background: {BG}; border: 1px solid {LINE}; border-radius: 6px; padding: 7px 8px; min-width: 0;
 }}
-.rc-num {{ font-size: 16px; font-weight: 700; line-height: 1.15; }}
+.rc-num {{ font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 700; line-height: 1.15; }}
 .rc-num small {{ font-size: 10.5px; font-weight: 500; opacity: 0.65; margin-left: 2px; }}
 .rc-lbl {{ font-size: 10.5px; color: {MUTED} !important; margin: 2px 0 4px; line-height: 1.25; }}
-.rc-bar {{ height: 4px; background: {LINE}; border-radius: 3px; overflow: hidden; }}
-.rc-bar > div {{ height: 100%; border-radius: 3px; }}
+.rc-bar {{ height: 4px; background: {LINE}; border-radius: 2px; overflow: hidden; }}
+.rc-bar > div {{ height: 100%; border-radius: 2px; animation: barSweep 0.55s ease-out both; }}
 .rc-note {{ font-size: 10.5px; color: {MUTED} !important; margin-top: 6px; }}
 
 .mover-item {{
   display: flex; align-items: center; justify-content: space-between;
   gap: 6px; padding: 4px 0; border-bottom: 1px solid {LINE}; font-size: 11.5px;
+  transition: padding-left 0.16s ease;
 }}
+.mover-item:hover {{ padding-left: 3px; }}
 .mover-item:last-child {{ border-bottom: none; }}
 
 .stApp [data-baseweb="select"] > div, .stApp [data-baseweb="select"] > div > div {{
   background: {CARD} !important; color: {FG} !important; border-color: {LINE} !important;
 }}
 .stApp [data-baseweb="select"] input {{ background: transparent !important; color: {FG} !important; }}
-.stApp [data-baseweb="tag"] {{ background: {ACCENT} !important; color: {BG} !important; }}
-.stApp [data-baseweb="tag"] span, .stApp [data-baseweb="tag"] svg {{ color: {BG} !important; fill: {BG} !important; }}
+.stApp [data-baseweb="tag"] {{ background: {ACCENT} !important; color: #ffffff !important; }}
+.stApp [data-baseweb="tag"] span, .stApp [data-baseweb="tag"] svg {{ color: #ffffff !important; fill: #ffffff !important; }}
 [data-baseweb="popover"] [data-baseweb="menu"], [data-baseweb="popover"] ul {{ background: {CARD} !important; }}
 [data-baseweb="popover"] li, [data-baseweb="popover"] li * {{ background: {CARD} !important; color: {FG} !important; }}
 [data-baseweb="popover"] li:hover, [data-baseweb="popover"] li:hover *,
@@ -217,38 +298,39 @@ st.markdown(f"""
   background: {BTN_BG} !important;
 }}
 .stApp [data-testid="stMultiSelect"] > div > div {{ background: {CARD} !important; border-color: {LINE} !important; }}
-.stApp [data-testid="stMultiSelect"] div > span > span {{ background: {ACCENT} !important; color: {BG} !important; }}
-.stApp [data-testid="stMultiSelect"] div > span > span * {{ color: {BG} !important; fill: {BG} !important; }}
+.stApp [data-testid="stMultiSelect"] div > span > span {{ background: {ACCENT} !important; color: #ffffff !important; }}
+.stApp [data-testid="stMultiSelect"] div > span > span * {{ color: #ffffff !important; fill: #ffffff !important; }}
 .stApp [data-testid="stMultiSelect"] button {{ color: {MUTED} !important; }}
 .stApp [data-testid="stMultiSelect"] input {{ background: transparent !important; }}
 
 .an-scroll {{
   overflow-x: auto; background: {CARD}; border: 1px solid {LINE};
-  border-radius: 10px; margin: 6px 0;
+  border-radius: 6px; margin: 6px 0;
 }}
 .an-table, .an-table th, .an-table td {{
   border-left: 0 !important; border-right: 0 !important; border-top: 0 !important;
 }}
 .an-table {{ width: 100%; min-width: 540px; border-collapse: collapse; font-size: 12px; }}
 .an-table th {{
-  text-align: left; font-size: 10.5px; font-weight: 500; color: {MUTED} !important;
-  padding: 7px 9px; border-bottom: 1px solid {LINE}; white-space: nowrap;
+  text-align: left; font-size: 10.5px; font-weight: 600; text-transform: uppercase;
+  color: {MUTED} !important; padding: 7px 9px; border-bottom: 1px solid {LINE}; white-space: nowrap;
 }}
 .an-table td {{ padding: 6px 9px; border-bottom: 1px solid {LINE}; white-space: nowrap; }}
 .an-table tr:last-child td {{ border-bottom: none; }}
+.an-table tr:hover td {{ background: {HOVER_BG}; }}
 .an-table th.num, .an-table td.num {{ text-align: right; }}
 .cmp-svg {{ width: 100%; height: auto; display: block; }}
 .legend {{ display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; margin: 4px 0 6px; }}
-.legend i {{ display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; }}
+.legend i {{ display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; }}
 
 .auth-row {{ display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 2px; }}
 .auth-tag {{
-  font-size: 9.5px; font-weight: 500; padding: 1px 5px; border-radius: 4px;
+  font-size: 9.5px; font-weight: 600; padding: 1px 5px; border-radius: 4px;
   border: 1px solid {LINE}; background: {BTN_BG};
 }}
 .price-row {{ display: flex; justify-content: space-between; align-items: baseline; margin: 2px 0 4px; }}
-.price-val {{ font-size: 13px; font-weight: 600; color: {FG}; }}
-.chg-val {{ font-size: 11px; font-weight: 600; }}
+.price-val {{ font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 700; color: {FG}; }}
+.chg-val {{ font-size: 11px; font-weight: 700; }}
 .row {{
   display: flex; justify-content: space-between; align-items: center; gap: 6px;
   font-size: 11px; padding: 0.5px 0; line-height: 1.35;
@@ -262,11 +344,11 @@ st.markdown(f"""
 }}
 .card-foot summary {{ cursor: pointer; font-size: 10.5px; }}
 .links-row {{ display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }}
-.mkt-wrap {{ background: {CARD}; border: 1px solid {LINE}; border-radius: 10px; overflow: hidden; }}
+.mkt-wrap {{ background: {CARD}; border: 1px solid {LINE}; border-radius: 6px; overflow: hidden; }}
 .mkt-table {{ width: 100%; border-collapse: collapse; font-size: 12px; }}
 .mkt-table th {{
-  text-align: left; font-size: 10.5px; font-weight: 500; color: {MUTED} !important;
-  padding: 8px 10px; border-bottom: 1px solid {LINE};
+  text-align: left; font-size: 10.5px; font-weight: 600; text-transform: uppercase;
+  color: {MUTED} !important; padding: 8px 10px; border-bottom: 1px solid {LINE};
 }}
 .mkt-table th.num, .mkt-table td.num {{ text-align: right; }}
 .mkt-table td {{ padding: 0; border-bottom: 1px solid {LINE}; vertical-align: middle; }}
@@ -275,16 +357,19 @@ st.markdown(f"""
 .mkt-link {{ display: block; padding: 7px 10px; color: inherit !important; text-decoration: none !important; }}
 .mkt-coin {{ display: flex; align-items: center; gap: 7px; min-width: 0; }}
 .mkt-coin .sym {{ color: {MUTED} !important; font-size: 10.5px; margin-left: 4px; }}
-.chg-pill {{ display: inline-block; padding: 1px 6px; border-radius: 5px; font-size: 10.5px; font-weight: 600; }}
+.chg-pill {{ display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 10.5px; font-weight: 600; }}
 .stApp code {{
   background: {CODE_BG}; color: {FG}; border: 1px solid {LINE};
-  font-size: 10.5px; word-break: break-all; user-select: all;
+  font-size: 10.5px; word-break: break-all; user-select: all; border-radius: 4px;
 }}
-.stApp a.chart {{ font-size: 10.5px; color: {ACCENT} !important; text-decoration: none; font-weight: 500; }}
+.stApp a.chart {{ font-size: 10.5px; color: {ACCENT_ALT} !important; text-decoration: none; font-weight: 600; }}
 .stApp a.chart:hover {{ text-decoration: underline; }}
 .stApp a.ext-link {{ font-size: 10.5px; color: {MUTED} !important; text-decoration: none; }}
 .stApp a.ext-link:hover {{ color: {FG} !important; text-decoration: underline; }}
-.stApp .block-container {{ padding-top: 0.75rem !important; max-width: 100% !important; padding-left: 1.5rem !important; padding-right: 1.5rem !important; }}
+.stApp .block-container {{
+  padding-top: 0.75rem !important; max-width: 100% !important;
+  padding-left: 1.5rem !important; padding-right: 1.5rem !important;
+}}
 
 .stApp [data-testid="stHorizontalBlock"] {{
   display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important;
@@ -305,19 +390,21 @@ st.markdown(f"""
   width: 32px !important; min-width: 32px !important; max-width: 32px !important;
   height: 30px !important; min-height: 30px !important; max-height: 30px !important;
   background: {BTN_BG} !important; border: 1px solid {LINE} !important;
-  border-radius: 8px !important; padding: 0 !important;
+  border-radius: 6px !important; padding: 0 !important;
   display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  animation: subtlePulse 3.5s infinite;
 }}
 .stApp [data-testid="stPopover"] > div > button p {{
   display: inline-block !important; color: {BTN_FG} !important;
-  font-size: 14px !important; font-weight: 600 !important; line-height: 1 !important; margin: 0 !important;
+  font-size: 14px !important; font-weight: 700 !important; line-height: 1 !important; margin: 0 !important;
 }}
 .stApp [data-testid="stPopover"] > div > button [data-testid="stIconMaterial"],
 .stApp [data-testid="stPopover"] > div > button svg {{ display: none !important; }}
 [data-testid="stPopoverBody"] {{
   background: {CARD} !important; border: 1px solid {LINE} !important;
-  border-radius: 9px !important; width: 190px !important; min-width: 190px !important; max-width: 190px !important;
-  padding: 5px 7px !important; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4) !important;
+  border-radius: 6px !important; width: 190px !important; min-width: 190px !important; max-width: 190px !important;
+  padding: 5px 7px !important; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45) !important;
+  animation: revealDrop 0.18s ease-out both;
 }}
 [data-testid="stPopoverBody"] p, [data-testid="stPopoverBody"] label {{
   color: {FG} !important; font-size: 10.5px !important;
@@ -331,7 +418,7 @@ st.markdown(f"""
 
 .stApp [data-testid="stExpander"] details,
 .stApp [data-testid="stExpander"] summary {{
-  background: {CARD} !important; border-color: {LINE}; border-radius: 10px;
+  background: {CARD} !important; border-color: {LINE}; border-radius: 6px;
 }}
 .app-footer {{
   text-align: center; color: {MUTED} !important; font-size: 12px;
@@ -627,8 +714,10 @@ with hdr_menu:
         st.button(L["refresh"], on_click=do_refresh)
 
 st.markdown(
+    '<div class="grunge-banner">'
     '<div class="hero">Solana <span class="accent">Daily digest</span></div>'
-    f'<p class="hero-sub">{html.escape(L["subtitle"])}</p>',
+    f'<p class="hero-sub">{html.escape(L["subtitle"])}</p>'
+    '</div>',
     unsafe_allow_html=True,
 )
 
@@ -974,7 +1063,6 @@ def takeaway_label(lv):
 
 
 def danger_reasons_simple(r):
-    """Simple, plain English reasons for why a token has its danger score."""
     liq = r.get("liq") or 0.0
     hrs = age_hours(r.get("born") or "")
     ratio = vol_liq_ratio(r)
@@ -1206,7 +1294,7 @@ def card(r, game=False):
             f'<span class="verdict-pill">{takeaway_label(lv)}</span>'
             f'</div>'
             f'<details class="danger-details">'
-            f'<summary class="danger-summary" style="color:{risk_color}">Danger {d_sc}/10 ▾</summary>'
+            f'<summary class="danger-summary" style="color:{risk_color}">Danger {d_sc}/10</summary>'
             f'<div class="reason-box"><b>Why {d_sc}/10?</b><ul>{reasons_items}</ul></div>'
             f'</details>'
         )
@@ -1673,7 +1761,7 @@ with tab1:
 
         movers_html = ['<div class="box"><div class="reality-title">24h Movers</div>']
         for label_m, m_rows, is_gain in ((L["gainers"], gain, True), (L["losers"], lose, False)):
-            movers_html.append(f'<div style="font-size:11px;font-weight:600;margin:6px 0 3px;">{label_m}</div>')
+            movers_html.append(f'<div style="font-size:11px;font-weight:700;text-transform:uppercase;margin:6px 0 3px;">{label_m}</div>')
             if not m_rows:
                 movers_html.append(f'<div class="lb">{L["none"]}</div>')
             for r in m_rows[:3]:
@@ -1845,7 +1933,7 @@ with tab_an:
         else:
             chosen_rows = enrich_selected_tokens([labels[p] for p in picked], limit=3)
             by_label = {p: chosen_rows[idx] for idx, p in enumerate(picked)}
-            palette = [ACCENT, MED_CLR, "#a78bfa"]
+            palette = [ACCENT, ACCENT_ALT, MED_CLR]
             series, used = [], []
             with ThreadPoolExecutor(max_workers=3) as ex:
                 futs = {p: ex.submit(get_ohlcv, labels[p]["pool"]) for p in picked}
