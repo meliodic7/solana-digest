@@ -6,10 +6,20 @@ import os
 import random
 import re
 import time
+from urllib.parse import quote
 from zoneinfo import ZoneInfo
+
+import logging
 
 import requests
 import streamlit as st
+
+# Background threads call cached functions; Streamlit logs a harmless warning each time.
+for _name in (
+    "streamlit.runtime.scriptrunner_utils.script_run_context",
+    "streamlit.runtime.scriptrunner.script_run_context",
+):
+    logging.getLogger(_name).setLevel(logging.ERROR)
 
 API = "https://pro-api.coingecko.com/api/v3/onchain"
 COINS_API = "https://pro-api.coingecko.com/api/v3"
@@ -86,6 +96,7 @@ st.markdown(f"""
 .nm {{ font-weight: 600; font-size: 13px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
 .risk-row {{ display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }}
 .risk-txt {{ font-size: 11px; font-weight: 600; }}
+.why {{ font-size: 10.5px; color: {MUTED} !important; line-height: 1.35; margin: -2px 0 6px; }}
 .danger-pill {{ font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 5px; background: {BTN_BG}; border: 1px solid {LINE}; }}
 .auth-row {{ display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 4px; }}
 .auth-tag {{ font-size: 10px; font-weight: 500; padding: 2px 6px; border-radius: 5px; border: 1px solid {LINE}; background: {BTN_BG}; }}
@@ -317,6 +328,8 @@ L["stock_note"] = (
 )
 
 L.update({
+    "post_x": "Post on X" if lang == "English" else "X pe post karo",
+    "wl_examples": "Try 3 example tokens" if lang == "English" else "3 example tokens try karo",
     "g_risk": "Safe / Risky",
     "g_pump": "Pump / Dump",
     "g_help_risk": (
@@ -351,6 +364,12 @@ L.update({
         else "Abhi ye wallet read nahi ho paya. Ek minute baad try karo."
     ),
 })
+
+EXAMPLE_MINTS = [
+    "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+    "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
+    "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+]
 
 STOCKS = [
     "XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB",
@@ -551,6 +570,34 @@ def get_token_info(mint):
     }
 
 
+def prefetch_all(tr_rows, nw_rows):
+    """Fire every API call the Digest tab needs in ONE parallel round,
+    so the code below finds everything already cached."""
+    jobs = []
+    for r in tr_rows[:3] + nw_rows[:2]:
+        if r.get("token"):
+            jobs.append((get_token_info, r["token"]))
+    for r in tr_rows[:4]:
+        if r.get("pool"):
+            jobs.append((from_peak, r["pool"]))
+    for m in STOCKS:
+        jobs.append((fetch_token_best_pool, m))
+    seen, uniq = set(), []
+    for fn, arg in jobs:
+        if (fn.__name__, arg) not in seen:
+            seen.add((fn.__name__, arg))
+            uniq.append((fn, arg))
+    if not uniq:
+        return
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        futs = [ex.submit(fn, arg) for fn, arg in uniq]
+        for f in futs:
+            try:
+                f.result()
+            except Exception:
+                pass
+
+
 def enrich_selected_tokens(rows, limit=3):
     targets = [r["token"] for r in rows[:limit] if r.get("token")]
     unique_mints = list(dict.fromkeys(targets))
@@ -696,10 +743,12 @@ def danger_reasons(r):
     ch = r.get("ch") or 0.0
     info = r.get("info") or {}
     out = []
-    if liq < 25000:
+    if liq < 75000:
         out.append(f"Low liquidity (&#36;{liq:,.0f})" if en else f"Kam liquidity (&#36;{liq:,.0f})")
     if hrs < 24:
         out.append("Very new pool" if en else "Bahut naya pool")
+    elif hrs < 72:
+        out.append("New pool (under 3 days)" if en else "Naya pool (3 din se kam)")
     if ratio >= 10:
         out.append(f"Volume is {ratio:.0f}x liquidity" if en else f"Volume liquidity se {ratio:.0f}x zyada")
     if ch <= -20 or abs(ch) >= 60:
@@ -891,6 +940,8 @@ def card(r, game=False):
             f'<span class="danger-pill" style="color:{risk_color}">Danger {d_sc}/10</span>'
             f'</div>'
         )
+        if lv != "low":
+            out += f'<div class="why">{" · ".join(danger_reasons(r)[:3])}</div>'
 
     ch = r["ch"]
     if game or ch is None:
@@ -1228,6 +1279,7 @@ with tab1:
 
     tr_base = [r for r in trending if not hide or not_junk(r)]
     nw_base = [r for r in new if not hide or not_junk_new(r)]
+    prefetch_all(tr_base, nw_base)
     tr = enrich_selected_tokens(tr_base, limit=3)
     nw = enrich_selected_tokens(nw_base, limit=2)
     metrics = digest_metrics(tr)
@@ -1251,28 +1303,48 @@ with tab1:
     top_movers = sorted(moved, key=lambda r: abs(r["ch"]), reverse=True)[:3]
     riskiest = max(tr, key=danger_score) if tr else None
 
-    t1_lines = [
-        f"1/3 {L['head']}",
-        f"Digest snapshot ({metrics['total']} pools): {len(metrics['high_risk'])}/{metrics['total']} High Danger, {len(metrics['thin'])}/{metrics['total']} thin (>10x Vol/Liq).",
-    ]
-    t2_lines = ["2/3 Top 24h movers on Solana:"]
+    def plain_why(r):
+        rs = danger_reasons(r)
+        return rs[0].replace("&#36;", "$") if rs else ""
+
+    en_t = lang == "English"
+    snap = (
+        f"Digest snapshot ({metrics['total']} pools): {len(metrics['high_risk'])}/{metrics['total']} look very risky, "
+        f"{len(metrics['thin'])}/{metrics['total']} trade a lot with little money in the pool."
+        if en_t
+        else f"Digest snapshot ({metrics['total']} pools): {len(metrics['high_risk'])}/{metrics['total']} bahut risky, "
+        f"{len(metrics['thin'])}/{metrics['total']} mein trading bahut hai par pool mein paisa kam."
+    )
+    t1_lines = [f"1/3 {L['head']}", snap]
+    t2_lines = ["2/3 Top 24h movers on Solana:" if en_t else "2/3 Solana ke sabse bade 24h movers:"]
     for r in top_movers:
-        ratio = vol_liq_ratio(r)
         nm_txt = str(r["name"] or "").strip() or "?"
+        why = plain_why(r)
         t2_lines.append(
-            f"- {nm_txt}: {r['ch']:+.1f}% | Danger {danger_score(r)}/10 | Vol/Liq {ratio:.1f}x"
+            f"- {nm_txt}: {r['ch']:+.1f}% | Danger {danger_score(r)}/10" + (f" | {why}" if why else "")
         )
-    t3_lines = ["3/3 Market risk note:"]
+    t3_lines = ["3/3 " + ("Risk note:" if en_t else "Risk note:")]
     if riskiest:
         r_txt = str(riskiest["name"] or "").strip() or "?"
+        why = plain_why(riskiest)
         t3_lines.append(
-            f"Highest danger score right now: {r_txt} ({danger_score(riskiest)}/10)."
+            (f"Highest danger right now: {r_txt} ({danger_score(riskiest)}/10)" if en_t
+             else f"Abhi sabse zyada danger: {r_txt} ({danger_score(riskiest)}/10)")
+            + (f", {why.lower()}." if why else ".")
         )
-    t3_lines.append("Always verify liquidity depth and token authorities before trading. Data by CoinGecko API.")
+    t3_lines.append(
+        "Check liquidity and authorities before you trade. Data by CoinGecko API (@coingecko_api)."
+        if en_t
+        else "Trade se pehle liquidity aur authorities check karo. Data by CoinGecko API (@coingecko_api)."
+    )
+    t3_lines.append(f"Generated by Solana Daily Digest: {APP_URL}")
 
     thread_text = "\n".join(t1_lines) + "\n\n" + "\n".join(t2_lines) + "\n\n" + "\n".join(t3_lines)
+    first_tweet = "\n".join([L["head"], snap, "Data by CoinGecko API (@coingecko_api)"])
+    x_url = "https://x.com/intent/post?text=" + quote(first_tweet) + "&url=" + quote(APP_URL)
     with st.expander(L["copy_x"]):
         st.code(thread_text, language=None)
+        st.link_button(L["post_x"], x_url)
 
     st.subheader(L["trending"])
     show(tr, order)
@@ -1349,6 +1421,13 @@ with tab4:
         st.session_state.pop("_wl_cache_key", None)
         st.session_state.pop("_wl_cache_rows", None)
         st.caption(L["wl_empty"])
+        if st.button(L["wl_examples"], key="wl_examples_btn"):
+            for m in EXAMPLE_MINTS:
+                if m not in st.session_state["watchlist"]:
+                    st.session_state["watchlist"].append(m)
+            st.session_state.pop("_wl_cache_key", None)
+            sync_watchlist_url(st.session_state["watchlist"])
+            st.rerun()
     else:
         share_url = build_share_url(wl_mints)
         st.caption(L["wl_share"])
@@ -1466,8 +1545,35 @@ with tab2:
                 b2.button("Dump", key="g_dump_btn", on_click=answer_game, args=("pump", False, chosen))
 
 with tab3:
+    en_a = lang == "English"
     st.markdown(f'<div class="box">{safe(L["info"])}</div>', unsafe_allow_html=True)
-    st.caption("CoinGecko API: trending_pools, new_pools, search/pools, token pools, token info, pool ohlcv, coins/markets")
+
+    st.markdown("#### " + ("How the Danger Score is built" if en_a else "Danger Score kaise banta hai"))
+    st.markdown(
+        "| Check | Points |\n|---|---|\n"
+        "| Pool liquidity under 10k / 25k / 75k USD | 2 / 1.5 / 1 |\n"
+        "| Pool age under 6h / 24h / 72h | 2 / 1.5 / 1 |\n"
+        "| 24h volume is 10x / 20x / 40x the liquidity | 1.2 / 2 / 2.5 |\n"
+        "| Big 24h price move | 0.6 to 2 |\n"
+        "| Mint or Freeze authority is ON | 1 |"
+    )
+    st.caption(
+        "Total is rounded and capped at 10. 0-2 low risk, 3-5 medium, 6-10 high."
+        if en_a
+        else "Total round hota hai aur 10 pe ruk jata hai. 0-2 kam risk, 3-5 medium, 6-10 zyada risk."
+    )
+
+    st.markdown("#### " + ("Where the data comes from" if en_a else "Data kahan se aata hai"))
+    st.markdown(
+        "- **CoinGecko API (onchain):** `trending_pools`, `new_pools`, `search/pools`, token pools, token info, pool OHLCV\n"
+        "- **CoinGecko API:** `coins/markets` for the top 10 Solana coins\n"
+        "- **Solana:** pool data, Mint/Freeze authority, wallet tokens (public Solana RPC)"
+    )
+    st.caption(
+        "Mint/Freeze badges are checked for the first few tokens in each list, to stay inside API limits."
+        if en_a
+        else "Mint/Freeze badges har list ke pehle kuch tokens ke liye check hote hain, taaki API limit na toote."
+    )
     st.caption("Built for the Long Tail hackathon by CoinGecko API and Superteam.")
 
 st.markdown(
