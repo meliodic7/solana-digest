@@ -2,6 +2,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import contextmanager
 from datetime import datetime, timezone
 import html
+import logging
 import os
 import random
 import re
@@ -9,12 +10,9 @@ import time
 from urllib.parse import quote
 from zoneinfo import ZoneInfo
 
-import logging
-
 import requests
 import streamlit as st
 
-# Background threads call cached functions; Streamlit logs a harmless warning each time.
 for _name in (
     "streamlit.runtime.scriptrunner_utils.script_run_context",
     "streamlit.runtime.scriptrunner.script_run_context",
@@ -65,7 +63,7 @@ HOVER_BG = "rgba(24, 24, 27, 0.03)" if is_soft else "rgba(255, 255, 255, 0.02)"
 
 st.markdown(f"""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 :root {{ --primary-color: {ACCENT}; }}
 .stApp {{ background: {BG}; font-family: 'Inter', sans-serif; }}
 [data-testid="stHeader"] {{ background: transparent; pointer-events: none; }}
@@ -73,73 +71,183 @@ st.markdown(f"""
 .stApp, .stApp p, .stApp span, .stApp label, .stApp h1, .stApp h2, .stApp h3,
 .stApp div[data-testid="stCaptionContainer"] {{ color: {FG} !important; }}
 .stApp input::placeholder {{ color: {PLACEHOLDER} !important; opacity: 1 !important; }}
-.eyebrow {{ font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: {MUTED} !important; margin: 0; line-height: 34px; white-space: nowrap; text-align: left !important; }}
-.hero {{ font-size: clamp(38px, 8vw, 68px); line-height: 1.04; font-weight: 600; letter-spacing: -0.03em; margin: 6px 0 10px; color: {FG}; }}
+
+.eyebrow {{
+  font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: {MUTED} !important; margin: 0; line-height: 34px; white-space: nowrap;
+}}
+.hero {{
+  font-size: clamp(32px, 5vw, 50px); line-height: 1.06; font-weight: 700;
+  letter-spacing: -0.03em; margin: 4px 0 6px; color: {FG};
+}}
 .hero .accent {{ color: {ACCENT} !important; }}
-.hero-sub {{ font-size: 13.5px; color: {MUTED} !important; margin: 0 0 18px; line-height: 1.4; }}
-.stApp .stButton > button, .stApp [data-testid="stFormSubmitButton"] > button, .stApp [data-testid="stDownloadButton"] > button {{ background: {BTN_BG} !important; border: 1px solid {LINE} !important; border-radius: 9px !important; padding: 0 12px !important; min-height: 34px !important; height: 34px !important; width: auto !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; cursor: pointer !important; position: relative !important; z-index: 25 !important; }}
-.stApp .stButton > button p, .stApp [data-testid="stFormSubmitButton"] > button p, .stApp [data-testid="stDownloadButton"] > button p {{ color: {BTN_FG} !important; font-size: 12px !important; font-weight: 500 !important; margin: 0 !important; line-height: 1 !important; pointer-events: none !important; }}
-.stApp div[data-baseweb="input"], .stApp input, .stApp div[data-baseweb="select"] > div {{ background: {CARD} !important; color: {FG} !important; border-color: {LINE} !important; }}
-.stApp [data-testid="stRadio"] > div {{ background: {BG}; border: 1px solid {LINE}; border-radius: 9px; padding: 3px 8px; display: inline-flex; gap: 8px; }}
+.hero-sub {{ font-size: 13.5px; color: {MUTED} !important; margin: 0 0 14px; line-height: 1.45; }}
+
+.kpi-strip {{
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px; margin: 8px 0 16px;
+}}
+.kpi-card {{
+  background: {CARD}; border: 1px solid {LINE}; border-radius: 12px;
+  padding: 11px 13px;
+}}
+.kpi-lbl {{ font-size: 11px; color: {MUTED} !important; margin-bottom: 4px; }}
+.kpi-val {{ font-size: 20px; font-weight: 700; line-height: 1.15; color: {FG}; }}
+.kpi-sub {{ font-size: 11px; color: {MUTED} !important; margin-top: 3px; }}
+
+.sec-hdr {{
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 8px; margin: 14px 0 8px;
+}}
+.sec-title {{ font-size: 16px; font-weight: 600; color: {FG}; margin: 0; }}
+.sec-meta {{ font-size: 11px; color: {MUTED} !important; }}
+
+.stApp .stButton > button,
+.stApp [data-testid="stFormSubmitButton"] > button,
+.stApp [data-testid="stDownloadButton"] > button {{
+  background: {BTN_BG} !important; border: 1px solid {LINE} !important;
+  border-radius: 9px !important; padding: 0 12px !important;
+  min-height: 34px !important; height: 34px !important; width: auto !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  cursor: pointer !important; position: relative !important; z-index: 25 !important;
+}}
+.stApp .stButton > button p,
+.stApp [data-testid="stFormSubmitButton"] > button p,
+.stApp [data-testid="stDownloadButton"] > button p {{
+  color: {BTN_FG} !important; font-size: 12px !important; font-weight: 500 !important;
+  margin: 0 !important; line-height: 1 !important; pointer-events: none !important;
+}}
+
+.stApp div[data-baseweb="input"], .stApp input, .stApp div[data-baseweb="select"] > div {{
+  background: {CARD} !important; color: {FG} !important; border-color: {LINE} !important;
+}}
+.stApp [data-testid="stRadio"] > div {{
+  background: {BG}; border: 1px solid {LINE}; border-radius: 9px;
+  padding: 3px 8px; display: inline-flex; gap: 8px;
+}}
 .stApp [data-testid="stTabs"] [data-baseweb="tab-list"] {{ gap: 18px; }}
 .stApp [data-testid="stTabs"] button {{ padding-left: 0 !important; padding-right: 0 !important; font-size: 13px !important; }}
-.stApp [data-testid="stTabs"] button[aria-selected="true"] {{ color: {ACCENT} !important; border-bottom-color: {ACCENT} !important; }}
-.reality-box {{ position: relative; overflow: hidden; background: {CARD}; border: 1px solid {LINE}; border-top: 3px solid {ACCENT} !important; border-radius: 12px; padding: 12px 14px; margin: 10px 0; }}
-.reality-title {{ font-size: 14px; font-weight: 600; color: {FG}; margin-bottom: 4px; }}
-.reality-stat {{ font-size: 14.5px; font-weight: 500; color: {FG}; margin: 0; line-height: 1.45; }}
-.grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 12px; }}
-.card, .box {{ background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; padding: 12px; }}
+.stApp [data-testid="stTabs"] button[aria-selected="true"] {{
+  color: {ACCENT} !important; border-bottom-color: {ACCENT} !important;
+}}
+
+.reality-box {{
+  position: relative; overflow: hidden; background: {CARD}; border: 1px solid {LINE};
+  border-top: 3px solid {ACCENT} !important; border-radius: 12px;
+  padding: 12px 14px; margin: 8px 0 12px;
+}}
+.reality-title {{ font-size: 14px; font-weight: 600; color: {FG}; margin-bottom: 6px; }}
+.reality-stat {{ font-size: 14px; font-weight: 500; color: {FG}; margin: 0; line-height: 1.45; }}
+
+.grid {{
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+}}
+.card, .box {{
+  background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; padding: 12px;
+}}
+.card:hover {{ border-color: {ACCENT}; }}
 .box {{ margin-bottom: 10px; }}
 .top {{ display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }}
 .logo {{ width: 24px; height: 24px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }}
-.ph {{ display: flex; align-items: center; justify-content: center; background: {LINE}; font-size: 11px; font-weight: 600; }}
-.nm {{ font-weight: 600; font-size: 13px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
-.risk-row {{ display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }}
+.ph {{
+  display: flex; align-items: center; justify-content: center;
+  background: {LINE}; font-size: 11px; font-weight: 600;
+}}
+.nm {{
+  font-weight: 600; font-size: 13.5px; flex: 1; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}}
+.risk-row {{
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 6px; margin-bottom: 6px;
+}}
 .risk-txt {{ font-size: 11px; font-weight: 600; }}
-.rc-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-top: 8px; }}
-.rc-card {{ background: {BG}; border: 1px solid {LINE}; border-radius: 10px; padding: 9px 10px; }}
-.rc-num {{ font-size: 22px; font-weight: 600; line-height: 1.1; }}
-.rc-num small {{ font-size: 12px; font-weight: 500; opacity: 0.6; margin-left: 1px; }}
+.verdict-pill {{
+  font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 6px;
+  background: {BTN_BG}; border: 1px solid {LINE};
+}}
+.rc-grid {{
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px;
+}}
+.rc-card {{
+  background: {BG}; border: 1px solid {LINE}; border-radius: 10px; padding: 9px 10px;
+}}
+.rc-num {{ font-size: 20px; font-weight: 700; line-height: 1.1; }}
+.rc-num small {{ font-size: 11px; font-weight: 500; opacity: 0.65; margin-left: 2px; }}
 .rc-lbl {{ font-size: 11px; color: {MUTED} !important; margin: 3px 0 6px; line-height: 1.3; }}
 .rc-bar {{ height: 5px; background: {LINE}; border-radius: 3px; overflow: hidden; }}
 .rc-bar > div {{ height: 100%; border-radius: 3px; }}
 .rc-note {{ font-size: 11px; color: {MUTED} !important; margin-top: 8px; }}
-.stApp [data-baseweb="select"] > div, .stApp [data-baseweb="select"] > div > div {{ background: {CARD} !important; color: {FG} !important; border-color: {LINE} !important; }}
+
+.mover-item {{
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; padding: 6px 0; border-bottom: 1px solid {LINE}; font-size: 12.5px;
+}}
+.mover-item:last-child {{ border-bottom: none; }}
+
+.stApp [data-baseweb="select"] > div, .stApp [data-baseweb="select"] > div > div {{
+  background: {CARD} !important; color: {FG} !important; border-color: {LINE} !important;
+}}
 .stApp [data-baseweb="select"] input {{ background: transparent !important; color: {FG} !important; }}
 .stApp [data-baseweb="tag"] {{ background: {ACCENT} !important; color: {BG} !important; }}
 .stApp [data-baseweb="tag"] span, .stApp [data-baseweb="tag"] svg {{ color: {BG} !important; fill: {BG} !important; }}
 [data-baseweb="popover"] [data-baseweb="menu"], [data-baseweb="popover"] ul {{ background: {CARD} !important; }}
 [data-baseweb="popover"] li, [data-baseweb="popover"] li * {{ background: {CARD} !important; color: {FG} !important; }}
-[data-baseweb="popover"] li:hover, [data-baseweb="popover"] li:hover *, [data-baseweb="popover"] li[aria-selected="true"], [data-baseweb="popover"] li[aria-selected="true"] * {{ background: {BTN_BG} !important; }}
+[data-baseweb="popover"] li:hover, [data-baseweb="popover"] li:hover *,
+[data-baseweb="popover"] li[aria-selected="true"], [data-baseweb="popover"] li[aria-selected="true"] * {{
+  background: {BTN_BG} !important;
+}}
 .stApp [data-testid="stMultiSelect"] > div > div {{ background: {CARD} !important; border-color: {LINE} !important; }}
 .stApp [data-testid="stMultiSelect"] div > span > span {{ background: {ACCENT} !important; color: {BG} !important; }}
 .stApp [data-testid="stMultiSelect"] div > span > span * {{ color: {BG} !important; fill: {BG} !important; }}
 .stApp [data-testid="stMultiSelect"] button {{ color: {MUTED} !important; }}
 .stApp [data-testid="stMultiSelect"] input {{ background: transparent !important; }}
-.an-scroll {{ overflow-x: auto; background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; margin: 8px 0; }}
-.an-table, .an-table th, .an-table td {{ border-left: 0 !important; border-right: 0 !important; border-top: 0 !important; }}
+
+.an-scroll {{
+  overflow-x: auto; background: {CARD}; border: 1px solid {LINE};
+  border-radius: 12px; margin: 8px 0;
+}}
+.an-table, .an-table th, .an-table td {{
+  border-left: 0 !important; border-right: 0 !important; border-top: 0 !important;
+}}
 .an-table {{ width: 100%; min-width: 560px; border-collapse: collapse; font-size: 12.5px; }}
-.an-table th {{ text-align: left; font-size: 11px; font-weight: 500; color: {MUTED} !important; padding: 9px 10px; border-bottom: 1px solid {LINE}; white-space: nowrap; }}
+.an-table th {{
+  text-align: left; font-size: 11px; font-weight: 500; color: {MUTED} !important;
+  padding: 9px 10px; border-bottom: 1px solid {LINE}; white-space: nowrap;
+}}
 .an-table td {{ padding: 8px 10px; border-bottom: 1px solid {LINE}; white-space: nowrap; }}
 .an-table tr:last-child td {{ border-bottom: none; }}
 .an-table th.num, .an-table td.num {{ text-align: right; }}
 .cmp-svg {{ width: 100%; height: auto; display: block; }}
 .legend {{ display: flex; flex-wrap: wrap; gap: 12px; font-size: 11.5px; margin: 4px 0 8px; }}
 .legend i {{ display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }}
-.why {{ font-size: 10.5px; color: {MUTED} !important; line-height: 1.35; margin: -2px 0 6px; }}
-.danger-pill {{ font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 5px; background: {BTN_BG}; border: 1px solid {LINE}; }}
+.why {{ font-size: 11px; color: {MUTED} !important; line-height: 1.35; margin: -2px 0 6px; }}
+.danger-pill {{
+  font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 5px;
+  background: {BTN_BG}; border: 1px solid {LINE};
+}}
 .auth-row {{ display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 4px; }}
-.auth-tag {{ font-size: 10px; font-weight: 500; padding: 2px 6px; border-radius: 5px; border: 1px solid {LINE}; background: {BTN_BG}; }}
+.auth-tag {{
+  font-size: 10px; font-weight: 500; padding: 2px 6px; border-radius: 5px;
+  border: 1px solid {LINE}; background: {BTN_BG};
+}}
 .price-row {{ display: flex; justify-content: space-between; align-items: baseline; margin: 4px 0 6px; }}
 .price-val {{ font-size: 14px; font-weight: 600; color: {FG}; }}
 .chg-val {{ font-size: 12px; font-weight: 600; }}
 .row {{ display: flex; justify-content: space-between; font-size: 12px; padding: 1px 0; line-height: 1.5; }}
 .lb {{ color: {MUTED} !important; font-size: 11px; }}
-.card-foot {{ display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding-top: 6px; border-top: 1px solid {LINE}; font-size: 11px; }}
+.card-foot {{
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 6px; margin-top: 8px; padding-top: 6px;
+  border-top: 1px solid {LINE}; font-size: 11px;
+}}
 .links-row {{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }}
 .mkt-wrap {{ background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; overflow: hidden; }}
 .mkt-table {{ width: 100%; border-collapse: collapse; font-size: 13px; }}
-.mkt-table th {{ text-align: left; font-size: 11px; font-weight: 500; color: {MUTED} !important; padding: 10px 12px; border-bottom: 1px solid {LINE}; }}
+.mkt-table th {{
+  text-align: left; font-size: 11px; font-weight: 500; color: {MUTED} !important;
+  padding: 10px 12px; border-bottom: 1px solid {LINE};
+}}
 .mkt-table th.num, .mkt-table td.num {{ text-align: right; }}
 .mkt-table td {{ padding: 0; border-bottom: 1px solid {LINE}; vertical-align: middle; }}
 .mkt-table tr:last-child td {{ border-bottom: none; }}
@@ -148,134 +256,81 @@ st.markdown(f"""
 .mkt-coin {{ display: flex; align-items: center; gap: 8px; min-width: 0; }}
 .mkt-coin .sym {{ color: {MUTED} !important; font-size: 11px; margin-left: 4px; }}
 .chg-pill {{ display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; }}
-.stApp code {{ background: {CODE_BG}; color: {FG}; border: 1px solid {LINE}; font-size: 11px; word-break: break-all; user-select: all; }}
+.stApp code {{
+  background: {CODE_BG}; color: {FG}; border: 1px solid {LINE};
+  font-size: 11px; word-break: break-all; user-select: all;
+}}
 .stApp a.chart {{ font-size: 11px; color: {ACCENT} !important; text-decoration: none; font-weight: 500; }}
 .stApp a.chart:hover {{ text-decoration: underline; }}
 .stApp a.ext-link {{ font-size: 11px; color: {MUTED} !important; text-decoration: none; }}
 .stApp a.ext-link:hover {{ color: {FG} !important; text-decoration: underline; }}
-.stApp .block-container {{ padding-top: 1rem !important; }}
+.stApp .block-container {{ padding-top: 1rem !important; max-width: 1280px; }}
+
 .stApp [data-testid="stHorizontalBlock"] {{
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    justify-content: space-between !important;
-    align-items: center !important;
-    gap: 6px !important;
-    margin-bottom: 6px !important;
-    position: relative !important;
-    z-index: 20 !important;
-    pointer-events: auto !important;
+  display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important;
+  justify-content: space-between !important; align-items: center !important;
+  gap: 8px !important; margin-bottom: 6px !important;
+  position: relative !important; z-index: 20 !important; pointer-events: auto !important;
 }}
 .stApp [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child {{
-    flex: 1 1 auto !important;
-    min-width: 0 !important;
-    display: flex !important;
-    justify-content: flex-start !important;
-    align-items: center !important;
-    pointer-events: auto !important;
+  flex: 1 1 auto !important; min-width: 0 !important;
+  display: flex !important; justify-content: flex-start !important; align-items: center !important;
 }}
 .stApp [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:not(:first-child) {{
-    width: auto !important;
-    min-width: 0 !important;
-    flex: 0 0 auto !important;
-    pointer-events: auto !important;
+  width: auto !important; min-width: 0 !important; flex: 0 0 auto !important;
 }}
-.stApp [data-testid="stPopover"] {{
-    position: relative !important;
-    z-index: 25 !important;
-    pointer-events: auto !important;
-}}
+
 .stApp [data-testid="stPopover"] > div,
 .stApp [data-testid="stPopover"] > div > button {{
-    width: 36px !important;
-    min-width: 36px !important;
-    max-width: 36px !important;
-    height: 34px !important;
-    min-height: 34px !important;
-    max-height: 34px !important;
-    background: {BTN_BG} !important;
-    border: 1px solid {LINE} !important;
-    border-radius: 9px !important;
-    padding: 0 !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    white-space: nowrap !important;
-    cursor: pointer !important;
-    pointer-events: auto !important;
-}}
-.stApp [data-testid="stPopover"] > div > button > div {{
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    width: auto !important;
-    gap: 0 !important;
-    pointer-events: none !important;
+  width: 36px !important; min-width: 36px !important; max-width: 36px !important;
+  height: 34px !important; min-height: 34px !important; max-height: 34px !important;
+  background: {BTN_BG} !important; border: 1px solid {LINE} !important;
+  border-radius: 9px !important; padding: 0 !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
 }}
 .stApp [data-testid="stPopover"] > div > button p {{
-    display: inline-block !important;
-    color: {BTN_FG} !important;
-    font-size: 16px !important;
-    font-weight: 600 !important;
-    line-height: 1 !important;
-    margin: 0 !important;
-    pointer-events: none !important;
+  display: inline-block !important; color: {BTN_FG} !important;
+  font-size: 16px !important; font-weight: 600 !important; line-height: 1 !important; margin: 0 !important;
 }}
 .stApp [data-testid="stPopover"] > div > button [data-testid="stIconMaterial"],
 .stApp [data-testid="stPopover"] > div > button svg {{ display: none !important; }}
 [data-testid="stPopoverBody"] {{
-    background: {CARD} !important;
-    border: 1px solid {LINE} !important;
-    border-radius: 10px !important;
-    min-width: 175px !important;
-    max-width: 220px !important;
-    padding: 6px 8px !important;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+  background: {CARD} !important; border: 1px solid {LINE} !important;
+  border-radius: 10px !important; min-width: 185px !important; max-width: 230px !important;
+  padding: 6px 8px !important; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
 }}
-[data-testid="stPopoverBody"] [data-testid="stVerticalBlock"] {{ gap: 4px !important; }}
-[data-testid="stPopoverBody"] p, [data-testid="stPopoverBody"] label {{ color: {FG} !important; font-size: 10.5px !important; }}
-[data-testid="stPopoverBody"] [data-testid="stRadio"] > div {{ background: {BG} !important; border-radius: 7px !important; padding: 2px 5px !important; gap: 5px !important; }}
-[data-testid="stPopoverBody"] [data-testid="stRadio"] input[type="radio"]:checked + div,
-[data-testid="stPopoverBody"] [data-testid="stRadio"] div[aria-checked="true"] > div:first-child,
-[data-testid="stPopoverBody"] [data-testid="stRadio"] [aria-checked="true"] {{
-    background-color: {ACCENT} !important;
-    border-color: {ACCENT} !important;
+[data-testid="stPopoverBody"] p, [data-testid="stPopoverBody"] label {{
+  color: {FG} !important; font-size: 11px !important;
 }}
-[data-testid="stPopoverBody"] [data-testid="stCheckbox"] input[type="checkbox"]:checked + div,
-[data-testid="stPopoverBody"] [data-testid="stCheckbox"] div[aria-checked="true"] > div:first-child,
-[data-testid="stPopoverBody"] [data-testid="stCheckbox"] [aria-checked="true"] {{
-    background-color: {ACCENT} !important;
-    border-color: {ACCENT} !important;
+
+.stApp [data-testid="stExpander"] details,
+.stApp [data-testid="stExpander"] summary {{
+  background: {CARD} !important; border-color: {LINE}; border-radius: 12px;
 }}
-[data-testid="stPopoverBody"] div[data-baseweb="select"] > div {{
-    min-height: 30px !important;
-    height: 30px !important;
-    border-radius: 7px !important;
-    font-size: 11px !important;
+.app-footer {{
+  text-align: center; color: {MUTED} !important; font-size: 13px;
+  margin: 36px 0 6px; padding-top: 16px; border-top: 1px solid {LINE};
 }}
-[data-testid="stPopoverBody"] .stButton > button {{
-    min-height: 26px !important;
-    height: 26px !important;
-    padding: 0 9px !important;
-    border-radius: 7px !important;
+.app-disc {{
+  text-align: center; color: {MUTED} !important; font-size: 11px; margin-bottom: 18px;
 }}
-[data-testid="stPopoverBody"] .stButton > button p {{ font-size: 10.5px !important; color: {BTN_FG} !important; }}
-.stApp pre, .stApp pre code {{ background: {CODE_BG} !important; color: {FG} !important; }}
-.stApp pre code span {{ color: {FG} !important; }}
-.stApp [data-testid="stExpander"] details, .stApp [data-testid="stExpander"] summary {{ background: {CARD} !important; border-color: {LINE}; border-radius: 12px; }}
-.app-footer {{ text-align: center; color: {MUTED} !important; font-size: 13px; letter-spacing: 0.01em; margin: 36px 0 6px; padding-top: 16px; border-top: 1px solid {LINE}; }}
-.app-disc {{ text-align: center; color: {MUTED} !important; font-size: 11px; margin-bottom: 18px; }}
+
+@media (max-width: 900px) {{
+  .kpi-strip {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
+  .stApp [data-testid="stHorizontalBlock"] {{
+    flex-wrap: wrap !important;
+  }}
+}}
+
 @media (max-width: 640px) {{
-.eyebrow {{ font-size: 10px; letter-spacing: 0.1em; }}
-.grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }}
-.card {{ padding: 9px !important; }}
-.card .logo {{ width: 20px; height: 20px; }}
-.card .nm {{ font-size: 12px; }}
-.card .row, .card .row .lb {{ font-size: 11px; }}
-.card-foot {{ flex-direction: column; align-items: flex-start; gap: 4px; }}
-.hide-sm {{ display: none; }}
-.mkt-table th {{ padding: 8px 8px; font-size: 12px; }}
-.mkt-link {{ padding: 8px 8px; font-size: 12px; }}
+  .eyebrow {{ font-size: 10px; letter-spacing: 0.1em; }}
+  .grid {{ grid-template-columns: 1fr !important; gap: 10px !important; }}
+  .rc-grid {{ grid-template-columns: 1fr !important; }}
+  .card {{ padding: 11px !important; }}
+  .card-foot {{ flex-direction: column; align-items: flex-start; gap: 4px; }}
+  .hide-sm {{ display: none; }}
+  .mkt-table th {{ padding: 8px 8px; font-size: 12px; }}
+  .mkt-link {{ padding: 8px 8px; font-size: 12px; }}
 }}
 </style>
 """, unsafe_allow_html=True)
@@ -288,7 +343,7 @@ T = {
         "copy_x": "Copy X thread", "trending": "Trending tokens", "new": "New tokens",
         "new_note": "New tokens carry high risk and can drop fast. Always do your own checks before trading.",
         "top_mcap": "Top 10 Solana ecosystem coins",
-        "mcap_note": "Click any coin to open price & trade details on CoinGecko.",
+        "mcap_note": "Click any coin to open price and trade details on CoinGecko.",
         "coin": "Coin", "mcap": "Market cap", "last7": "Last 7d",
         "watchlist": "Watchlist", "wl_input": "Paste Solana token mint address",
         "wl_add": "Add", "wl_remove": "Remove", "wl_clear": "Clear all", "wl_empty": "No tokens in watchlist yet.",
@@ -298,22 +353,23 @@ T = {
         "wl_open": "Open share link",
         "wallet_lbl": "Or load tokens from a Solana wallet address",
         "wallet_btn": "Load wallet", "wallet_none": "No priced tokens found in this wallet.",
-        "results": "Search results", "search_btn": "Search", "sort": "Sort by",
+        "results": "Search results", "clear_search": "Clear search", "search_btn": "Search",
+        "sort": "Sort by",
         "sorts": ["Default", "Volume", "Liquidity", "24h change", "Newest", "Danger score"],
         "price": "Price", "chg24": "24h", "liq": "Liquidity", "vol": "Volume 24h",
-        "ratio": "Vol/Liq 24h",
-        "age": "Pool age", "ca": "Contract", "chart": "Chart",
+        "ratio": "Vol/Liq 24h", "age": "Pool age", "ca": "Contract", "chart": "Chart",
         "low": "Low risk", "medium": "Medium risk", "high": "High risk",
+        "take_low": "Safer profile", "take_med": "Watch closely", "take_high": "High rug risk",
         "hide": "Hide junk tokens", "search": "Search any Solana token, then click Search",
         "refresh": "Refresh", "refreshed": "Cache refreshed.",
-        "updated": "Updated {t}. Cache TTL: 10 min.",
+        "updated": "Updated {t} · Cache TTL: 10 min",
         "none": "No token found.", "head": "Solana daily market pulse:",
         "disclaimer": "Just for market info. Risk tags and danger scores are basic checks, not financial advice.",
         "nokey": "API key is not set.", "err": "Could not load data. Try again in a minute.",
         "rate_err": "Rate limit reached. Showing last cached data.",
         "help": "Did this token go up or down in the last 24 hours?",
         "right": "Right!", "wrong": "Wrong.", "score": "Score", "reset": "Reset",
-        "info": "Danger Score (0-10) scales with pool liquidity, pool age, Vol/Liq ratio, and 24h price swing. Authority badges show whether Mint or Freeze power is ON or OFF.",
+        "info": "Danger Score (0-10) scales with pool liquidity, pool age, Vol/Liq ratio, and 24h price swing.",
     },
     "Hinglish": {
         "digest": "Digest", "game": "Game", "about": "About",
@@ -332,22 +388,23 @@ T = {
         "wl_open": "Share link kholo",
         "wallet_lbl": "Ya kisi Solana wallet address ke tokens dekho",
         "wallet_btn": "Wallet load karo", "wallet_none": "Is wallet mein koi tracked token nahi mila.",
-        "results": "Search results", "search_btn": "Search", "sort": "Sort karo",
+        "results": "Search results", "clear_search": "Search hatao", "search_btn": "Search",
+        "sort": "Sort karo",
         "sorts": ["Default", "Volume", "Liquidity", "24h change", "Sabse naye", "Danger score"],
         "price": "Price", "chg24": "24h", "liq": "Liquidity", "vol": "Volume 24h",
-        "ratio": "Vol/Liq 24h",
-        "age": "Pool age", "ca": "Contract", "chart": "Chart",
+        "ratio": "Vol/Liq 24h", "age": "Pool age", "ca": "Contract", "chart": "Chart",
         "low": "Kam risk", "medium": "Medium risk", "high": "Zyada risk",
+        "take_low": "Thoda safer", "take_med": "Dhyan se dekho", "take_high": "High risk",
         "hide": "Kachra tokens chhupao", "search": "Koi bhi Solana token likho, phir Search dabao",
         "refresh": "Refresh", "refreshed": "Cache refresh ho gaya.",
-        "updated": "{t} pe update hua. Cache TTL: 10 min.",
+        "updated": "{t} pe update hua · Cache TTL: 10 min",
         "none": "Koi token nahi mila.", "head": "Solana aaj ka market pulse:",
         "disclaimer": "Sirf market info ke liye. Risk tags aur danger scores basic checks hain, financial advice nahi.",
         "nokey": "API key set nahi hai.", "err": "Data load nahi hua. Ek minute baad try karo.",
         "rate_err": "API limit hit hui hai. Purana cached data dikhaya ja raha hai.",
         "help": "Pichhle 24 ghante mein ye token upar gaya ya neeche?",
         "right": "Sahi!", "wrong": "Galat.", "score": "Score", "reset": "Reset",
-        "info": "Danger Score (0-10) liquidity, pool age, Vol/Liq ratio aur 24h move ke hisaab se badhta hai. Authority badges Mint ya Freeze ON/OFF dikhate hain.",
+        "info": "Danger Score (0-10) liquidity, pool age, Vol/Liq ratio aur 24h move ke hisaab se badhta hai.",
     },
 }
 L = T[lang]
@@ -359,7 +416,7 @@ L["stock_note"] = (
 
 L.update({
     "analyst": "Analyst",
-    "an_title": "Analyst screener" if lang == "English" else "Analyst screener",
+    "an_title": "Analyst screener",
     "an_note": (
         "Sort, filter and download the data behind the Digest."
         if lang == "English"
@@ -436,9 +493,9 @@ L.update({
         else "Token ka mint address paste karo (32-44 characters), wallet address nahi. Phir Add dabao."
     ),
     "wallet_err": (
-        "Could not read this wallet right now. Try again in a minute."
+        "RPC rate-limited or busy right now. Try again in a minute."
         if lang == "English"
-        else "Abhi ye wallet read nahi ho paya. Ek minute baad try karo."
+        else "RPC abhi busy ya rate-limited hai. Ek minute baad try karo."
     ),
 })
 
@@ -530,15 +587,17 @@ with hdr_menu:
             get_token_info.clear()
             from_peak.clear()
             get_top_mcap.clear()
+            get_global.clear()
+            get_stocks_batch.clear()
             fetch_stamp.clear()
-            for k in ("_wl_cache_key", "_wl_cache_rows"):
+            for k in ("_wl_cache_key", "_wl_cache_rows", "game_enriched_pool", "game_enriched_key"):
                 st.session_state.pop(k, None)
             st.toast(L["refreshed"])
 
         st.button(L["refresh"], on_click=do_refresh)
 
 st.markdown(
-    '<div class="hero">Solana<br><span class="accent">Daily digest</span></div>'
+    '<div class="hero">Solana <span class="accent">Daily digest</span></div>'
     f'<p class="hero-sub">{html.escape(L["subtitle"])}</p>',
     unsafe_allow_html=True,
 )
@@ -663,9 +722,35 @@ def get_token_info(mint):
     }
 
 
+def fetch_token_best_pool(mint):
+    try:
+        rows = get_pools(f"networks/solana/tokens/{mint}/pools")
+    except Exception:
+        return None
+    mine = [r for r in rows if r["token"] == mint]
+    return max(mine, key=lambda r: r["liq"]) if mine else (rows[0] if rows else None)
+
+
+@st.cache_data(ttl=600, show_spinner=False)
+def get_stocks_batch(mints):
+    unique_mints = list(dict.fromkeys(m for m in mints if m))
+    if not unique_mints:
+        return []
+    found_map = {}
+    with ThreadPoolExecutor(max_workers=min(4, len(unique_mints))) as ex:
+        futs = {ex.submit(fetch_token_best_pool, m): m for m in unique_mints}
+        for fut in as_completed(futs):
+            m = futs[fut]
+            try:
+                row = fut.result()
+                if row:
+                    found_map[m] = row
+            except Exception:
+                continue
+    return [found_map[m] for m in unique_mints if m in found_map]
+
+
 def prefetch_all(tr_rows, nw_rows):
-    """Fire every API call the Digest tab needs in ONE parallel round,
-    so the code below finds everything already cached."""
     jobs = []
     for r in tr_rows[:3] + nw_rows[:2]:
         if r.get("token"):
@@ -673,8 +758,6 @@ def prefetch_all(tr_rows, nw_rows):
     for r in tr_rows[:4]:
         if r.get("pool"):
             jobs.append((from_peak, r["pool"]))
-    for m in STOCKS:
-        jobs.append((fetch_token_best_pool, m))
     seen, uniq = set(), []
     for fn, arg in jobs:
         if (fn.__name__, arg) not in seen:
@@ -747,7 +830,6 @@ def get_top_mcap():
 
 @st.cache_data(ttl=1800, show_spinner=False)
 def get_ohlcv(pool):
-    """Hourly closes for the last 72h: list of (timestamp, close)."""
     if not pool:
         return []
     js = api_get_json(
@@ -851,6 +933,14 @@ def assess(r):
     if d >= 3:
         return "medium"
     return "low"
+
+
+def takeaway_label(lv):
+    if lv == "high":
+        return L["take_high"]
+    if lv == "medium":
+        return L["take_med"]
+    return L["take_low"]
 
 
 def danger_reasons(r):
@@ -985,11 +1075,6 @@ def reality_check(rows, metrics):
                 fall_txt = f"{d:.0f}% from the high" if en else f"ooche price se {d:.0f}%"
                 st.markdown(f"<p><b>{display_name(name)}</b>: {fall_txt}</p>", unsafe_allow_html=True)
 
-    st.caption(
-        "Based on the trending tokens below. Falls are checked on 4 of them."
-        if en
-        else "Neeche ke trending tokens par based hai. Girawat sirf 4 par check hoti hai."
-    )
     api_tag("onchain pool ohlcv (hourly candles)")
 
 
@@ -1071,6 +1156,7 @@ def card(r, game=False):
         out += (
             f'<div class="risk-row">'
             f'<span class="risk-txt" style="color:{risk_color}">{L[lv]}</span>'
+            f'<span class="verdict-pill">{takeaway_label(lv)}</span>'
             f'<span class="danger-pill" style="color:{risk_color}">Danger {d_sc}/10</span>'
             f'</div>'
         )
@@ -1211,33 +1297,6 @@ def show(rows, order=0):
                 reverse=True,
             )
     st.markdown('<div class="grid">' + "".join(card(r) for r in rows) + "</div>", unsafe_allow_html=True)
-
-
-def fetch_token_best_pool(mint):
-    try:
-        rows = get_pools(f"networks/solana/tokens/{mint}/pools")
-    except Exception:
-        return None
-    mine = [r for r in rows if r["token"] == mint]
-    return max(mine, key=lambda r: r["liq"]) if mine else (rows[0] if rows else None)
-
-
-def fetch_tokens_parallel(mints):
-    unique_mints = list(dict.fromkeys(m for m in mints if m))
-    if not unique_mints:
-        return []
-    found_map = {}
-    with ThreadPoolExecutor(max_workers=min(4, len(unique_mints))) as ex:
-        futs = {ex.submit(fetch_token_best_pool, m): m for m in unique_mints}
-        for fut in as_completed(futs):
-            m = futs[fut]
-            try:
-                row = fut.result()
-                if row:
-                    found_map[m] = row
-            except Exception:
-                continue
-    return [found_map[m] for m in unique_mints if m in found_map]
 
 
 def fetch_wallet_mints(wallet_addr):
@@ -1394,7 +1453,6 @@ def api_tag(text):
 
 
 def compare_svg(series, colors):
-    """series: list of (label, [(ts, close), ...]) -> inline SVG, rebased to 0% at the start."""
     W, H, PL, PR, PT, PB = 600, 250, 46, 12, 12, 24
     lines, lo, hi, t0, t1 = [], 0.0, 0.0, None, None
     for label, pts in series:
@@ -1434,10 +1492,6 @@ def compare_svg(series, colors):
     return "".join(out)
 
 
-def _num(v, f="{:,.0f}"):
-    return f.format(v) if v is not None else "-"
-
-
 def analyst_rows():
     info_map = {}
     for r in list(tr) + list(nw):
@@ -1459,26 +1513,53 @@ def analyst_rows():
     return out
 
 
-tr, nw = [], []
+tr_base = [r for r in trending if not hide or not_junk(r)]
+nw_base = [r for r in new if not hide or not_junk_new(r)]
+prefetch_all(tr_base, nw_base)
+tr = enrich_selected_tokens(tr_base, limit=3)
+nw = enrich_selected_tokens(nw_base, limit=2)
+metrics = digest_metrics(tr)
+
+when = datetime.fromtimestamp(float(stamp), ZoneInfo(zones[zone]))
+avg_d = (sum(danger_score(r) for r in tr) / len(tr)) if tr else 0.0
+high_pct = ((len(metrics["high_risk"]) / len(tr)) * 100) if tr else 0.0
+mcap_val = fmt_compact(global_stats.get("mcap") or 0) if global_stats.get("mcap") else "-"
+gchg_val = global_stats.get("chg")
+gchg_txt = f"{gchg_val:+.1f}%" if gchg_val is not None else "24h live"
+
+st.markdown(
+    '<div class="kpi-strip">'
+    f'<div class="kpi-card"><div class="kpi-lbl">{L["mk_cap"]}</div><div class="kpi-val">{mcap_val}</div><div class="kpi-sub">{gchg_txt}</div></div>'
+    f'<div class="kpi-card"><div class="kpi-lbl">Tracked pools</div><div class="kpi-val">{len(tr)}</div><div class="kpi-sub">{L["updated"].format(t=f"{when:%H:%M} {zone}")}</div></div>'
+    f'<div class="kpi-card"><div class="kpi-lbl">{L["rc_risky"]}</div><div class="kpi-val" style="color:{NEG_CLR if high_pct >= 40 else MED_CLR}">{high_pct:.0f}%</div><div class="kpi-sub">{len(metrics["high_risk"])}/{len(tr) or 1}</div></div>'
+    f'<div class="kpi-card"><div class="kpi-lbl">{L["rc_thin"]}</div><div class="kpi-val" style="color:{MED_CLR}">{len(metrics["thin"])}</div><div class="kpi-sub">Vol/Liq &gt; 10x</div></div>'
+    f'<div class="kpi-card"><div class="kpi-lbl">{L["rc_avg"]}</div><div class="kpi-val" style="color:{NEG_CLR if avg_d >= 6 else MED_CLR if avg_d >= 3 else POS_CLR}">{avg_d:.1f}/10</div><div class="kpi-sub">0 to 10 scale</div></div>'
+    '</div>',
+    unsafe_allow_html=True,
+)
+
 tab1, tab_an, tab4, tab2, tab3 = st.tabs(
     [L["digest"], L["analyst"], L["watchlist"], L["game"], L["about"]]
 )
 
 with tab1:
     with st.form("search_form", clear_on_submit=False):
-        sc1, sc2 = st.columns([5, 1])
+        sc1, sc2, sc3 = st.columns([6, 1, 1])
         q = sc1.text_input(
             L["search"],
             placeholder=L["search"],
             label_visibility="collapsed",
         ).strip()
         submitted = sc2.form_submit_button(L["search_btn"])
-
-    when = datetime.fromtimestamp(float(stamp), ZoneInfo(zones[zone]))
-    st.caption(L["updated"].format(t=f"{when:%H:%M} {zone}"))
+        cleared = sc3.form_submit_button(L["clear_search"])
 
     if submitted:
         st.session_state["search_q"] = q
+        st.rerun()
+    if cleared:
+        st.session_state["search_q"] = ""
+        st.rerun()
+
     sq = st.session_state.get("search_q", "")
     if sq:
         st.subheader(L["results"])
@@ -1493,98 +1574,117 @@ with tab1:
         except Exception as exc:
             st.error(api_err_msg(exc))
 
-    tr_base = [r for r in trending if not hide or not_junk(r)]
-    nw_base = [r for r in new if not hide or not_junk_new(r)]
-    prefetch_all(tr_base, nw_base)
-    tr = enrich_selected_tokens(tr_base, limit=3)
-    nw = enrich_selected_tokens(nw_base, limit=2)
-    metrics = digest_metrics(tr)
-
-    with guard():
-        reality_check(tr, metrics)
+    main_col, side_col = st.columns([1.75, 1], gap="large")
 
     moved = sorted([r for r in tr if r["ch"] is not None], key=lambda r: r["ch"])
     gain = [r for r in reversed(moved) if r["ch"] > 0][:5]
     lose = [r for r in moved if r["ch"] < 0][:5]
-    for title, rows in ((L["gainers"], gain), (L["losers"], lose)):
-        with st.expander(title):
-            if not rows:
-                st.caption(L["none"])
-            for r in rows:
-                st.markdown(
-                    f"<p><b>{display_name(r['name'])}</b> {r['ch']:+.1f}% · Danger {danger_score(r)}/10 ({L[assess(r)]})</p>",
-                    unsafe_allow_html=True,
-                )
 
-    top_movers = sorted(moved, key=lambda r: abs(r["ch"]), reverse=True)[:3]
-    riskiest = max(tr, key=danger_score) if tr else None
-
-    def plain_why(r):
-        rs = danger_reasons(r)
-        return rs[0].replace("&#36;", "$") if rs else ""
-
-    en_t = lang == "English"
-    snap = (
-        f"Digest snapshot ({metrics['total']} pools): {len(metrics['high_risk'])}/{metrics['total']} look very risky, "
-        f"{len(metrics['thin'])}/{metrics['total']} trade a lot with little money in the pool."
-        if en_t
-        else f"Digest snapshot ({metrics['total']} pools): {len(metrics['high_risk'])}/{metrics['total']} bahut risky, "
-        f"{len(metrics['thin'])}/{metrics['total']} mein trading bahut hai par pool mein paisa kam."
-    )
-    t1_lines = [f"1/3 {L['head']}", snap]
-    t2_lines = ["2/3 Top 24h movers on Solana:" if en_t else "2/3 Solana ke sabse bade 24h movers:"]
-    for r in top_movers:
-        nm_txt = str(r["name"] or "").strip() or "?"
-        why = plain_why(r)
-        t2_lines.append(
-            f"- {nm_txt}: {r['ch']:+.1f}% | Danger {danger_score(r)}/10" + (f" | {why}" if why else "")
+    with main_col:
+        st.markdown(
+            f'<div class="sec-hdr"><h3 class="sec-title">{L["trending"]}</h3><span class="sec-meta">{len(tr)} tokens</span></div>',
+            unsafe_allow_html=True,
         )
-    t3_lines = ["3/3 " + ("Risk note:" if en_t else "Risk note:")]
-    if riskiest:
-        r_txt = str(riskiest["name"] or "").strip() or "?"
-        why = plain_why(riskiest)
-        t3_lines.append(
-            (f"Highest danger right now: {r_txt} ({danger_score(riskiest)}/10)" if en_t
-             else f"Abhi sabse zyada danger: {r_txt} ({danger_score(riskiest)}/10)")
-            + (f", {why.lower()}." if why else ".")
+        api_tag("onchain trending_pools, token info")
+        show(tr, order)
+
+        st.markdown(
+            f'<div class="sec-hdr"><h3 class="sec-title">{L["new"]}</h3><span class="sec-meta">{len(nw)} tokens</span></div>',
+            unsafe_allow_html=True,
         )
-    t3_lines.append(
-        "Check liquidity and authorities before you trade. Data by CoinGecko API (@coingecko_api)."
-        if en_t
-        else "Trade se pehle liquidity aur authorities check karo. Data by CoinGecko API (@coingecko_api)."
-    )
-    t3_lines.append(f"Generated by Solana Daily Digest: {APP_URL}")
+        st.caption(L["new_note"])
+        api_tag("onchain new_pools")
+        show(nw, order)
 
-    thread_text = "\n".join(t1_lines) + "\n\n" + "\n".join(t2_lines) + "\n\n" + "\n".join(t3_lines)
-    first_tweet = "\n".join([L["head"], snap, "Data by CoinGecko API (@coingecko_api)"])
-    x_url = "https://x.com/intent/post?text=" + quote(first_tweet) + "&url=" + quote(APP_URL)
-    with st.expander(L["copy_x"]):
-        st.code(thread_text, language=None)
-        st.link_button(L["post_x"], x_url)
+        st.markdown(
+            '<div class="sec-hdr"><h3 class="sec-title">Tokenized stocks (xStocks)</h3><span class="sec-meta">Solana</span></div>',
+            unsafe_allow_html=True,
+        )
+        st.caption(L["stock_note"])
+        api_tag("onchain token pools")
+        try:
+            show(get_stocks_batch(tuple(STOCKS)))
+        except Exception:
+            st.caption(L["err"])
 
-    st.subheader(L["trending"])
-    api_tag("onchain trending_pools, token info")
-    show(tr, order)
-    st.subheader(L["new"])
-    st.caption(L["new_note"])
-    api_tag("onchain new_pools")
-    show(nw, order)
-    st.subheader("Tokenized stocks (xStocks)")
-    st.caption(L["stock_note"])
-    api_tag("onchain token pools")
-    try:
-        show(fetch_tokens_parallel(STOCKS))
-    except Exception:
-        st.caption(L["err"])
+        st.markdown(
+            f'<div class="sec-hdr"><h3 class="sec-title">{L["top_mcap"]}</h3><span class="sec-meta">CoinGecko</span></div>',
+            unsafe_allow_html=True,
+        )
+        st.caption(L["mcap_note"])
+        api_tag("coins/markets")
+        if mcap_coins:
+            with guard():
+                render_mcap_table(mcap_coins)
+        else:
+            st.caption(L["none"])
 
-    st.subheader(L["top_mcap"])
-    st.caption(L["mcap_note"])
-    api_tag("coins/markets")
-    if mcap_coins:
+    with side_col:
         with guard():
-            render_mcap_table(mcap_coins)
-    else:
-        st.caption(L["none"])
+            reality_check(tr, metrics)
+
+        movers_html = ['<div class="box"><div class="reality-title">24h Movers</div>']
+        for label_m, m_rows, is_gain in ((L["gainers"], gain, True), (L["losers"], lose, False)):
+            movers_html.append(f'<div style="font-size:11.5px;font-weight:600;margin:8px 0 4px;">{label_m}</div>')
+            if not m_rows:
+                movers_html.append(f'<div class="lb">{L["none"]}</div>')
+            for r in m_rows[:3]:
+                c_val = r["ch"] or 0.0
+                c_clr = POS_CLR if is_gain else NEG_CLR
+                movers_html.append(
+                    f'<div class="mover-item">'
+                    f'<span><b>{display_name(r["name"])}</b> · <span class="lb">D {danger_score(r)}/10</span></span>'
+                    f'<b style="color:{c_clr}">{c_val:+.1f}%</b>'
+                    f'</div>'
+                )
+        movers_html.append("</div>")
+        st.markdown("".join(movers_html), unsafe_allow_html=True)
+
+        top_movers = sorted(moved, key=lambda r: abs(r["ch"]), reverse=True)[:3]
+        riskiest = max(tr, key=danger_score) if tr else None
+
+        def plain_why(r):
+            rs = danger_reasons(r)
+            return rs[0].replace("&#36;", "$") if rs else ""
+
+        en_t = lang == "English"
+        snap = (
+            f"Digest snapshot ({metrics['total']} pools): {len(metrics['high_risk'])}/{metrics['total']} look very risky, "
+            f"{len(metrics['thin'])}/{metrics['total']} trade a lot with little money in the pool."
+            if en_t
+            else f"Digest snapshot ({metrics['total']} pools): {len(metrics['high_risk'])}/{metrics['total']} bahut risky, "
+            f"{len(metrics['thin'])}/{metrics['total']} mein trading bahut hai par pool mein paisa kam."
+        )
+        t1_lines = [f"1/3 {L['head']}", snap]
+        t2_lines = ["2/3 Top 24h movers on Solana:" if en_t else "2/3 Solana ke sabse bade 24h movers:"]
+        for r in top_movers:
+            nm_txt = str(r["name"] or "").strip() or "?"
+            why = plain_why(r)
+            t2_lines.append(
+                f"- {nm_txt}: {r['ch']:+.1f}% | Danger {danger_score(r)}/10" + (f" | {why}" if why else "")
+            )
+        t3_lines = ["3/3 " + ("Risk note:" if en_t else "Risk note:")]
+        if riskiest:
+            r_txt = str(riskiest["name"] or "").strip() or "?"
+            why = plain_why(riskiest)
+            t3_lines.append(
+                (f"Highest danger right now: {r_txt} ({danger_score(riskiest)}/10)" if en_t
+                 else f"Abhi sabse zyada danger: {r_txt} ({danger_score(riskiest)}/10)")
+                + (f", {why.lower()}." if why else ".")
+            )
+        t3_lines.append(
+            "Check liquidity and authorities before you trade. Data by CoinGecko API (@coingecko_api)."
+            if en_t
+            else "Trade se pehle liquidity aur authorities check karo. Data by CoinGecko API (@coingecko_api)."
+        )
+        t3_lines.append(f"Generated by Solana Daily Digest: {APP_URL}")
+
+        thread_text = "\n".join(t1_lines) + "\n\n" + "\n".join(t2_lines) + "\n\n" + "\n".join(t3_lines)
+        first_tweet = "\n".join([L["head"], snap, "Data by CoinGecko API (@coingecko_api)"])
+        x_url = "https://x.com/intent/post?text=" + quote(first_tweet) + "&url=" + quote(APP_URL)
+        with st.expander(L["copy_x"]):
+            st.code(thread_text, language=None)
+            st.link_button(L["post_x"], x_url)
 
 with tab_an:
     st.subheader(L["an_title"])
@@ -1696,6 +1796,7 @@ with tab_an:
             st.caption(L["cmp_none"])
         else:
             chosen_rows = enrich_selected_tokens([labels[p] for p in picked], limit=3)
+            by_label = {p: chosen_rows[idx] for idx, p in enumerate(picked)}
             palette = [ACCENT, MED_CLR, "#a78bfa"]
             series, used = [], []
             with ThreadPoolExecutor(max_workers=3) as ex:
@@ -1724,29 +1825,29 @@ with tab_an:
                 move3[p] = (pts[-1][1] / pts[0][1] - 1) * 100 if pts[0][1] > 0 else None
 
             def cmp_row(label, fn):
-                cells = "".join(f'<td class="num">{fn(i, p)}</td>' for i, p in enumerate(picked))
+                cells = "".join(f'<td class="num">{fn(p)}</td>' for p in picked)
                 return f"<tr><td>{label}</td>{cells}</tr>"
 
-            def dg_cell(i, p):
-                d = danger_score(chosen_rows[i])
+            def dg_cell(p):
+                d = danger_score(by_label.get(p) or labels[p])
                 clr = NEG_CLR if d >= 6 else MED_CLR if d >= 3 else POS_CLR
                 return f'<span style="color:{clr};font-weight:600">{d}/10</span>'
 
-            def auth_cell(i, p):
-                inf = chosen_rows[i].get("info") or {}
+            def auth_cell(p):
+                inf = (by_label.get(p) or {}).get("info") or {}
                 if "mint_on" not in inf and "freeze_on" not in inf:
                     return "-"
                 return ("Mint ON" if inf.get("mint_on") else "Mint OFF") + " / " + ("Freeze ON" if inf.get("freeze_on") else "Freeze OFF")
 
-            def t10_cell(i, p):
-                t = (chosen_rows[i].get("info") or {}).get("top10")
+            def t10_cell(p):
+                t = ((by_label.get(p) or {}).get("info") or {}).get("top10")
                 return "-" if t is None else f"{t:.0f}%"
 
-            def gt_cell(i, p):
-                g = (chosen_rows[i].get("info") or {}).get("gt")
+            def gt_cell(p):
+                g = ((by_label.get(p) or {}).get("info") or {}).get("gt")
                 return "-" if g is None else f"{g:.0f}/100"
 
-            def mv_cell(i, p):
+            def mv_cell(p):
                 m = move3.get(p)
                 return "-" if m is None else f"{m:+.1f}%"
 
@@ -1754,11 +1855,11 @@ with tab_an:
             rows_html = "".join(
                 [
                     cmp_row(L["an_danger"], dg_cell),
-                    cmp_row(L["liq"], lambda i, p: fmt_compact(labels[p]["liq"])),
-                    cmp_row(L["vol"], lambda i, p: fmt_compact(labels[p]["vol"])),
-                    cmp_row(L["ratio"], lambda i, p: f'{vol_liq_ratio(labels[p]):.1f}x'),
-                    cmp_row(L["age"], lambda i, p: age(labels[p].get("born") or "")),
-                    cmp_row(L["chg24"], lambda i, p: "-" if labels[p]["ch"] is None else f'{labels[p]["ch"]:+.1f}%'),
+                    cmp_row(L["liq"], lambda p: fmt_compact(labels[p]["liq"])),
+                    cmp_row(L["vol"], lambda p: fmt_compact(labels[p]["vol"])),
+                    cmp_row(L["ratio"], lambda p: f'{vol_liq_ratio(labels[p]):.1f}x'),
+                    cmp_row(L["age"], lambda p: age(labels[p].get("born") or "")),
+                    cmp_row(L["chg24"], lambda p: "-" if labels[p]["ch"] is None else f'{labels[p]["ch"]:+.1f}%'),
                     cmp_row(L["cmp_move3"], mv_cell),
                     cmp_row(L["top10"], t10_cell),
                     cmp_row(L["cmp_auth"], auth_cell),
@@ -1793,7 +1894,7 @@ with tab4:
             st.session_state["watchlist"].append(mint_input)
             st.session_state.pop("_wl_cache_key", None)
             sync_watchlist_url(st.session_state["watchlist"])
-            st.success(L["wl_added"])
+            st.rerun()
 
     with st.form("wallet_form", clear_on_submit=True):
         wc1, wc2 = st.columns([4, 1])
@@ -1842,7 +1943,7 @@ with tab4:
         cache_key = ",".join(wl_mints)
         if st.session_state.get("_wl_cache_key") != cache_key:
             st.session_state["_wl_cache_key"] = cache_key
-            st.session_state["_wl_cache_rows"] = fetch_tokens_parallel(wl_mints)
+            st.session_state["_wl_cache_rows"] = get_stocks_batch(tuple(wl_mints))
 
         show(st.session_state.get("_wl_cache_rows") or [], order)
         st.markdown("---")
@@ -1935,7 +2036,13 @@ with tab2:
         if mode == "risk":
             chosen = pick_risk_row(game_pool, ss.get("game_seen") or [], ss.get("game_current_pool"))
             if chosen:
-                chosen = enrich_selected_tokens([chosen], limit=1)[0]
+                tok_key = chosen.get("token") or chosen.get("pool")
+                if ss.get("game_enriched_key") != tok_key:
+                    chosen = enrich_selected_tokens([chosen], limit=1)[0]
+                    ss["game_enriched_key"] = tok_key
+                    ss["game_enriched_row"] = chosen
+                else:
+                    chosen = ss.get("game_enriched_row") or chosen
         else:
             chosen = pick_game_row(game_pool, ss.get("game_seen") or [], ss.get("game_current_pool"))
         if chosen:
