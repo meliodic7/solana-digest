@@ -2207,11 +2207,57 @@ with tab3:
         "taaki trade se pehle kuch second mein token check kar sako."
     )
 
-    st.markdown("#### " + ("How the Danger Score is built" if en_a else "Danger Score kaise banta hai"))
+        st.markdown("#### " + ("How the Danger Score is built" if en_a else "Danger Score kaise banta hai"))
+    score_rows = [
+        ("Pool liquidity under 10k / 25k / 75k USD", "2 / 1.5 / 1"),
+        ("Pool age under 6h / 24h / 72h", "2 / 1.5 / 1"),
+        ("24h volume is 10x / 20x / 40x the liquidity", "1.2 / 2 / 2.5"),
+        ("Big 24h price move", "0.6 to 2"),
+        ("Mint or Freeze authority is ON", "1"),
+        ("Top 10 holders own 60% / 80% or more", "1 / 2"),
+    ]
+    table_md = "| Check | Points |\n|---|---|\n"
+    for chk, pts in score_rows:
+        table_md += "| " + chk + " | " + pts + " |\n"
+    st.markdown(table_md)
+    st.caption(
+        "Total is rounded and capped at 10. 0-2 low risk, 3-5 medium, 6-10 high. "
+        "Holder data is used when CoinGecko has it for the token."
+        if en_a
+        else "Total round hota hai aur 10 pe ruk jata hai. 0-2 kam risk, 3-5 medium, 6-10 zyada risk. "
+        "Holder data tab use hota hai jab CoinGecko ke paas wo token ke liye ho."
+    )
+
+    st.markdown("#### " + ("Where the data comes from" if en_a else "Data kahan se aata hai"))
     st.markdown(
-        "| Check | Points |\n|---|---|\n"
-        "| Pool liquidity under 10k / 25k / 75k USD | 2 / 1.5 / 1 |\n"
-        "| Pool age under 6h / 24h / 72h | 2 / 1.5 / 1 |\n"
-        "| 24h volume is 10x / 20x / 40x the liquidity | 1.2 / 2 / 2.5 |\n"
-        "| Big 24h price move | 0.6 to 2 |\n"
-        "| Mint
+        "- **CoinGecko API (onchain):** `trending_pools`, `new_pools`, `search/pools`, token pools, token info, pool OHLCV\n"
+        "- **CoinGecko API:** `coins/markets` for the top 10 Solana coins, `global` for the market strip\n"
+        "- **Solana:** pool data, Mint/Freeze authority, holders, wallet tokens (public Solana RPC)"
+    )
+
+    st.markdown("#### Limits")
+    st.write(
+        "The score is a simple rule-based check, not a guarantee and not financial advice. "
+        "Mint/Freeze and holder checks run only for the first few tokens in each list, to stay inside API limits."
+        if en_a
+        else "Score ek simple rule-based check hai, guarantee nahi aur financial advice nahi. "
+        "Mint/Freeze aur holder check har list ke pehle kuch tokens par hi chalta hai, taaki API limit na toote."
+    )
+
+    st.markdown("#### " + ("Ideas for next" if en_a else "Aage ke ideas"))
+    st.markdown(
+        "- Holder and authority checks for more tokens\n"
+        "- LP lock check\n"
+        "- Price alerts on your watchlist"
+        if en_a
+        else "- Zyada tokens ke liye holder aur authority check\n"
+        "- LP lock check\n"
+        "- Watchlist pe price alerts"
+    )
+    st.caption("Built for the Long Tail hackathon by CoinGecko API and Superteam.")
+
+st.markdown(
+    '<div class="app-footer">Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer" style="color:inherit">CoinGecko API</a> · Built on Solana</div>',
+    unsafe_allow_html=True,
+)
+st.markdown(f'<div class="app-disc">{safe(L["disclaimer"])}</div>', unsafe_allow_html=True)
