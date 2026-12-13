@@ -32,7 +32,7 @@ except Exception:
 st.set_page_config(page_title="Solana Daily Digest", layout="wide")
 
 st.session_state.setdefault("lang", "English")
-st.session_state.setdefault("theme", "Dark")
+st.session_state.setdefault("theme", "Grunge")
 st.session_state.setdefault("quick_filter", "all")
 
 lang = st.session_state["lang"]
@@ -40,147 +40,155 @@ theme = st.session_state["theme"]
 
 
 def toggle_theme():
-    st.session_state["theme"] = "Soft" if st.session_state["theme"] == "Dark" else "Dark"
+    st.session_state["theme"] = "Dark" if st.session_state["theme"] == "Grunge" else "Grunge"
 
 
 def toggle_lang():
     st.session_state["lang"] = "Hinglish" if st.session_state["lang"] == "English" else "English"
 
 
-is_soft = theme == "Soft"
+is_dark_wall = theme == "Dark"
 
-BG = "#dedcd6" if is_soft else "#0d0e11"
-SURFACE = "#ebe9e4" if is_soft else "#15171c"
-CARD = "#f7f6f2" if is_soft else "#111317"
-LINE = "#bdb9ae" if is_soft else "#2c3038"
-MUTED = "#4b4944" if is_soft else "#9ca3af"
-FG = "#121316" if is_soft else "#f4f4f5"
-PLACEHOLDER = "#6c6962" if is_soft else "#71717a"
-ACCENT = "#dc2626" if is_soft else "#ef4444"
-BTN_BG = "#e2dfd7" if is_soft else "#1b1e25"
-BTN_FG = "#121316" if is_soft else "#f4f4f5"
-CODE_BG = "#e5e2da" if is_soft else "#1c1f26"
+# Concrete Grey + Crimson Red + Heavy Black Ink Palette (matching 71663_3.png)
+WALL_BG = "#16171a" if is_dark_wall else "#c7c5bf"
+WALL_TEXT = "#f4f4f5" if is_dark_wall else "#111215"
+CARD_DARK = "#121316"
+CARD_DARK_2 = "#191b20"
+INK = "#09090b"
+RED = "#dc2626"
+RED_BRIGHT = "#ef4444"
+FG_LIGHT = "#f8fafc"
+MUTED_LIGHT = "#a1a1aa"
+LINE_DARK = "#2e3138"
 
-KPI_1 = "#16a34a" if is_soft else "#22c55e"
-KPI_2 = "#0284c7" if is_soft else "#38bdf8"
-KPI_3 = "#dc2626" if is_soft else "#ef4444"
-KPI_4 = "#d97706" if is_soft else "#f97316"
-KPI_5 = "#ca8a04" if is_soft else "#eab308"
+KPI_1_BG = "#15803d"
+KPI_2_BG = "#0284c7"
+KPI_3_BG = "#b91c1c"
+KPI_4_BG = "#d97706"
+KPI_5_BG = "#ca8a04"
 
-POS_CLR = "#15803d" if is_soft else "#4ade80"
-NEG_CLR = "#b91c1c" if is_soft else "#f87171"
-MED_CLR = "#b45309" if is_soft else "#facc15"
-POS_PILL_BG = "rgba(21, 128, 61, 0.14)" if is_soft else "rgba(74, 222, 128, 0.14)"
-NEG_PILL_BG = "rgba(185, 28, 28, 0.14)" if is_soft else "rgba(248, 113, 113, 0.16)"
-HOVER_BG = "rgba(20, 20, 22, 0.04)" if is_soft else "rgba(255, 255, 255, 0.03)"
+POS_CLR = "#4ade80"
+NEG_CLR = "#f87171"
+MED_CLR = "#facc15"
+POS_PILL_BG = "rgba(74, 222, 128, 0.16)"
+NEG_PILL_BG = "rgba(248, 113, 113, 0.18)"
+HOVER_BG = "rgba(255, 255, 255, 0.04)"
 
 st.markdown(f"""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600;700&display=swap');
-:root {{ --primary-color: {ACCENT}; }}
+:root {{ --primary-color: {RED}; }}
 
-@keyframes fadeInSlide {{
-  from {{ opacity: 0; transform: translateY(6px); }}
-  to {{ opacity: 1; transform: translateY(0); }}
+@keyframes jaggedPop {{
+  from {{ opacity: 0; transform: translateY(8px) rotate(-0.6deg); }}
+  to {{ opacity: 1; transform: translateY(0) rotate(0deg); }}
 }}
 @keyframes barFill {{
   from {{ transform: scaleX(0); transform-origin: left; }}
   to {{ transform: scaleX(1); transform-origin: left; }}
 }}
-@keyframes popReveal {{
-  from {{ opacity: 0; transform: translateY(-3px); }}
+@keyframes drawerOpen {{
+  from {{ opacity: 0; transform: translateY(-4px); }}
   to {{ opacity: 1; transform: translateY(0); }}
 }}
 
+/* Concrete Grey Wall Background with Subtle Paint Texture */
 .stApp {{
-  background-color: {BG};
+  background-color: {WALL_BG};
   background-image:
-    radial-gradient(circle at 12% 8%, rgba(239, 68, 68, 0.12), transparent 34%),
-    radial-gradient(circle at 88% 12%, rgba(239, 68, 68, 0.09), transparent 32%),
-    repeating-linear-gradient(-45deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 2px, transparent 2px, transparent 9px);
+    radial-gradient(circle at 8% 18%, rgba(220, 38, 38, 0.16) 0%, transparent 26%),
+    radial-gradient(circle at 92% 22%, rgba(220, 38, 38, 0.14) 0%, transparent 28%),
+    radial-gradient(circle at 50% 80%, rgba(9, 9, 11, 0.12) 0%, transparent 45%),
+    repeating-linear-gradient(-38deg, rgba(0, 0, 0, 0.04) 0px, rgba(0, 0, 0, 0.04) 2px, transparent 2px, transparent 11px);
   font-family: 'Inter', sans-serif;
 }}
 [data-testid="stHeader"] {{ background: transparent; pointer-events: none; }}
 [data-testid="stToolbar"] {{ display: none; }}
-.stApp, .stApp p, .stApp span, .stApp label, .stApp h1, .stApp h2, .stApp h3,
-.stApp div[data-testid="stCaptionContainer"] {{ color: {FG} !important; }}
-.stApp input::placeholder {{ color: {PLACEHOLDER} !important; opacity: 1 !important; }}
 
 .stApp .block-container {{
-  padding-top: 0.7rem !important;
+  padding-top: 0.65rem !important;
   max-width: 1380px !important;
-  padding-left: 1.25rem !important;
-  padding-right: 1.25rem !important;
+  padding-left: 1.2rem !important;
+  padding-right: 1.2rem !important;
 }}
 
-/* Top Street Banner */
-.street-top {{
-  background: linear-gradient(135deg, #16181d 0%, #0d0e11 65%, #231012 100%);
-  border: 2px solid {LINE};
-  border-bottom: 3px solid {ACCENT};
-  border-radius: 6px;
-  padding: 10px 14px;
-  margin-bottom: 8px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
-  animation: fadeInSlide 0.3s ease-out both;
+/* Wall text (outside dark cards) */
+.stApp h1, .stApp h2, .stApp h3, .stApp [data-testid="stCaptionContainer"], .stApp label {{
+  color: {WALL_TEXT} !important;
 }}
-.street-badge {{
+
+/* Top Dark Black + Red Street Banner (jagged bottom edge) */
+.street-header {{
+  background: linear-gradient(135deg, #09090b 0%, #141519 55%, #3b0a0a 100%);
+  border: 2.5px solid {INK};
+  border-bottom: 5px solid {RED};
+  padding: 12px 18px 16px;
+  margin-bottom: 8px;
+  clip-path: polygon(0% 0%, 100% 0%, 100% 93%, 76% 100%, 48% 92%, 22% 99%, 0% 92%);
+  box-shadow: 0 8px 0 {INK};
+  animation: jaggedPop 0.3s ease-out both;
+}}
+.street-kicker {{
   display: inline-block;
-  background: {ACCENT};
+  background: {RED};
   color: #ffffff !important;
   font-family: 'Space Grotesk', sans-serif;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  padding: 2px 7px;
-  border-radius: 3px;
-  transform: rotate(-1deg);
+  padding: 2px 8px;
+  border: 2px solid {INK};
+  transform: rotate(-2deg);
   margin-bottom: 4px;
 }}
-.street-title {{
+.street-logo {{
   font-family: 'Anton', 'Space Grotesk', sans-serif;
-  font-size: clamp(28px, 4vw, 42px);
+  font-size: clamp(30px, 4.5vw, 48px);
+  line-height: 1.0;
   letter-spacing: 0.03em;
-  line-height: 1.02;
   text-transform: uppercase;
   color: #ffffff !important;
-  text-shadow: 2px 2px 0px {ACCENT}, 4px 4px 0px rgba(0,0,0,0.7);
-  margin: 0;
+  -webkit-text-stroke: 1px {INK};
+  text-shadow: 3px 3px 0px {RED}, 5px 5px 0px {INK};
+  transform: rotate(-0.8deg);
+  margin: 2px 0 4px;
 }}
 .street-sub {{
-  font-size: 11.5px;
-  color: #cbd5e1 !important;
-  margin: 4px 0 0;
+  font-size: 12px;
+  color: #e4e4e7 !important;
+  margin: 0;
 }}
 
-/* Buttons & Inputs */
+/* Teda-Medha Street Buttons */
 .stApp .stButton > button,
 .stApp [data-testid="stFormSubmitButton"] > button,
 .stApp [data-testid="stDownloadButton"] > button {{
-  background: {BTN_BG} !important;
-  border: 1.5px solid {LINE} !important;
-  border-radius: 4px !important;
+  background: #f4f4f5 !important;
+  border: 2px solid {INK} !important;
+  border-radius: 0px !important;
+  clip-path: polygon(3% 0%, 100% 2%, 97% 100%, 0% 97%);
+  box-shadow: 3px 3px 0px {INK} !important;
   padding: 0 10px !important;
-  min-height: 30px !important;
-  height: 30px !important;
+  min-height: 31px !important;
+  height: 31px !important;
   width: 100% !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   cursor: pointer !important;
-  transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease !important;
+  transition: transform 0.15s ease, background-color 0.15s ease !important;
 }}
 .stApp .stButton > button:hover,
 .stApp [data-testid="stFormSubmitButton"] > button:hover,
 .stApp [data-testid="stDownloadButton"] > button:hover {{
-  transform: translateY(-1px) !important;
-  border-color: {ACCENT} !important;
+  background: {RED} !important;
+  transform: translate(-1px, -2px) rotate(-1deg) !important;
 }}
 .stApp .stButton > button p,
 .stApp [data-testid="stFormSubmitButton"] > button p,
 .stApp [data-testid="stDownloadButton"] > button p {{
-  color: {BTN_FG} !important;
+  color: {INK} !important;
   font-family: 'Space Grotesk', sans-serif !important;
   font-size: 11px !important;
   font-weight: 700 !important;
@@ -190,146 +198,206 @@ st.markdown(f"""
   line-height: 1 !important;
   white-space: nowrap !important;
 }}
-
-.stApp div[data-baseweb="input"], .stApp input, .stApp div[data-baseweb="select"] > div {{
-  background: {CARD} !important;
-  color: {FG} !important;
-  border-color: {LINE} !important;
-  border-radius: 4px !important;
-  min-height: 30px !important;
+.stApp .stButton > button:hover p,
+.stApp [data-testid="stFormSubmitButton"] > button:hover p,
+.stApp [data-testid="stDownloadButton"] > button:hover p {{
+  color: #ffffff !important;
 }}
+
+/* Inputs & Forms */
+.stApp div[data-baseweb="input"], .stApp input, .stApp div[data-baseweb="select"] > div {{
+  background: {CARD_DARK} !important;
+  color: {FG_LIGHT} !important;
+  border: 2px solid {INK} !important;
+  border-radius: 0px !important;
+  min-height: 31px !important;
+}}
+.stApp input::placeholder {{ color: #a1a1aa !important; opacity: 1 !important; }}
 .stApp input {{ font-size: 12px !important; padding: 4px 8px !important; }}
 .stApp [data-testid="stForm"] {{
-  padding: 5px 7px !important;
-  border-radius: 5px !important;
-  background: {SURFACE} !important;
-  border: 1.5px solid {LINE} !important;
+  padding: 6px 8px !important;
+  background: {CARD_DARK_2} !important;
+  border: 2px solid {INK} !important;
+  box-shadow: 4px 4px 0px {INK} !important;
+  clip-path: polygon(0% 2%, 99% 0%, 100% 98%, 1% 100%);
 }}
 
-/* Tabs */
+/* Teda-Medha Angled Tabs (DIGEST | ANALYST | WATCHLIST | RISK GAME | ABOUT) */
 .stApp [data-testid="stTabs"] [data-baseweb="tab-list"] {{
-  gap: 6px;
-  border-bottom: 2px solid {LINE};
-  padding-bottom: 4px;
+  gap: 8px;
+  border-bottom: 3px solid {INK};
+  padding-bottom: 6px;
+  flex-wrap: wrap;
 }}
 .stApp [data-testid="stTabs"] button {{
-  background: {BTN_BG} !important;
-  border: 1.5px solid {LINE} !important;
-  border-radius: 4px !important;
-  padding: 4px 12px !important;
+  background: #f4f4f5 !important;
+  border: 2px solid {INK} !important;
+  border-radius: 0px !important;
+  padding: 5px 14px !important;
+  box-shadow: 3px 3px 0px {INK} !important;
+  transform: skewX(-7deg);
+  transition: transform 0.15s ease, background-color 0.15s ease !important;
+}}
+.stApp [data-testid="stTabs"] button p {{
+  color: {INK} !important;
   font-family: 'Space Grotesk', sans-serif !important;
   font-weight: 700 !important;
   text-transform: uppercase !important;
-  font-size: 11.5px !important;
+  font-size: 12px !important;
   letter-spacing: 0.04em !important;
+  transform: skewX(7deg);
 }}
 .stApp [data-testid="stTabs"] button[aria-selected="true"] {{
-  background: {ACCENT} !important;
-  color: #ffffff !important;
-  border-color: {ACCENT} !important;
+  background: {RED} !important;
+  border-color: {INK} !important;
+  transform: skewX(-7deg) translateY(-2px);
 }}
 .stApp [data-testid="stTabs"] button[aria-selected="true"] p {{
   color: #ffffff !important;
 }}
 
-/* 5-Card KPI Strip matching reference image */
+/* 5 Teda-Medha Colored KPI Cards (matching 71663_3.png) */
 .kpi-strip {{
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 9px;
-  margin: 8px 0 14px;
-  animation: fadeInSlide 0.35s ease-out both;
+  gap: 10px;
+  margin: 10px 0 14px;
 }}
 .kpi-card {{
-  background: {CARD};
-  border: 1.5px solid {LINE};
-  border-radius: 5px;
-  padding: 9px 11px;
+  border: 2.5px solid {INK};
+  padding: 10px 12px;
   min-width: 0;
-  position: relative;
+  box-shadow: 4px 4px 0px {INK};
   transition: transform 0.18s ease;
 }}
-.kpi-card:hover {{ transform: translateY(-2px); }}
-.kpi-1 {{ border-top: 3px solid {KPI_1}; box-shadow: inset 0 12px 20px -14px rgba(34, 197, 94, 0.35); }}
-.kpi-2 {{ border-top: 3px solid {KPI_2}; box-shadow: inset 0 12px 20px -14px rgba(56, 189, 248, 0.35); }}
-.kpi-3 {{ border-top: 3px solid {KPI_3}; box-shadow: inset 0 12px 20px -14px rgba(239, 68, 68, 0.4); }}
-.kpi-4 {{ border-top: 3px solid {KPI_4}; box-shadow: inset 0 12px 20px -14px rgba(249, 115, 22, 0.35); }}
-.kpi-5 {{ border-top: 3px solid {KPI_5}; box-shadow: inset 0 12px 20px -14px rgba(234, 179, 8, 0.35); }}
+.kpi-card:hover {{ transform: translateY(-2px) rotate(0deg) !important; }}
+.kpi-1 {{
+  background: linear-gradient(135deg, #14532d 0%, {KPI_1_BG} 100%);
+  transform: rotate(-1.1deg);
+  clip-path: polygon(0% 3%, 98% 0%, 100% 96%, 2% 100%);
+}}
+.kpi-2 {{
+  background: linear-gradient(135deg, #0c4a6e 0%, {KPI_2_BG} 100%);
+  transform: rotate(0.9deg);
+  clip-path: polygon(2% 0%, 100% 2%, 98% 100%, 0% 97%);
+}}
+.kpi-3 {{
+  background: linear-gradient(135deg, #7f1d1d 0%, {KPI_3_BG} 100%);
+  transform: rotate(-0.8deg);
+  clip-path: polygon(0% 0%, 99% 4%, 100% 97%, 1% 100%);
+}}
+.kpi-4 {{
+  background: linear-gradient(135deg, #7c2d12 0%, {KPI_4_BG} 100%);
+  transform: rotate(1.1deg);
+  clip-path: polygon(1% 2%, 100% 0%, 98% 98%, 0% 100%);
+}}
+.kpi-5 {{
+  background: linear-gradient(135deg, #713f12 0%, {KPI_5_BG} 100%);
+  transform: rotate(-0.7deg);
+  clip-path: polygon(0% 1%, 98% 0%, 100% 96%, 2% 99%);
+}}
 .kpi-lbl {{
-  font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
-  color: {MUTED} !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+  color: rgba(255,255,255,0.88) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }}
 .kpi-val {{
-  font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700;
-  line-height: 1.15; color: {FG}; margin-top: 3px;
+  font-family: 'Anton', 'Space Grotesk', sans-serif; font-size: 19px; letter-spacing: 0.02em;
+  line-height: 1.15; color: #ffffff !important; margin-top: 2px;
+  text-shadow: 1.5px 1.5px 0px {INK};
 }}
 .kpi-sub {{
-  font-size: 10px; color: {MUTED} !important; margin-top: 2px;
+  font-size: 10px; color: rgba(255,255,255,0.85) !important; margin-top: 2px;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }}
 
-/* Section Header */
-.sec-hdr {{
-  display: flex; align-items: baseline; justify-content: space-between;
-  gap: 8px; margin: 4px 0 8px; padding-bottom: 5px; border-bottom: 2px solid {LINE};
+/* Section Header Bar (Dark Black Strip with Red Accent) */
+.sec-bar {{
+  background: {INK};
+  color: #ffffff !important;
+  border-left: 5px solid {RED};
+  padding: 6px 12px;
+  margin: 4px 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  clip-path: polygon(0% 0%, 100% 2%, 99% 100%, 0% 98%);
+  box-shadow: 3px 3px 0px rgba(0,0,0,0.35);
 }}
-.sec-title {{
-  font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 700;
-  text-transform: uppercase; letter-spacing: 0.03em; color: {FG}; margin: 0;
+.sec-bar-title {{
+  font-family: 'Anton', 'Space Grotesk', sans-serif;
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ffffff !important;
+  margin: 0;
 }}
-.sec-sub {{ font-size: 11px; color: {MUTED} !important; }}
+.sec-bar-sub {{
+  font-size: 11px;
+  color: #d4d4d8 !important;
+}}
 
-/* Token Cards Grid (2 columns inside left panel, matching pic) */
+/* Teda-Medha Token Cards Grid (2 Columns on PC) */
 .grid {{
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 11px;
 }}
 .card {{
-  background: {CARD};
-  border: 1.5px solid {LINE};
-  border-radius: 5px;
+  background: linear-gradient(160deg, #181a20 0%, #0e0f12 100%);
+  border: 2.5px solid {INK};
   padding: 10px 11px;
   min-width: 0;
   position: relative;
-  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  color: {FG_LIGHT} !important;
+  box-shadow: 4px 4px 0px {INK};
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}}
+.card:nth-child(odd) {{
+  transform: rotate(-0.45deg);
+  clip-path: polygon(0% 1%, 99% 0%, 100% 99%, 1% 100%);
+}}
+.card:nth-child(even) {{
+  transform: rotate(0.45deg);
+  clip-path: polygon(1% 0%, 100% 1%, 99% 100%, 0% 99%);
 }}
 .card:hover {{
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32);
+  transform: translateY(-3px) rotate(0deg) !important;
+  box-shadow: 6px 6px 0px {RED};
 }}
-.card-low {{ border-top: 3px solid {POS_CLR}; }}
-.card-medium {{ border-top: 3px solid {MED_CLR}; }}
-.card-high {{ border-top: 3px solid {NEG_CLR}; }}
+.card-low {{ border-top: 4px solid {POS_CLR}; }}
+.card-medium {{ border-top: 4px solid {MED_CLR}; }}
+.card-high {{ border-top: 4px solid {RED_BRIGHT}; }}
 
 .card-top {{
   display: flex; align-items: center; justify-content: space-between;
-  gap: 6px; margin-bottom: 6px;
+  gap: 6px; margin-bottom: 5px;
 }}
 .card-id {{
   display: flex; align-items: center; gap: 7px; min-width: 0; flex: 1;
 }}
-.logo {{ width: 24px; height: 24px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 1px solid {LINE}; }}
+.logo {{ width: 24px; height: 24px; border-radius: 3px; object-fit: cover; flex-shrink: 0; border: 1.5px solid {INK}; }}
 .ph {{
   display: flex; align-items: center; justify-content: center;
-  background: {BTN_BG}; font-size: 11px; font-weight: 700;
+  background: {RED}; color: #ffffff !important; font-size: 11px; font-weight: 700;
 }}
 .nm {{
   font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 13px;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: #ffffff !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }}
-.tag-corner {{
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 9.5px; font-weight: 700; text-transform: uppercase;
-  padding: 2px 6px; border-radius: 3px; background: {BTN_BG};
-  border: 1px solid {LINE}; white-space: nowrap; flex-shrink: 0;
+/* Tilted Sticker Tag in Top Right Corner (like JUP SOL / FAUCAT in pic) */
+.sticker-tag {{
+  font-family: 'Anton', 'Space Grotesk', sans-serif;
+  font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase;
+  padding: 2px 7px; background: {INK}; border: 1.5px solid currentColor;
+  transform: rotate(3deg); white-space: nowrap; flex-shrink: 0;
 }}
 
 .price-line {{
   display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px;
 }}
 .price-val {{
-  font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 700; color: {FG};
+  font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 700; color: #ffffff !important;
 }}
 .chg-val {{ font-size: 11.5px; font-weight: 700; }}
 
@@ -338,72 +406,87 @@ st.markdown(f"""
 .danger-summary {{
   list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
   font-family: 'Space Grotesk', sans-serif; font-size: 10.5px; font-weight: 700;
-  padding: 3px 8px; border-radius: 4px; border: 1px solid {LINE};
-  background: {BTN_BG}; user-select: none;
-  transition: transform 0.15s ease, border-color 0.15s ease;
+  padding: 3px 8px; border: 1.5px solid {INK};
+  background: #1f2229; user-select: none;
+  transition: transform 0.15s ease, background-color 0.15s ease;
 }}
-.danger-summary:hover {{ border-color: {ACCENT}; transform: translateY(-1px); }}
+.danger-summary:hover {{ background: #272b34; transform: translateY(-1px); }}
 .danger-summary::-webkit-details-marker {{ display: none; }}
 .reason-box {{
-  margin-top: 5px; padding: 7px 9px; border-radius: 4px;
-  background: {SURFACE}; border: 1px solid {LINE}; border-left: 3px solid {ACCENT};
-  font-size: 11px; line-height: 1.4;
-  animation: popReveal 0.18s ease-out both;
+  margin-top: 5px; padding: 7px 9px;
+  background: #09090b; border: 1.5px solid {LINE_DARK}; border-left: 3px solid {RED_BRIGHT};
+  font-size: 11px; line-height: 1.4; color: #f4f4f5 !important;
+  animation: drawerOpen 0.18s ease-out both;
 }}
-.reason-box ul {{ margin: 3px 0 0 14px; padding: 0; }}
-.reason-box li {{ margin-bottom: 2px; }}
+.reason-box b {{ color: #ffffff !important; }}
+.reason-box ul {{ margin: 3px 0 0 14px; padding: 0; color: #e4e4e7 !important; }}
+.reason-box li {{ margin-bottom: 2px; color: #e4e4e7 !important; }}
 
-/* 3-Column Compact Metrics Row inside Card (Liquidity | Vol | Age) */
+/* 3-Column Metrics Row inside Card */
 .tri-metrics {{
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px; padding: 6px 0; border-top: 1px solid {LINE}; border-bottom: 1px solid {LINE};
+  gap: 6px; padding: 6px 0; border-top: 1px solid {LINE_DARK}; border-bottom: 1px solid {LINE_DARK};
   margin-bottom: 6px;
 }}
 .tri-cell {{ min-width: 0; }}
-.tri-lbl {{ font-size: 9.5px; color: {MUTED} !important; text-transform: uppercase; }}
-.tri-val {{ font-family: 'Space Grotesk', sans-serif; font-size: 11.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+.tri-lbl {{ font-size: 9.5px; color: {MUTED_LIGHT} !important; text-transform: uppercase; }}
+.tri-val {{
+  font-family: 'Space Grotesk', sans-serif; font-size: 11.5px; font-weight: 700;
+  color: #ffffff !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}}
 
 .auth-row {{ display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }}
 .auth-tag {{
-  font-size: 9.5px; font-weight: 600; padding: 1px 5px; border-radius: 3px;
-  border: 1px solid {LINE}; background: {BTN_BG};
+  font-size: 9.5px; font-weight: 700; padding: 1px 6px;
+  border: 1px solid {LINE_DARK}; background: #1c1f26;
 }}
 
 .card-foot {{
   display: flex; justify-content: space-between; align-items: center;
-  flex-wrap: wrap; gap: 6px; font-size: 10.5px;
+  flex-wrap: wrap; gap: 6px; font-size: 10.5px; color: {MUTED_LIGHT} !important;
 }}
-.card-foot summary {{ cursor: pointer; font-size: 10.5px; font-weight: 600; }}
+.card-foot summary {{ cursor: pointer; font-size: 10.5px; font-weight: 600; color: {MUTED_LIGHT} !important; }}
 .links-row {{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }}
-.stApp a.chart {{ font-size: 10.5px; color: {KPI_2} !important; text-decoration: none; font-weight: 600; }}
+.stApp a.chart {{ font-size: 10.5px; color: #38bdf8 !important; text-decoration: none; font-weight: 700; }}
 .stApp a.chart:hover {{ text-decoration: underline; }}
-.stApp a.ext-link {{ font-size: 10.5px; color: {MUTED} !important; text-decoration: none; }}
-.stApp a.ext-link:hover {{ color: {FG} !important; text-decoration: underline; }}
+.stApp a.ext-link {{ font-size: 10.5px; color: {MUTED_LIGHT} !important; text-decoration: none; }}
+.stApp a.ext-link:hover {{ color: #ffffff !important; text-decoration: underline; }}
 
-/* Right Sidebar Panels matching reference image */
+/* Right Sidebar Teda-Medha Dark Grunge Panels (matching 71663_3.png) */
 .side-panel {{
-  background: {CARD};
-  border: 1.5px solid {LINE};
-  border-top: 3px solid {ACCENT};
-  border-radius: 5px;
+  background: linear-gradient(155deg, #17191f 0%, #0b0c0e 100%);
+  border: 2.5px solid {INK};
+  border-top: 4px solid {RED};
   padding: 11px 12px;
-  margin-bottom: 10px;
-  animation: fadeInSlide 0.35s ease-out both;
+  margin-bottom: 11px;
+  color: {FG_LIGHT} !important;
+  box-shadow: 4px 4px 0px {INK};
+  animation: jaggedPop 0.35s ease-out both;
+}}
+.side-panel:nth-child(odd) {{
+  transform: rotate(0.4deg);
+  clip-path: polygon(0% 0%, 100% 1.5%, 99% 100%, 0.5% 98.5%);
+}}
+.side-panel:nth-child(even) {{
+  transform: rotate(-0.4deg);
+  clip-path: polygon(0.5% 1.5%, 99.5% 0%, 100% 98.5%, 0% 100%);
 }}
 .side-title {{
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 13.5px; font-weight: 700; text-transform: uppercase;
-  letter-spacing: 0.04em; color: {FG}; margin: 0 0 8px;
+  font-family: 'Anton', 'Space Grotesk', sans-serif;
+  font-size: 14.5px; letter-spacing: 0.04em; text-transform: uppercase;
+  color: #ffffff !important; margin: 0 0 8px;
 }}
 .rc-bar-row {{ margin-bottom: 8px; }}
 .rc-bar-head {{
   display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 3px;
+  color: #e4e4e7 !important;
 }}
+.rc-bar-head b {{ color: #ffffff !important; }}
 .rc-track {{
-  height: 6px; background: {BTN_BG}; border: 1px solid {LINE}; border-radius: 3px; overflow: hidden;
+  height: 7px; background: #22252c; border: 1px solid {INK}; overflow: hidden;
 }}
 .rc-fill {{
-  height: 100%; border-radius: 2px; animation: barFill 0.55s ease-out both;
+  height: 100%; animation: barFill 0.55s ease-out both;
 }}
 
 .movers-split {{
@@ -411,88 +494,92 @@ st.markdown(f"""
 }}
 .mover-col-hdr {{
   font-size: 10.5px; font-weight: 700; text-transform: uppercase;
-  color: {MUTED} !important; margin-bottom: 5px; border-bottom: 1px solid {LINE}; padding-bottom: 3px;
+  color: {MUTED_LIGHT} !important; margin-bottom: 5px; border-bottom: 1px solid {LINE_DARK}; padding-bottom: 3px;
 }}
 .mover-line {{
   display: flex; justify-content: space-between; align-items: center;
-  gap: 4px; font-size: 11px; padding: 3px 0;
+  gap: 4px; font-size: 11px; padding: 3px 0; color: #f4f4f5 !important;
 }}
 .mover-nm {{
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: #ffffff !important;
 }}
 
 /* Tables & Popover */
 .an-scroll {{
-  overflow-x: auto; background: {CARD}; border: 1.5px solid {LINE};
-  border-radius: 5px; margin: 6px 0;
+  overflow-x: auto; background: {CARD_DARK}; border: 2px solid {INK};
+  box-shadow: 4px 4px 0px {INK}; margin: 6px 0;
 }}
 .an-table, .an-table th, .an-table td {{ border-left: 0 !important; border-right: 0 !important; border-top: 0 !important; }}
-.an-table {{ width: 100%; min-width: 540px; border-collapse: collapse; font-size: 12px; }}
+.an-table {{ width: 100%; min-width: 540px; border-collapse: collapse; font-size: 12px; color: #f4f4f5 !important; }}
 .an-table th {{
   text-align: left; font-size: 10.5px; font-weight: 700; text-transform: uppercase;
-  color: {MUTED} !important; padding: 8px 10px; border-bottom: 1.5px solid {LINE}; white-space: nowrap;
+  color: {MUTED_LIGHT} !important; padding: 8px 10px; border-bottom: 2px solid {INK}; white-space: nowrap;
+  background: {INK};
 }}
-.an-table td {{ padding: 7px 10px; border-bottom: 1px solid {LINE}; white-space: nowrap; }}
+.an-table td {{ padding: 7px 10px; border-bottom: 1px solid {LINE_DARK}; white-space: nowrap; color: #f4f4f5 !important; }}
 .an-table tr:last-child td {{ border-bottom: none; }}
 .an-table tr:hover td {{ background: {HOVER_BG}; }}
 .an-table th.num, .an-table td.num {{ text-align: right; }}
 .cmp-svg {{ width: 100%; height: auto; display: block; }}
 .legend {{ display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; margin: 4px 0 6px; }}
-.legend i {{ display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; }}
+.legend i {{ display: inline-block; width: 9px; height: 9px; margin-right: 4px; }}
 
-.mkt-wrap {{ background: {CARD}; border: 1.5px solid {LINE}; border-radius: 5px; overflow: hidden; }}
-.mkt-table {{ width: 100%; border-collapse: collapse; font-size: 12px; }}
+.mkt-wrap {{ background: {CARD_DARK}; border: 2.5px solid {INK}; box-shadow: 4px 4px 0px {INK}; overflow: hidden; }}
+.mkt-table {{ width: 100%; border-collapse: collapse; font-size: 12px; color: #f4f4f5 !important; }}
 .mkt-table th {{
   text-align: left; font-size: 10.5px; font-weight: 700; text-transform: uppercase;
-  color: {MUTED} !important; padding: 8px 10px; border-bottom: 1.5px solid {LINE};
+  color: #ffffff !important; padding: 8px 10px; background: {INK};
 }}
 .mkt-table th.num, .mkt-table td.num {{ text-align: right; }}
-.mkt-table td {{ padding: 0; border-bottom: 1px solid {LINE}; vertical-align: middle; }}
+.mkt-table td {{ padding: 0; border-bottom: 1px solid {LINE_DARK}; vertical-align: middle; color: #f4f4f5 !important; }}
 .mkt-table tr:last-child td {{ border-bottom: none; }}
 .mkt-table tr:hover td {{ background: {HOVER_BG}; }}
-.mkt-link {{ display: block; padding: 7px 10px; color: inherit !important; text-decoration: none !important; }}
+.mkt-link {{ display: block; padding: 7px 10px; color: #ffffff !important; text-decoration: none !important; }}
 .mkt-coin {{ display: flex; align-items: center; gap: 7px; min-width: 0; }}
-.mkt-coin .sym {{ color: {MUTED} !important; font-size: 10.5px; margin-left: 4px; }}
-.chg-pill {{ display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: 10.5px; font-weight: 700; }}
+.mkt-coin .sym {{ color: {MUTED_LIGHT} !important; font-size: 10.5px; margin-left: 4px; }}
+.chg-pill {{ display: inline-block; padding: 1px 6px; font-size: 10.5px; font-weight: 700; }}
 
 .stApp code {{
-  background: {CODE_BG}; color: {FG}; border: 1px solid {LINE};
-  font-size: 10.5px; word-break: break-all; user-select: all; border-radius: 3px;
+  background: {CODE_BG}; color: {FG_LIGHT}; border: 1.5px solid {INK};
+  font-size: 10.5px; word-break: break-all; user-select: all;
 }}
 
 .stApp [data-testid="stPopover"] > div,
 .stApp [data-testid="stPopover"] > div > button {{
   width: 100% !important; min-width: 34px !important;
-  height: 30px !important; min-height: 30px !important;
-  background: {BTN_BG} !important; border: 1.5px solid {LINE} !important;
-  border-radius: 4px !important; padding: 0 8px !important;
+  height: 31px !important; min-height: 31px !important;
+  background: #f4f4f5 !important; border: 2px solid {INK} !important;
+  border-radius: 0px !important; box-shadow: 3px 3px 0px {INK} !important;
 }}
+.stApp [data-testid="stPopover"] > div > button p {{ color: {INK} !important; font-weight: 700 !important; }}
 .stApp [data-testid="stPopover"] > div > button [data-testid="stIconMaterial"],
 .stApp [data-testid="stPopover"] > div > button svg {{ display: none !important; }}
 [data-testid="stPopoverBody"] {{
-  background: {CARD} !important; border: 1.5px solid {LINE} !important;
-  border-radius: 5px !important; width: 200px !important;
-  padding: 6px 8px !important; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5) !important;
-  animation: popReveal 0.16s ease-out both;
+  background: {CARD_DARK} !important; border: 2px solid {INK} !important;
+  width: 205px !important; padding: 6px 8px !important; box-shadow: 5px 5px 0px {INK} !important;
 }}
+[data-testid="stPopoverBody"] p, [data-testid="stPopoverBody"] label {{ color: #ffffff !important; }}
 
 .stApp [data-testid="stExpander"] details,
 .stApp [data-testid="stExpander"] summary {{
-  background: {CARD} !important; border-color: {LINE}; border-radius: 5px;
+  background: {CARD_DARK} !important; border: 2px solid {INK} !important;
+  color: #ffffff !important; box-shadow: 3px 3px 0px {INK} !important;
 }}
+.stApp [data-testid="stExpander"] summary p {{ color: #ffffff !important; }}
+
 .app-footer {{
-  text-align: center; color: {MUTED} !important; font-size: 12px;
-  margin: 28px 0 4px; padding-top: 12px; border-top: 1.5px solid {LINE};
+  text-align: center; color: {WALL_TEXT} !important; font-size: 12px; font-weight: 600;
+  margin: 28px 0 4px; padding-top: 12px; border-top: 2px solid {INK};
 }}
 .app-disc {{
-  text-align: center; color: {MUTED} !important; font-size: 10.5px; margin-bottom: 14px;
+  text-align: center; color: {WALL_TEXT} !important; font-size: 10.5px; margin-bottom: 14px; opacity: 0.8;
 }}
 
-/* Mobile Responsive Fixes: Stack columns cleanly without squishing */
+/* Mobile Responsive: Clean stack so nothing gets squished on phone */
 @media (max-width: 820px) {{
-  .stApp .block-container {{ padding-left: 0.7rem !important; padding-right: 0.7rem !important; }}
+  .stApp .block-container {{ padding-left: 0.65rem !important; padding-right: 0.65rem !important; }}
   .kpi-strip {{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }}
-  .grid {{ grid-template-columns: 1fr !important; gap: 8px !important; }}
+  .grid {{ grid-template-columns: 1fr !important; gap: 9px !important; }}
   .hide-sm {{ display: none; }}
 }}
 </style>
@@ -1176,7 +1263,7 @@ def card(r, game=False):
         f'<div class="{card_cls}">'
         f'<div class="card-top">'
         f'<div class="card-id">{logo}<div class="nm">{nm_esc}</div></div>'
-        f'<span class="tag-corner" style="color:{risk_color}">{short_tag}</span>'
+        f'<span class="sticker-tag" style="color:{risk_color}">{short_tag}</span>'
         f'</div>'
     )
 
@@ -1436,14 +1523,14 @@ def do_refresh():
     st.toast(L["refreshed"])
 
 
-# --- TOP BANNER & CONTROLS (Matching Reference Image Header) ---
+# --- TOP BANNER & CONTROLS ---
 top_left, top_right = st.columns([1.45, 1], gap="medium")
 
 with top_left:
     st.markdown(
-        '<div class="street-top">'
-        '<div class="street-badge">DATA BY COINGECKO API</div>'
-        '<h1 class="street-title">SOLANA DAILY DIGEST</h1>'
+        '<div class="street-header">'
+        '<div class="street-kicker">DATA BY COINGECKO API</div>'
+        '<h1 class="street-logo">SOLANA DAILY DIGEST</h1>'
         f'<p class="street-sub">{html.escape(L["subtitle"])}</p>'
         '</div>',
         unsafe_allow_html=True,
@@ -1470,7 +1557,7 @@ with top_right:
 
     c_lang, c_theme, c_ref, c_opt = st.columns([1.4, 1.2, 1.3, 0.8])
     c_lang.button("ENG / HIN", key="top_lang_btn", on_click=toggle_lang)
-    c_theme.button("Theme", key="top_theme_btn", on_click=toggle_theme)
+    c_theme.button("Wall", key="top_theme_btn", on_click=toggle_theme)
     c_ref.button(L["refresh"], key="top_ref_btn", on_click=do_refresh)
     with c_opt:
         with st.popover("≡"):
@@ -1571,12 +1658,12 @@ def compare_svg(series, colors):
 
     out = [f'<svg class="cmp-svg" viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg" role="img">']
     for v in (hi, (hi + lo) / 2, lo):
-        out.append(f'<line x1="{PL}" x2="{W - PR}" y1="{Y(v):.1f}" y2="{Y(v):.1f}" stroke="{LINE}" stroke-width="1"/>')
-        out.append(f'<text x="{PL - 6}" y="{Y(v) + 4:.1f}" text-anchor="end" font-size="11" fill="{MUTED}">{v:+.0f}%</text>')
+        out.append(f'<line x1="{PL}" x2="{W - PR}" y1="{Y(v):.1f}" y2="{Y(v):.1f}" stroke="{LINE_DARK}" stroke-width="1"/>')
+        out.append(f'<text x="{PL - 6}" y="{Y(v) + 4:.1f}" text-anchor="end" font-size="11" fill="{MUTED_LIGHT}">{v:+.0f}%</text>')
     if lo < 0 < hi:
-        out.append(f'<line x1="{PL}" x2="{W - PR}" y1="{Y(0):.1f}" y2="{Y(0):.1f}" stroke="{MUTED}" stroke-width="1" stroke-dasharray="4 4"/>')
-    out.append(f'<text x="{PL}" y="{H - 6}" font-size="11" fill="{MUTED}">{"3 days ago" if lang == "English" else "3 din pehle"}</text>')
-    out.append(f'<text x="{W - PR}" y="{H - 6}" text-anchor="end" font-size="11" fill="{MUTED}">{"now" if lang == "English" else "abhi"}</text>')
+        out.append(f'<line x1="{PL}" x2="{W - PR}" y1="{Y(0):.1f}" y2="{Y(0):.1f}" stroke="{MUTED_LIGHT}" stroke-width="1" stroke-dasharray="4 4"/>')
+    out.append(f'<text x="{PL}" y="{H - 6}" font-size="11" fill="{MUTED_LIGHT}">{"3 days ago" if lang == "English" else "3 din pehle"}</text>')
+    out.append(f'<text x="{W - PR}" y="{H - 6}" text-anchor="end" font-size="11" fill="{MUTED_LIGHT}">{"now" if lang == "English" else "abhi"}</text>')
     for (label, pct), col in zip(lines, colors):
         pts = " ".join(f"{X(t):.1f},{Y(p):.1f}" for t, p in pct)
         out.append(f'<polyline points="{pts}" fill="none" stroke="{col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>')
@@ -1619,19 +1706,19 @@ mcap_val = fmt_compact(global_stats.get("mcap") or 0) if global_stats.get("mcap"
 gchg_val = global_stats.get("chg")
 gchg_txt = f"({gchg_val:+.1f}%)" if gchg_val is not None else "Live"
 
-# --- 5-CARD KPI STRIP (Matching Reference Image) ---
+# --- 5 TEDA-MEDHA COLORED KPI CARDS ---
 st.markdown(
     '<div class="kpi-strip">'
-    f'<div class="kpi-card kpi-1"><div class="kpi-lbl">{L["mk_cap"]}</div><div class="kpi-val">{mcap_val} <span style="font-size:12px;color:{POS_CLR}">{gchg_txt}</span></div><div class="kpi-sub">Global crypto</div></div>'
+    f'<div class="kpi-card kpi-1"><div class="kpi-lbl">{L["mk_cap"]}</div><div class="kpi-val">{mcap_val} <span style="font-size:12px;">{gchg_txt}</span></div><div class="kpi-sub">Global crypto</div></div>'
     f'<div class="kpi-card kpi-2"><div class="kpi-lbl">Tracked Pools</div><div class="kpi-val">{len(tr)} Pools</div><div class="kpi-sub">{L["updated"].format(t=f"{when:%H:%M}")}</div></div>'
-    f'<div class="kpi-card kpi-3"><div class="kpi-lbl">Danger Zone</div><div class="kpi-val" style="color:{NEG_CLR}">{high_pct:.0f}% High Risk</div><div class="kpi-sub">{len(metrics["high_risk"])}/{len(tr) or 1} pools</div></div>'
-    f'<div class="kpi-card kpi-4"><div class="kpi-lbl">{L["rc_thin"]}</div><div class="kpi-val" style="color:{KPI_4}">{len(metrics["thin"])} Pools</div><div class="kpi-sub">Vol/Liq &gt; 10x</div></div>'
-    f'<div class="kpi-card kpi-5"><div class="kpi-lbl">{L["rc_avg"]}</div><div class="kpi-val" style="color:{KPI_5}">{avg_d:.1f} / 10</div><div class="kpi-sub">0 to 10 scale</div></div>'
+    f'<div class="kpi-card kpi-3"><div class="kpi-lbl">Danger Zone</div><div class="kpi-val">{high_pct:.0f}% High Risk</div><div class="kpi-sub">{len(metrics["high_risk"])}/{len(tr) or 1} pools</div></div>'
+    f'<div class="kpi-card kpi-4"><div class="kpi-lbl">{L["rc_thin"]}</div><div class="kpi-val">{len(metrics["thin"])} Pools</div><div class="kpi-sub">Vol/Liq &gt; 10x</div></div>'
+    f'<div class="kpi-card kpi-5"><div class="kpi-lbl">{L["rc_avg"]}</div><div class="kpi-val">{avg_d:.1f} / 10</div><div class="kpi-sub">0 to 10 scale</div></div>'
     '</div>',
     unsafe_allow_html=True,
 )
 
-# --- TABS BAR ---
+# --- ANGLED TABS BAR ---
 tab1, tab_an, tab4, tab2, tab3 = st.tabs(
     [L["digest"], L["analyst"], L["watchlist"], L["game"], L["about"]]
 )
@@ -1639,7 +1726,7 @@ tab1, tab_an, tab4, tab2, tab3 = st.tabs(
 with tab1:
     sq = st.session_state.get("search_q", "")
     if sq:
-        st.subheader(L["results"])
+        st.markdown(f'<div class="sec-bar"><h3 class="sec-bar-title">{L["results"]}</h3></div>', unsafe_allow_html=True)
         api_tag("onchain search/pools")
         try:
             found = get_pools("search/pools", sq)
@@ -1651,7 +1738,6 @@ with tab1:
         except Exception as exc:
             st.error(api_err_msg(exc))
 
-    # 2-COLUMN MAIN DASHBOARD (Left: Trending Pools + Filter Pills + Cards | Right: Reality Check + Movers + Quick Watchlist + Risk Game)
     left_col, right_col = st.columns([1.85, 1], gap="medium")
 
     moved = sorted([r for r in tr if r["ch"] is not None], key=lambda r: r["ch"])
@@ -1660,12 +1746,11 @@ with tab1:
 
     with left_col:
         st.markdown(
-            f'<div class="sec-hdr"><h3 class="sec-title">{L["trending"]}</h3>'
-            f'<span class="sec-sub">No rug pulls on our watch · {len(tr)} pools</span></div>',
+            f'<div class="sec-bar"><h3 class="sec-bar-title">{L["trending"]}</h3>'
+            f'<span class="sec-bar-sub">No rug pulls on our watch · {len(tr)} pools</span></div>',
             unsafe_allow_html=True,
         )
 
-        # Filter pills matching reference image
         f1, f2, f3, f4, f5 = st.columns(5)
         if f1.button("All", key="qf_all"):
             st.session_state["quick_filter"] = "all"
@@ -1694,8 +1779,8 @@ with tab1:
         show(display_tr, eff_order)
 
         st.markdown(
-            f'<div class="sec-hdr" style="margin-top:16px;"><h3 class="sec-title">{L["new"]}</h3>'
-            f'<span class="sec-sub">{len(nw)} tokens</span></div>',
+            f'<div class="sec-bar" style="margin-top:16px;"><h3 class="sec-bar-title">{L["new"]}</h3>'
+            f'<span class="sec-bar-sub">{len(nw)} tokens</span></div>',
             unsafe_allow_html=True,
         )
         st.caption(L["new_note"])
@@ -1703,8 +1788,8 @@ with tab1:
         show(nw, order)
 
         st.markdown(
-            '<div class="sec-hdr" style="margin-top:16px;"><h3 class="sec-title">Tokenized Stocks (xStocks)</h3>'
-            '<span class="sec-sub">Solana</span></div>',
+            '<div class="sec-bar" style="margin-top:16px;"><h3 class="sec-bar-title">Tokenized Stocks (xStocks)</h3>'
+            '<span class="sec-bar-sub">Solana</span></div>',
             unsafe_allow_html=True,
         )
         st.caption(L["stock_note"])
@@ -1715,8 +1800,8 @@ with tab1:
             st.caption(L["err"])
 
         st.markdown(
-            f'<div class="sec-hdr" style="margin-top:16px;"><h3 class="sec-title">{L["top_mcap"]}</h3>'
-            '<span class="sec-sub">CoinGecko</span></div>',
+            f'<div class="sec-bar" style="margin-top:16px;"><h3 class="sec-bar-title">{L["top_mcap"]}</h3>'
+            '<span class="sec-bar-sub">CoinGecko</span></div>',
             unsafe_allow_html=True,
         )
         st.caption(L["mcap_note"])
@@ -1756,30 +1841,30 @@ with tab1:
             '<div class="side-panel">'
             '<div class="side-title">Reality Check</div>'
             f'<div class="rc-bar-row"><div class="rc-bar-head"><span>{L["rc_fell"]}</span><b>{bad_falls}/{len(falls) or 4}</b></div>'
-            f'<div class="rc-track"><div class="rc-fill" style="width:{pct_fall}%;background:{NEG_CLR}"></div></div></div>'
+            f'<div class="rc-track"><div class="rc-fill" style="width:{pct_fall}%;background:{RED_BRIGHT}"></div></div></div>'
             f'<div class="rc-bar-row"><div class="rc-bar-head"><span>{L["rc_risky"]}</span><b>{n_risky}/{len(tr)}</b></div>'
-            f'<div class="rc-track"><div class="rc-fill" style="width:{pct_risky}%;background:{NEG_CLR}"></div></div></div>'
+            f'<div class="rc-track"><div class="rc-fill" style="width:{pct_risky}%;background:{RED_BRIGHT}"></div></div></div>'
             f'<div class="rc-bar-row" style="margin-bottom:0;"><div class="rc-bar-head"><span>{L["rc_thin"]}</span><b>{n_thin}/{len(tr)}</b></div>'
-            f'<div class="rc-track"><div class="rc-fill" style="width:{pct_thin}%;background:{KPI_4}"></div></div></div>'
+            f'<div class="rc-track"><div class="rc-fill" style="width:{pct_thin}%;background:{KPI_4_BG}"></div></div></div>'
             '</div>',
             unsafe_allow_html=True,
         )
 
-        # 2. 24H MOVERS PANEL (Top Gainers & Top Losers side by side)
+        # 2. 24H MOVERS PANEL
         g_rows_html = "".join(
             f'<div class="mover-line"><span class="mover-nm">{display_name(r["name"])}</span>'
             f'<b style="color:{POS_CLR}">{r["ch"]:+.1f}%</b></div>'
             for r in gain[:4]
-        ) or f'<div class="sec-sub">{L["none"]}</div>'
+        ) or f'<div class="sec-bar-sub">{L["none"]}</div>'
 
         l_rows_html = "".join(
             f'<div class="mover-line"><span class="mover-nm">{display_name(r["name"])}</span>'
             f'<b style="color:{NEG_CLR}">{r["ch"]:+.1f}%</b></div>'
             for r in lose[:4]
-        ) or f'<div class="sec-sub">{L["none"]}</div>'
+        ) or f'<div class="sec-bar-sub">{L["none"]}</div>'
 
         st.markdown(
-            '<div class="side-panel">'
+            '<div class="side-panel" style="border-top-color:#22c55e;">'
             '<div class="side-title">24h Movers</div>'
             '<div class="movers-split">'
             f'<div><div class="mover-col-hdr">{L["gainers"]}</div>{g_rows_html}</div>'
@@ -1789,7 +1874,7 @@ with tab1:
             unsafe_allow_html=True,
         )
 
-        # 3. QUICK WATCHLIST PANEL (Matching Reference Image)
+        # 3. QUICK WATCHLIST PANEL
         st.markdown('<div class="side-panel"><div class="side-title">Quick Watchlist</div>', unsafe_allow_html=True)
         with st.form("quick_wl_form", clear_on_submit=True):
             qwc1, qwc2 = st.columns([3.5, 1.2])
@@ -1814,11 +1899,11 @@ with tab1:
         st.caption(f"Saved tokens: {len(st.session_state['watchlist'])} / 20 (Open Watchlist tab to view)")
         st.markdown('</div>', unsafe_allow_html=True)
 
-        # 4. RISK GAME TEASER & X THREAD
+        # 4. RISK GAME BOX
         st.markdown(
             '<div class="side-panel">'
             '<div class="side-title">Risk Game: Can you spot the rug?</div>'
-            '<div class="sec-sub">Switch to the Risk Game tab above to test your eye on live pools.</div>'
+            '<div class="sec-bar-sub">Switch to the Risk Game tab above to test your eye on live pools.</div>'
             '</div>',
             unsafe_allow_html=True,
         )
@@ -1880,7 +1965,7 @@ with tab_an:
             '<div class="kpi-strip" style="grid-template-columns: repeat(3, minmax(0, 1fr));">'
             f'<div class="kpi-card kpi-1"><div class="kpi-lbl">{L["mk_cap"]}</div><div class="kpi-val">{fmt_compact(global_stats["mcap"])}</div></div>'
             + (
-                f'<div class="kpi-card kpi-3"><div class="kpi-lbl">{L["mk_chg"]}</div><div class="kpi-val" style="color:{gclr}">{gchg:+.1f}%</div></div>'
+                f'<div class="kpi-card kpi-3"><div class="kpi-lbl">{L["mk_chg"]}</div><div class="kpi-val">{gchg:+.1f}%</div></div>'
                 if gchg is not None
                 else ""
             )
@@ -1917,7 +2002,7 @@ with tab_an:
             for r in flt:
                 ch = r["ch"]
                 ch_txt = "-" if ch is None else f"{ch:+.1f}%"
-                ch_clr = MUTED if ch is None else (POS_CLR if ch >= 0 else NEG_CLR)
+                ch_clr = MUTED_LIGHT if ch is None else (POS_CLR if ch >= 0 else NEG_CLR)
                 dg = r["danger"]
                 dg_clr = NEG_CLR if dg >= 6 else MED_CLR if dg >= 3 else POS_CLR
                 body.append(
@@ -1980,7 +2065,7 @@ with tab_an:
         else:
             chosen_rows = enrich_selected_tokens([labels[p] for p in picked], limit=3)
             by_label = {p: chosen_rows[idx] for idx, p in enumerate(picked)}
-            palette = [ACCENT, KPI_2, MED_CLR]
+            palette = [RED_BRIGHT, "#38bdf8", MED_CLR]
             series, used = [], []
             with ThreadPoolExecutor(max_workers=3) as ex:
                 futs = {p: ex.submit(get_ohlcv, labels[p]["pool"]) for p in picked}
@@ -2191,7 +2276,7 @@ with tab2:
             verdict = L["g_risky"] if d0 >= 5 else L["g_safe"]
             body = (
                 f"{display_name(r0['name'])}: Danger {d0}/10 &rarr; <b>{verdict}</b><br>"
-                f"<span class='sec-sub'>{' · '.join(danger_reasons_simple(r0))}</span>"
+                f"<span style='color:#d4d4d8'>{' · '.join(danger_reasons_simple(r0))}</span>"
             )
         else:
             c0 = r0.get("ch") or 0.0
@@ -2199,7 +2284,7 @@ with tab2:
             body = f"{display_name(r0['name'])} 24h: <b style='color:{c_clr}'>{c0:+.1f}%</b>"
         st.markdown(
             f'<div class="side-panel"><div class="side-title" style="color:{clr}">{word}</div>'
-            f'<p style="margin:0;font-size:13px;">{body}</p></div>',
+            f'<p style="margin:0;font-size:13px;color:#ffffff;">{body}</p></div>',
             unsafe_allow_html=True,
         )
 
