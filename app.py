@@ -52,7 +52,7 @@ CARD = "#fbfaf8" if is_soft else "#111316"
 LINE = "#d6d3c9" if is_soft else "#22252a"
 MUTED = "#57534e" if is_soft else "#7c828a"
 PLACEHOLDER = "#78716c" if is_soft else "#6b7280"
-ACCENT = "#2563eb" if is_soft else "#34d399"
+ACCENT = "#16a34a" if is_soft else "#34d399"
 BTN_BG = "#e7e5dd" if is_soft else "#14171b"
 BTN_FG = "#18181b" if is_soft else "#f3f4f6"
 CODE_BG = "#efede6" if is_soft else "#181b20"
@@ -126,7 +126,11 @@ st.markdown(f"""
 .cmp-svg {{ width: 100%; height: auto; display: block; }}
 .legend {{ display: flex; flex-wrap: wrap; gap: 12px; font-size: 11.5px; margin: 4px 0 8px; }}
 .legend i {{ display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }}
-.why {{ font-size: 10.5px; color: {MUTED} !important; line-height: 1.35; margin: -2px 0 6px; }}
+.danger-details {{ margin: 2px 0 7px; }}
+.danger-trigger {{ list-style: none; cursor: pointer; font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 5px; background: {BTN_BG}; border: 1px solid {LINE}; display: inline-flex; align-items: center; gap: 4px; user-select: none; }}
+.danger-trigger::-webkit-details-marker {{ display: none; }}
+.danger-panel {{ font-size: 11px; color: {FG} !important; background: {BG}; border: 1px solid {LINE}; border-radius: 8px; padding: 7px 9px; margin-top: 5px; line-height: 1.45; }}
+.danger-item {{ padding: 2px 0; }}
 .danger-pill {{ font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 5px; background: {BTN_BG}; border: 1px solid {LINE}; }}
 .auth-row {{ display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 4px; }}
 .auth-tag {{ font-size: 10px; font-weight: 500; padding: 2px 6px; border-radius: 5px; border: 1px solid {LINE}; background: {BTN_BG}; }}
@@ -262,7 +266,21 @@ st.markdown(f"""
 [data-testid="stPopoverBody"] .stButton > button p {{ font-size: 10.5px !important; color: {BTN_FG} !important; }}
 .stApp pre, .stApp pre code {{ background: {CODE_BG} !important; color: {FG} !important; }}
 .stApp pre code span {{ color: {FG} !important; }}
-.stApp [data-testid="stExpander"] details, .stApp [data-testid="stExpander"] summary {{ background: {CARD} !important; border-color: {LINE}; border-radius: 12px; }}
+.stApp [data-testid="stExpander"] details, .stApp [data-testid="stExpander"] summary {{
+    background: {CARD} !important;
+    border-color: {POS_CLR} !important;
+    border-radius: 12px;
+    color: {POS_CLR} !important;
+}}
+.stApp [data-testid="stExpander"] details[open] summary {{
+    border-bottom: 1px solid {LINE};
+}}
+.stApp [data-testid="stExpander"] [data-testid="stExpanderDetails"] p {{
+    color: {FG} !important;
+}}
+.stApp [data-testid="stExpander"] [data-testid="stExpanderDetails"] b {{
+    color: {POS_CLR} !important;
+}}
 .app-footer {{ text-align: center; color: {MUTED} !important; font-size: 13px; letter-spacing: 0.01em; margin: 36px 0 6px; padding-top: 16px; border-top: 1px solid {LINE}; }}
 .app-disc {{ text-align: center; color: {MUTED} !important; font-size: 11px; margin-bottom: 18px; }}
 @media (max-width: 640px) {{
@@ -285,7 +303,9 @@ T = {
         "digest": "Digest", "game": "Game", "about": "About",
         "subtitle": "Solana token analytics with danger scores, authority checks, and 24h pool health.",
         "gainers": "Top gainers", "losers": "Top losers", "hot_risk": "Risky tokens with heavy trading",
-        "copy_x": "Copy X thread", "trending": "Trending tokens", "new": "New tokens",
+        "copy_x": "Copy X thread", "trending": "Trending tokens", "early": "Early detection (fresh pools)",
+        "early_note": "Fresh pools under 12 hours old that already have real trading volume. Fast moves happen both ways.",
+        "new": "New tokens",
         "new_note": "New tokens carry high risk and can drop fast. Always do your own checks before trading.",
         "top_mcap": "Top 10 Solana ecosystem coins",
         "mcap_note": "Click any coin to open price & trade details on CoinGecko.",
@@ -304,6 +324,7 @@ T = {
         "ratio": "Vol/Liq 24h",
         "age": "Pool age", "ca": "Contract", "chart": "Chart",
         "low": "Low risk", "medium": "Medium risk", "high": "High risk",
+        "tap_why": "Tap to see why", "hide_why": "Tap to hide",
         "hide": "Hide junk tokens", "search": "Search any Solana token, then click Search",
         "refresh": "Refresh", "refreshed": "Cache refreshed.",
         "updated": "Updated {t}. Cache TTL: 10 min.",
@@ -319,7 +340,9 @@ T = {
         "digest": "Digest", "game": "Game", "about": "About",
         "subtitle": "Solana token analytics: Danger Score, mint/freeze checks, aur 24h pool health.",
         "gainers": "Sabse zyada upar", "losers": "Sabse zyada neeche", "hot_risk": "Risky tokens jinme trading bahut hai",
-        "copy_x": "X thread copy karo", "trending": "Trending tokens", "new": "Naye tokens",
+        "copy_x": "X thread copy karo", "trending": "Trending tokens", "early": "Early detection (fresh pools)",
+        "early_note": "12 ghante se naye pools jinme abhi hi achhi trading shuru hui hai. Price tezi se upar-neeche ja sakta hai.",
+        "new": "Naye tokens",
         "new_note": "Naye tokens mein zyada risk hota hai aur price jaldi gir sakta hai. Trade se pehle khud check zaroor karein.",
         "top_mcap": "Top 10 Solana ecosystem coins",
         "mcap_note": "Price aur trade page dekhne ke liye kisi bhi coin par click karo.",
@@ -338,6 +361,7 @@ T = {
         "ratio": "Vol/Liq 24h",
         "age": "Pool age", "ca": "Contract", "chart": "Chart",
         "low": "Kam risk", "medium": "Medium risk", "high": "Zyada risk",
+        "tap_why": "Wajah dekhne ke liye tap karo", "hide_why": "Band karne ke liye tap karo",
         "hide": "Kachra tokens chhupao", "search": "Koi bhi Solana token likho, phir Search dabao",
         "refresh": "Refresh", "refreshed": "Cache refresh ho gaya.",
         "updated": "{t} pe update hua. Cache TTL: 10 min.",
@@ -795,6 +819,87 @@ def vol_liq_ratio(r):
     return (vol / liq) if liq > 0 else 0.0
 
 
+def simple_reasons_for_beginners(r):
+    """Plain, beginner-friendly reasons when a user taps on Danger."""
+    en = lang == "English"
+    ch = r.get("ch") or 0.0
+    liq = r.get("liq") or 0.0
+    vol = r.get("vol") or 0.0
+    hrs = age_hours(r.get("born") or "")
+    ratio = vol_liq_ratio(r)
+    info = r.get("info") or {}
+    out = []
+
+    if liq < 10000:
+        out.append(
+            f"Pool mein sirf &#36;{liq:,.0f} hain — thoda sa sell bhi price gira sakta hai."
+            if not en
+            else f"Only &#36;{liq:,.0f} in the pool — even small sells can push the price down."
+        )
+    elif liq < 75000:
+        out.append(
+            f"Pool mein &#36;{liq:,.0f} hain — depth kam hai, price tezi se hil sakta hai."
+            if not en
+            else f"Pool has &#36;{liq:,.0f} — thin depth means sharp price swings."
+        )
+
+    if hrs < 12:
+        out.append(
+            f"Ye pool sirf {hrs:.1f} ghante purana hai — naye pools mein risk zyada hota hai."
+            if not en
+            else f"This pool is only {hrs:.1f} hours old — brand-new pools carry higher risk."
+        )
+    elif hrs < 72:
+        out.append(
+            f"Pool {hrs / 24:.1f} din hi purana hai — abhi naya hai, dhyan se dekho."
+            if not en
+            else f"Pool is {hrs / 24:.1f} days old — still fairly new, check carefully."
+        )
+
+    if ratio >= 10:
+        out.append(
+            f"24h trading (&#36;{vol:,.0f}) pool ke paise se {ratio:.1f}x zyada hai — pump ya hype ho sakti hai."
+            if not en
+            else f"24h volume (&#36;{vol:,.0f}) is {ratio:.1f}x pool liquidity — heavy churn or hype."
+        )
+
+    if abs(ch) >= 50:
+        out.append(
+            f"24 ghante mein price {ch:+.1f}% badla hai — bahut tezi se upar-neeche hua hai."
+            if not en
+            else f"Price moved {ch:+.1f}% in 24h — fast up-and-down movement."
+        )
+
+    if info.get("mint_on"):
+        out.append(
+            "Mint authority ON hai — creator chahe to aur naye tokens bana sakta hai."
+            if not en
+            else "Mint authority is ON — the creator can still mint more tokens."
+        )
+    if info.get("freeze_on"):
+        out.append(
+            "Freeze authority ON hai — token transfer roka ja sakta hai."
+            if not en
+            else "Freeze authority is ON — token transfers can be frozen."
+        )
+
+    top10 = info.get("top10")
+    if top10 is not None and top10 >= 60:
+        out.append(
+            f"Top 10 wallets ke paas {top10:.0f}% supply hai — thode logon ke haath mein bada hissa hai."
+            if not en
+            else f"Top 10 wallets hold {top10:.0f}% of supply — concentration is high."
+        )
+
+    if not out:
+        out.append(
+            "Pool mein achhi liquidity hai, koi bada khatre ka sign nahi dikh raha, par trade se pehle khud check karo."
+            if not en
+            else "Liquidity looks healthy with no major red flags here, though you should still do your own check."
+        )
+    return out
+
+
 def danger_breakdown(r):
     """Return (score 0-10, list of (reason_html, points))."""
     en = lang == "English"
@@ -901,6 +1006,23 @@ def assess(r):
 
 def danger_reasons(r):
     return [label for label, _ in danger_breakdown(r)[1]]
+
+
+def early_pool_rows(new_rows):
+    """Fresh pools (<12h) with meaningful real volume already."""
+    fresh = [
+        r for r in new_rows
+        if age_hours(r.get("born") or "") <= 12.0
+        and (r.get("vol") or 0) >= 5000
+        and (r.get("liq") or 0) >= 2500
+    ]
+    if not fresh:
+        fresh = [
+            r for r in new_rows
+            if age_hours(r.get("born") or "") <= 24.0
+            and (r.get("vol") or 0) >= 1000
+        ]
+    return sorted(fresh, key=lambda r: r.get("vol") or 0, reverse=True)
 
 
 def digest_metrics(rows):
@@ -1081,28 +1203,22 @@ def card(r, game=False):
     out = f'<div class="card"><div class="top">{logo}<div class="nm">{nm_esc}</div></div>'
     if not game:
         lv = assess(r)
-        d_sc, breakdown = danger_breakdown(r)
+        d_sc = danger_score(r)
         risk_color = {"low": POS_CLR, "medium": MED_CLR, "high": NEG_CLR}[lv]
+        reasons_html = "".join(
+            f'<div class="danger-item">• {item}</div>'
+            for item in simple_reasons_for_beginners(r)
+        )
         out += (
             f'<div class="risk-row">'
             f'<span class="risk-txt" style="color:{risk_color}">{L[lv]}</span>'
             f'<span class="danger-pill" style="color:{risk_color}">Danger {d_sc}/10</span>'
             f'</div>'
+            f'<details class="danger-details">'
+            f'<summary class="danger-trigger" style="color:{risk_color}">{L["tap_why"]}</summary>'
+            f'<div class="danger-panel">{reasons_html}</div>'
+            f'</details>'
         )
-        # Show top reasons with points for medium/high; short positive note for low
-        if lv != "low":
-            bits = []
-            for label, pts in breakdown[:4]:
-                if pts > 0:
-                    bits.append(f"{label} <span style='opacity:0.7'>(+{pts:g})</span>")
-                else:
-                    bits.append(label)
-            out += f'<div class="why">{" · ".join(bits)}</div>'
-        else:
-            # Still show one calm reason so judges see the score is explained
-            calm = breakdown[0][0] if breakdown else ""
-            if calm:
-                out += f'<div class="why">{calm}</div>'
 
     ch = r["ch"]
     if game or ch is None:
@@ -1509,7 +1625,7 @@ with tab1:
     sq = st.session_state.get("search_q", "")
     if sq:
         st.subheader(L["results"])
-        api_tag("onchain search/pools, token info")
+        api_tag("search/pools, token info")
         try:
             found = get_pools("search/pools", sq)
             best = {}
@@ -1569,6 +1685,7 @@ with tab1:
     # Enrich more tokens so Mint/Freeze + holders show on more cards (judges notice this)
     tr = enrich_selected_tokens(tr_base, limit=6)
     nw = enrich_selected_tokens(nw_base, limit=4)
+    early_pools = early_pool_rows(new)
     metrics = digest_metrics(tr)
 
     with guard():
@@ -1634,15 +1751,21 @@ with tab1:
         st.link_button(L["post_x"], x_url)
 
     st.subheader(L["trending"])
-    api_tag("onchain trending_pools, token info")
+    api_tag("trending pools, token info")
     show(tr, order)
+
+    st.subheader(L["early"])
+    st.caption(L["early_note"])
+    api_tag("new pools")
+    show(early_pools[:8], order)
+
     st.subheader(L["new"])
     st.caption(L["new_note"])
-    api_tag("onchain new_pools")
+    api_tag("new pools")
     show(nw, order)
     st.subheader("Tokenized stocks (xStocks)")
     st.caption(L["stock_note"])
-    api_tag("onchain token pools")
+    api_tag("token pools")
     try:
         show(fetch_tokens_parallel(STOCKS))
     except Exception:
@@ -1729,7 +1852,7 @@ with tab_an:
                 unsafe_allow_html=True,
             )
             st.caption(L["an_basic"])
-            api_tag("onchain trending_pools, new_pools")
+            api_tag("trending pools, new pools")
 
             stamp_txt = datetime.fromtimestamp(float(stamp), timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
             csv_lines = ["token,price_usd,change_24h_pct,liquidity_usd,volume_24h_usd,vol_liq_ratio,pool_age_hours,danger_score,pool,mint,source,fetched_at"]
@@ -1788,7 +1911,7 @@ with tab_an:
                 st.markdown(f'<div class="legend">{legend}</div>{svg}', unsafe_allow_html=True)
             else:
                 st.caption(L["err"])
-            api_tag("onchain pool ohlcv, token info")
+            api_tag("pool ohlcv, token info")
 
             move3 = {}
             for p, pts in series:
@@ -2061,8 +2184,8 @@ with tab3:
 
     st.markdown("#### " + ("Where the data comes from" if en_a else "Data kahan se aata hai"))
     st.markdown(
-        "- **CoinGecko API (onchain):** `trending_pools`, `new_pools`, `search/pools`, token pools, token info, pool OHLCV\n"
-        "- **CoinGecko API:** `coins/markets` for the top 10 Solana coins, `global` for the market strip\n"
+        "- **CoinGecko API (onchain):** trending pools, new pools, search/pools, token pools, token info, pool ohlcv\n"
+        "- **CoinGecko API:** coins/markets for the top 10 Solana coins, global for the market strip\n"
         "- **Solana:** pool data, Mint/Freeze authority, holders, wallet tokens (public Solana RPC)"
     )
 
