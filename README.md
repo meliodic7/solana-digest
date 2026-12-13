@@ -1,4 +1,4 @@
-# Solana Daily Digest
+ # Solana Daily Digest
 
 A beginner friendly Solana token dashboard that shows what is moving **and how risky it looks**.
 
@@ -30,6 +30,19 @@ New Solana tokens move fast. Price alone does not tell a beginner whether a pool
 | CoinGecko API (onchain) | trending pools, new pools, pool search, token pools, token info, pool OHLCV |
 | CoinGecko API | `coins/markets`, `global` |
 | Solana public RPC | wallet token accounts |
+
+## How CoinGecko API is used
+
+CoinGecko data powers the app: trending and new pools, search, token security and holder info, OHLCV candles, market coins and global stats. The Danger Score is built from this data.
+
+## How Solana is used
+
+The app analyses Solana onchain pools and tokens, checks mint and freeze authority, and reads wallet token accounts through the public Solana RPC.
+
+## Screenshots
+
+![Digest](s1.jpg)
+![Analyst](s2.jpg)
 
 ## Run locally
 
